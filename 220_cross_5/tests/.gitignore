@@ -1,0 +1,8 @@
+# Сгенерированные артефакты тестов — не коммитим
+qemu/.run/
+qemu/fake_hw/shadow/
+tracker_stub/build*/
+**/__pycache__/
+*.pyc
+*.log
+*.tmp

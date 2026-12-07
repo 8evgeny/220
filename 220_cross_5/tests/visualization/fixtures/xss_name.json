@@ -1,0 +1,11 @@
+{
+  "test": "HW-37",
+  "name": "<img src=x onerror=\"window.__qaXssName=1\">",
+  "duration_ms": 2000,
+  "source": "qa://xss-name-probe",
+  "samples": [
+    {"t":0,"expected_yaw":0,"expected_pitch":0,"real_yaw":0,"real_pitch":0,"visual_yaw":0,"visual_pitch":0,"locked":1,"cmd_yaw":0,"cmd_pitch":0},
+    {"t":1000,"expected_yaw":1,"expected_pitch":0.5,"real_yaw":0.9,"real_pitch":0.5,"visual_yaw":1,"visual_pitch":0.5,"locked":1,"cmd_yaw":3,"cmd_pitch":1.5},
+    {"t":2000,"expected_yaw":2,"expected_pitch":1,"real_yaw":1.9,"real_pitch":1,"visual_yaw":2,"visual_pitch":1,"locked":1,"cmd_yaw":3,"cmd_pitch":1.5}
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "test": "HW-37",
+  "name": "duration_ms завышено в 60 раз — ожидается пересчёт в 3000 мс",
+  "duration_ms": 200000,
+  "samples": [
+    {"t":0,"expected_yaw":0,"expected_pitch":0,"real_yaw":0,"real_pitch":0,"visual_yaw":0,"visual_pitch":0,"locked":1,"cmd_yaw":0,"cmd_pitch":0,"frame_w":1920,"frame_h":1080,"target_cx":960,"target_cy":540,"target_w":96,"target_h":72,"channel":"TV"},
+    {"t":1000,"expected_yaw":0.5,"expected_pitch":0,"real_yaw":0.4,"real_pitch":0,"visual_yaw":0.5,"visual_pitch":0,"locked":1,"cmd_yaw":1.5,"cmd_pitch":0,"frame_w":1920,"frame_h":1080,"target_cx":976,"target_cy":540,"target_w":96,"target_h":72,"channel":"TV"},
+    {"t":2000,"expected_yaw":0.6,"expected_pitch":0.1,"real_yaw":0.55,"real_pitch":0.1,"visual_yaw":0.6,"visual_pitch":0.1,"locked":1,"cmd_yaw":0.3,"cmd_pitch":0.3,"frame_w":1920,"frame_h":1080,"target_cx":980,"target_cy":538,"target_w":96,"target_h":72,"channel":"TV"},
+    {"t":3000,"expected_yaw":0.6,"expected_pitch":0.1,"real_yaw":0.6,"real_pitch":0.1,"visual_yaw":0.6,"visual_pitch":0.1,"locked":1,"cmd_yaw":0,"cmd_pitch":0,"frame_w":1920,"frame_h":1080,"target_cx":980,"target_cy":538,"target_w":96,"target_h":72,"channel":"TV"}
+  ]
+}

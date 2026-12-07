@@ -1,0 +1,5 @@
+# генерируемые ран-диры и логи (создаются run_user.sh / prepare.sh)
+.run/
+shadow/
+*.log
+*.stderr.log

@@ -1,0 +1,12 @@
+{
+  "test": "HW-45",
+  "name": "Все углы невалидны — ожидается НЕТ ДАННЫХ",
+  "duration_ms": 2000,
+  "frame_w": 1920,
+  "frame_h": 1080,
+  "samples": [
+    {"t":0,"expected_yaw":null,"expected_pitch":null,"real_yaw":"NaN","real_pitch":null,"visual_yaw":null,"visual_pitch":null,"locked":1,"cmd_yaw":0.1,"cmd_pitch":0,"frame_w":1920,"frame_h":1080,"target_cx":960,"target_cy":540,"target_w":96,"target_h":72,"channel":"TV"},
+    {"t":1000,"expected_yaw":"NaN","expected_pitch":"NaN","real_yaw":null,"real_pitch":"NaN","visual_yaw":"NaN","visual_pitch":"NaN","locked":1,"cmd_yaw":0.1,"cmd_pitch":0,"frame_w":1920,"frame_h":1080,"target_cx":960,"target_cy":540,"target_w":96,"target_h":72,"channel":"TV"},
+    {"t":2000,"expected_yaw":null,"expected_pitch":null,"real_yaw":"Infinity","real_pitch":null,"visual_yaw":null,"visual_pitch":null,"locked":1,"cmd_yaw":0.1,"cmd_pitch":0,"frame_w":1920,"frame_h":1080,"target_cx":960,"target_cy":540,"target_w":96,"target_h":72,"channel":"TV"}
+  ]
+}

@@ -1,0 +1,35 @@
+/* Symbol versions must match the imports of lib_trac_tmml_8_CL.so exactly:
+ *   clGetPlatformIDs@OPENCL_1.0 ... clRetainDevice@OPENCL_1.2
+ * An unversioned definition would NOT satisfy those relocations. */
+OPENCL_1.0 {
+    global:
+        clBuildProgram;
+        clCreateBuffer;
+        clCreateCommandQueue;
+        clCreateContext;
+        clCreateKernel;
+        clCreateProgramWithSource;
+        clEnqueueNDRangeKernel;
+        clEnqueueReadBuffer;
+        clEnqueueWriteBuffer;
+        clFinish;
+        clGetDeviceIDs;
+        clGetDeviceInfo;
+        clGetPlatformIDs;
+        clGetPlatformInfo;
+        clGetProgramBuildInfo;
+        clReleaseCommandQueue;
+        clReleaseContext;
+        clReleaseKernel;
+        clReleaseMemObject;
+        clReleaseProgram;
+        clSetKernelArg;
+    local:
+        *;
+};
+
+OPENCL_1.2 {
+    global:
+        clReleaseDevice;
+        clRetainDevice;
+} OPENCL_1.0;

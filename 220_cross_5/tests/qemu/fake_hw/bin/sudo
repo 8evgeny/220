@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Подставной sudo для qemu-user моделирования.
+#
+# Перехватывает вызов из gst_wrapper.cpp::serviceIspCtrl():
+#   sudo -n /usr/sbin/service isp-goen220 <restart|stop|...>
+# и перенаправляет его на локальный fake_hw/bin/service.
+#
+# Всё остальное пробрасывается в НАСТОЯЩИЙ sudo, найденный в PATH
+# (кроме нашего собственного каталога), чтобы не ломать остальные команды.
+# ВАЖНО: подменять /usr/sbin/service напрямую НЕ надо — в коде путь абсолютный,
+# а root для записи в /usr/sbin в рамках этой задачи нет.
+
+set -u
+
+HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+LOG="${FAKE_HW_LOG:-$HERE/../calls.log}"
+
+args=("$@")
+
+if [[ "${1:-}" == "-n" && "${2:-}" == "/usr/sbin/service" && \
+      "${3:-}" == "isp-goen220" && $# -ge 4 ]]; then
+    printf '[fake_sudo] intercept: sudo %s\n' "${args[*]}" >> "$LOG" 2>/dev/null || true
+    exec "$HERE/service" "${args[@]:2}"   # → service isp-goen220 <action>
+fi
+
+# Не подменяем остальные вызовы sudo: ищем другой sudo в PATH.
+old_ifs="$IFS"
+IFS=':' read -ra dirs <<< "${PATH:-}"
+IFS="$old_ifs"
+for d in "${dirs[@]}"; do
+    [[ -z "$d" || "$d" == "$HERE" ]] && continue
+    if [[ -x "$d/sudo" ]]; then
+        exec "$d/sudo" "$@"
+    fi
+done
+
+printf '[fake_sudo] настоящий sudo не найден, отказываю: %s\n' "${args[*]}" >&2
+exit 1

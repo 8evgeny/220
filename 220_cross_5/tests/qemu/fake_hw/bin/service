@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Подставной `service` для isp-goen220 в QEMU-моделировании.
+#
+# Вызывается через подставной sudo (см. bin/sudo) как:
+#   service isp-goen220 <restart|stop|start|status>
+#
+# Всегда возвращает 0: async-ошибки реального ISP здесь не моделируются.
+# Журнал вызовов — $FAKE_HW_LOG (по умолчанию fake_hw/shadow/calls.log).
+
+set -u
+
+HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+LOG="${FAKE_HW_LOG:-$HERE/../calls.log}"
+NAME="${1:-}"
+ACTION="${2:-}"
+
+printf '[fake_service] name=%s action=%s\n' "$NAME" "$ACTION" >> "$LOG" 2>/dev/null || true
+
+case "$ACTION" in
+    restart|stop|start|status)
+        ;;
+    *)
+        printf '[fake_service] неизвестное действие: %s (пропускаем)\n' "$ACTION" >&2
+        ;;
+esac
+
+if [[ "$NAME" != "isp-goen220" ]]; then
+    printf '[fake_service] ВНИМАНИЕ: запрошено не isp-goen220: %s\n' "$NAME" >&2
+fi
+
+# Имитация «состояния ISP» — только файлы внутри shadow/dev; код приложения
+# проверяет абсолютный /dev/video31, который в qemu-user НЕ подменяется.
+# В принудительном videotestsrc-fallback эти проверки не влияют на результат.
+DEV_DIR="${FAKE_HW_DEV:-$HERE/../dev}"
+case "$ACTION" in
+    stop)   rm -f -- "$DEV_DIR/video31" 2>/dev/null || true ;;
+    start|restart) : > "$DEV_DIR/video31" 2>/dev/null || true ;;
+esac
+
+exit 0

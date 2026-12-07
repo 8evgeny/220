@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "purpose": "Host-x86 -> RK3588 compute-rate calibration for Software/tests/perf_emulation. target_ops_per_sec is measured on the board with the daemon STOPPED; host_ops_per_sec is measured on an effectively idle host core.",
+
+  "topology": {
+    "platform": "RK3588 (Khadas, 8 cores, big.LITTLE)",
+    "cores": 8,
+    "a76": [4, 5, 6, 7],
+    "a55": [0, 1, 2, 3],
+    "evidence": "/proc/cpuinfo: cpu0-3 CPU part 0xd05 (Cortex-A55), cpu4-7 CPU part 0xd0b (Cortex-A76)",
+    "note": "One A76 core (cpu4) is the single-threaded reference used by target_ops_per_sec. Core counts here are topology facts, not a claim that bench_cpu itself is multithreaded; it is strictly single-threaded (one serial dependency chain)."
+  },
+
+  "host_ops_per_sec": 3703875081.0,
+  "host": {
+    "measured": true,
+    "example_value": false,
+    "cpu_model": "Intel(R) Core(TM) Ultra 9 285K",
+    "bench_command": "taskset -c 0 ./bench_cpu 20000000",
+    "ops_definition": "one mixed integer/float block = 14 primitive ops",
+    "cpu_core": 0,
+    "measurement_date": "2026-11-26",
+    "measurement_conditions": {
+      "load_avg_before": [2.79, 3.14, 2.71],
+      "top_percent_idle": 88.9,
+      "top_percent_user": 8.4,
+      "note": "Effectively idle on core 0 (an unrelated desktop app used ~236% CPU on other cores). Five runs differed by <0.07%, so core-0 affinity isolated the benchmark from that load. Previous 3.8e9 was an unmeasured example value and is superseded."
+    },
+    "samples": {
+      "ops_per_sec": [3704730296, 3705561092, 3703812418, 3703875081, 3703370009],
+      "median_ops_per_sec": 3703875081,
+      "mean_ops_per_sec": 3704269779,
+      "checksum": "0x4f83464fbf795ecb"
+    }
+  },
+
+  "target_ops_per_sec": 1497687939.0,
+  "target": {
+    "platform": "RK3588: 4x Cortex-A76 @ 2.304 GHz (cpu4-7, part 0xd0b) + 4x Cortex-A55 @ 1.800 GHz (cpu0-3, part 0xd05)",
+    "estimated": false,
+    "measurement_date": "2026-11-26",
+    "source": "board measurement 2026-11-26 SERVICE STOPPED (qgst-goen220.service and isp-goen220.service inactive; qgst-goen220 and vlx_isp_server PIDs gone), taskset -c 4 /tmp/bench_cpu_arm64 20000000, 7 runs, median (ssh -o BatchMode=yes khadas@192.168.1.95)",
+    "bench_command_on_board": "taskset -c 4 /tmp/bench_cpu_arm64 20000000",
+    "measurement_conditions": {
+      "host": "khadas@192.168.1.95",
+      "binary": "bench_cpu_arm64 (static aarch64, aarch64-linux-gnu-gcc -O2 -std=c11 -ffp-contract=off -fno-fast-math -Wall -Wextra -static)",
+      "binary_sha256": "03d53ae271bd804f224f47047ba78102e16972fc6a938012eeb8dbc9e3b2605e",
+      "service_state": "STOPPED for the whole measurement: systemctl stop qgst-goen220.service (prevents Restart=on-failure from respawning it), systemctl stop isp-goen220.service (camera pipeline: vlx_isp_server / rkaiq_tool_server / run_proc.sh). Verified with pgrep -x and systemctl is-active: qgst-goen220 NONE, vlx_isp_server NONE, both services inactive. No kill -9 was necessary.",
+      "load_before": "Contaminated earlier session: qgst-goen220 ~195-215% CPU, vlx_isp_server ~101-102%, accounts-daemon ~46%, all affinity 0-7.",
+      "load_during": "uptime load average 4.15 4.65 3.10 (decaying from the earlier busy session); top -bn1: 84.5% idle, 11.9% user, 2.4% system; only accounts-daemon (~18%) and other <10% system tasks. No camera/daemon workload.",
+      "load_after": "uptime load average 3.51 4.41 3.08; top -bn1: 86.9% idle, 10.7% user, 2.4% system. Board remained free of qgst-goen220 and vlx_isp_server.",
+      "idle_settle_s": 2,
+      "governor": "performance",
+      "scaling_cur_freq_khz_before": {"cpu0": 1800000, "cpu4": 2304000, "cpu5": 2304000, "cpu6": 2256000, "cpu7": 2256000},
+      "scaling_cur_freq_khz_after": {"cpu0": 1800000, "cpu4": 2304000, "cpu5": 2304000, "cpu6": 2256000, "cpu7": 2256000},
+      "thermal_zone_temp_mC_before": [35153, 36076, 36076, 36076, 34230, 34230, 34230],
+      "thermal_zone_temp_mC_after_serial": [35153, 36076, 37000, 36076, 34230, 34230, 34230],
+      "thermal_zone_temp_mC_after_parallel": [36076, 36076, 36076, 36076, 34230, 34230, 35153],
+      "thermal_effect": "none observed: all frequencies unchanged and temperatures moved by at most ~1 C; no throttling and no timeout artifacts"
+    },
+    "samples": {
+      "a76_core4_ops_per_sec": [1496543919, 1496145089, 1498630156, 1497741686, 1498368178, 1497687939, 1496910278],
+      "a76_core4_elapsed_s": [0.187097750, 0.187147625, 0.186837292, 0.186948125, 0.186869959, 0.186954834, 0.187051959],
+      "a76_core4_median_ops_per_sec": 1497687939,
+      "a76_core4_mean_ops_per_sec": 1497432464,
+      "a76_core7_ops_per_sec": [1497127389, 1496182400, 1494994100, 1494845120, 1494547232],
+      "a76_core7_median_ops_per_sec": 1494994100,
+      "a55_core0_ops_per_sec": [280412323, 280469178, 280445827, 280441157, 280465818],
+      "a55_core0_elapsed_s": [0.998529584, 0.998327167, 0.998410292, 0.998426917, 0.998339126],
+      "a55_core0_median_ops_per_sec": 280445827,
+      "a55_core0_mean_ops_per_sec": 280446861,
+      "unpinned_ops_per_sec": [1367022850, 1499716463, 1381189634, 1363863024, 1383119886],
+      "unpinned_median_ops_per_sec": 1381189634,
+      "unpinned_mean_ops_per_sec": 1398982371,
+      "a76_cluster4_parallel_sum_ops_per_sec": [5717119925, 5972171310, 5651179934],
+      "a76_cluster4_parallel_per_core_ops_per_sec": [
+        [1496184726, 1232554859, 1494207616, 1494172724],
+        [1493891379, 1495732480, 1491384924, 1491162527],
+        [1495040670, 1170333507, 1492834392, 1492971365]
+      ],
+      "all8_parallel_sum_ops_per_sec": [6355735616, 6371215058, 6134502677],
+      "all8_parallel_per_core_ops_per_sec": [
+        [279715878, 279999300, 279766092, 279958881, 779638441, 1491609701, 1486654954, 1478392369],
+        [279873427, 280053047, 280069796, 280066609, 1495662579, 1484617969, 1492966724, 777904907],
+        [279527819, 280023067, 279895786, 279163661, 954369222, 1416507920, 1229914600, 1415100602]
+      ],
+      "a55_cluster4_sum_from_all8_runs_ops_per_sec": [1119440151, 1120062879, 1118610333],
+      "checksum_every_run": "0x4f83464fbf795ecb",
+      "checksum_matches_host": true,
+      "bench_threading": "bench_cpu is strictly single-threaded; the 4-core/8-core numbers are sums of 4/8 independent processes pinned one-per-core, not multithreaded bench output"
+    },
+    "cluster_numbers": {
+      "a55_core0_median_ops_per_sec": 280445827,
+      "a55_cluster4_sum_median_ops_per_sec": 1119440151,
+      "a76_cluster4_sum_median_ops_per_sec": 5717119925,
+      "a76_cluster4_sum_best_rep_ops_per_sec": 5972171310,
+      "all8_aggregate_sum_median_ops_per_sec": 6355735616,
+      "parallel_caveat": "In some parallel repetitions one A76 process dropped to 0.78-1.23e9 ops/s (interrupt/accounts-daemon contention on that core), so the median sums are conservative; the best 4xA76 repetition reached 5.972e9 ops/s."
+    },
+    "comparison_with_earlier_contaminated_run": {
+      "contaminated_a76_core4_median_ops_per_sec": 1327571301,
+      "clean_a76_core4_median_ops_per_sec": 1497687939,
+      "ratio_clean_over_contaminated": 1.1281412439933425,
+      "note": "The earlier session ran with qgst-goen220 (~195%) and vlx_isp_server (~101%) active; the clean median is ~12.8% higher and much tighter (spread <0.17% vs ~5%)."
+    },
+    "note": "Single A76 core at 2.304 GHz: 1497687939 ops/s = ~106.98e6 mixed blocks/s, ~21.5 cycles/block. Supersedes the contaminated 1327571301 measurement and the old 1.26e9 estimate."
+  },
+
+  "estimated": false,
+  "cpuScale": 2.473061967416965,
+  "duty_cycle": 0.4043570331739274,
+  "sigstop_duty_correction": 0.88,
+  "measurement_required": [],
+
+  "notes": {
+    "cpuScale": "host_ops_per_sec / target_ops_per_sec = 3703875081 / 1497687939 = 2.473061967416965. Duty cycle for rk3588 mode = 1 / cpuScale = 0.4043570331739274. Both sides were measured in effectively idle single-core conditions on 2026-11-26; the previous 2.8623698005053515 used an unmeasured host example value and a contaminated board value.",
+    "estimated": "false: target_ops_per_sec is a clean board measurement with the daemon and ISP pipeline stopped (see target.source). host_ops_per_sec is also a fresh measurement now, not the old example value. sigstop_duty_correction remains a host-only empirical estimate.",
+    "sigstop_duty_correction": "Empirical 0.88 multiplier applied ONLY in SIGSTOP fallback mode: the stop/cont controller has ~1 ms per-phase overhead and the mostly-idle core boosts higher than during a sustained pinned bench. Measured on the development host; still unmeasured on the board; override with PERF_DUTY_CORRECTION.",
+    "qemu_overhead": "qemu-user translates ARM to x86, so an ARM binary under qemu runs at a different rate than the native x86 bench. The cpuScale calibration follows the native-bench definition in the task spec. If timing of the actual qemu workload is off, measure both benches under qemu and adjust with PERF_SCALE_OVERRIDE.",
+    "board_measurement": "Measured 2026-11-26 by running the static aarch64 bench on khadas@192.168.1.95 with qgst-goen220.service and isp-goen220.service stopped. Checksum 0x4f83464fbf795ecb matched the x86 host on every run. No platform motion commands were sent. The daemon and ISP pipeline were restarted afterwards and STAB_EN (0x21, PAYLOAD[0]=1) was sent over TCP 52517 after the GSP link was established.",
+    "topology": "8 cores total: 4 big Cortex-A76 (cpu4-7) + 4 little Cortex-A55 (cpu0-3). target_ops_per_sec is deliberately one A76 core to match the single-threaded host bench; cluster aggregates are stored under target.cluster_numbers."
+  }
+}
