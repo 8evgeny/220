@@ -2,8 +2,8 @@
 
 int main(void)
 {
-    const int width = 800;
-    const int height = 500;
+    const int width = 1600;
+    const int height = 900;
 
     if (SDL_Init(SDL_INIT_VIDEO) != 0) {
         SDL_Log("SDL_Init: %s", SDL_GetError());
