@@ -512,11 +512,11 @@ void Network::procGspMotorAngle(const float rawX, const float rawZ)
     const qint64 now = QDateTime::currentMSecsSinceEpoch();
     if (now - s_lastLogMs > 1000) {
         s_lastLogMs = now;
-        qDebug() << "[GSP] angle raw X=" << shownAngle(rawX, sm)
-                 << "Z=" << shownAngle(rawZ, sm)
-                 << "offset X=" << offX << "Z=" << offZ
-                 << "-> corrected X=" << shownAngle(correctedX, sm)
-                 << "Z=" << shownAngle(correctedZ, sm);
+        // qDebug() << "[GSP] angle raw X=" << shownAngle(rawX, sm)
+        //          << "Z=" << shownAngle(rawZ, sm)
+        //          << "offset X=" << offX << "Z=" << offZ
+        //          << "-> corrected X=" << shownAngle(correctedX, sm)
+        //          << "Z=" << shownAngle(correctedZ, sm);
     }
 
     // Первый аргумент → ANGLE_Z → x_angle; второй → ANGLE_Y → z_angle.

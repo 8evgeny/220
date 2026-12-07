@@ -497,9 +497,9 @@ void Telemetry::procGspMotorAngle(const float z, const float y)
     const qint64 now = QDateTime::currentMSecsSinceEpoch();
     if (now - s_lastLogMs > 1000) {
         s_lastLogMs = now;
-        qDebug() << "[TEL] angle in(norm) z=" << outZ << "y=" << outY
-                 << "-> out z=" << outZ << "y=" << outY
-                 << "mode=" << (m_angleUnsigned ? "unsigned" : "signed");
+        // qDebug() << "[TEL] angle in(norm) z=" << outZ << "y=" << outY
+        //          << "-> out z=" << outZ << "y=" << outY
+        //          << "mode=" << (m_angleUnsigned ? "unsigned" : "signed");
     }
 
     QMutexLocker locker(&mStatus);
