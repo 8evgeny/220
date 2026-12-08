@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Подставной v4l2-ctl: всегда сообщает «камеры нет» (exit 1).
+#
+# Нужен только если в конфиге камеры ВКЛЮЧЕНЫ: тогда gst_wrapper вызывает
+#   v4l2-ctl -d /dev/video0 --set-fmt-video=... --stream-mmap=3 --stream-count=1 ...
+# с таймаутами 7 с/2 с и повторами. Заглушка убирает ожидание и сразу
+# переводит приложение в videotestsrc fallback.
+#
+# С минимальным fake_hw/config.ini (камеры выключены) v4l2-ctl НЕ вызывается.
+# Подставной v4l2-ctl добавляется в PATH только при USE_FAKE_HW=1.
+
+set -u
+
+HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+LOG="${FAKE_HW_LOG:-$HERE/../calls.log}"
+printf '[fake_v4l2ctl] CAMERA ABSENT: %s\n' "$*" >> "$LOG" 2>/dev/null || true
+printf '[fake_v4l2ctl] CAMERA ABSENT: %s\n' "$*" >&2
+exit 1

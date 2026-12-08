@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>ВИРТУАЛЬНАЯ ЦЕЛЬ vs ФАКТИЧЕСКИЙ УГОЛ ДВИГАТЕЛЯ — S-профиль MotionProfile</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 18px 22px 28px; background: #080d13; color: #dbe7f4;
+         font: 14px/1.45 "Segoe UI", "DejaVu Sans", Arial, sans-serif; }
+  h1 { margin: 0 0 4px; font-size: 21px; font-weight: 600; color: #7dd3fc; }
+  h2 { margin: 0 0 10px; font-size: 15px; font-weight: 600; color: #9fb6ce; }
+  .sub { color: #8ca4bd; font-size: 12px; margin-bottom: 10px; }
+  .sub code { color: #cbd5e1; background: #14202d; padding: 1px 5px; border-radius: 4px; }
+  .warn { background: #2a1417; border: 1px solid #7f3038; color: #fecaca;
+          border-radius: 8px; padding: 9px 12px; font-size: 12px; margin-bottom: 14px; }
+  .warn b { color: #fca5a5; }
+  #tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .tab { background: #14202d; color: #9fb6ce; border: 1px solid #25394e; border-radius: 8px;
+         padding: 9px 14px; cursor: pointer; font-size: 13px; }
+  .tab:hover { border-color: #3d6a92; }
+  .tab.active { background: #0e4f6b; border-color: #38bdf8; color: #e0f2fe; }
+  .tab.front { border-style: dashed; }
+  .panel { background: #0e1620; border: 1px solid #223449; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+  #info { display: flex; flex-wrap: wrap; gap: 8px 26px; align-items: baseline; }
+  #info .k { color: #8ca4bd; font-size: 12px; }
+  #info .v { color: #e2f1ff; font-variant-numeric: tabular-nums; }
+  #info b { color: #7dd3fc; font-weight: 600; }
+  #info .model { color: #f9a8d4; }
+  .plot { position: relative; height: 152px; }
+  .plot canvas, #phaseStrip { width: 100%; display: block; }
+  /* Fixed CSS height is essential: otherwise assigning canvas.height = h*dpr
+     enlarges the element itself and redraws on resize keep growing it. */
+  .plot canvas { height: 152px; }
+  #phaseStrip { height: 46px; }
+  #legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 0; font-size: 12px; color: #9fb6ce; }
+  #legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  #legend .dash { display: inline-block; width: 18px; height: 0; border-top: 2px dashed; margin-right: 5px; vertical-align: 4px; }
+  #status { color: #7dd3fc; font-size: 12px; margin-top: 12px; }
+  .foot { color: #6f869e; font-size: 11px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<h1>ВИРТУАЛЬНАЯ ЦЕЛЬ vs ФАКТИЧЕСКИЙ УГОЛ ДВИГАТЕЛЯ</h1>
+<div class="sub">
+  Источник уставки: <code>Software/src/app/gpf/motion_profile.cpp</code> →
+  <code>Software/tests/unit/test_motion_profile.cpp</code> (дамп <code>GOEN_PROFILE_DUMP=1</code>).
+  Сплошная = <code>pos_deg</code> (виртуальная цель, <code>MotionProfile::sample()</code>);
+  пунктир = <code>actual_deg</code> (факт двигателя, модель); заливка/линия = <code>err_deg</code>.
+  Такт 1 мс, всё из <code>file://</code>, без сервера и внешних библиотек.
+</div>
+<div class="warn">
+  ⚠ <b>модель ГСП host/QEMU, НЕ плата; реальные константы не измерены (identify.py ждёт лог)</b>.
+  <code>actual_deg</code> — детерминированный open-loop stand-in привода (задержка 5×20 мс,
+  lag τ≈60 мс, slew ±30 °/s, квант 0.0013°), <b>БЕЗ регулятора/обратной связи</b>: иллюстрация
+  расхождения «цель vs факт», а не измеренное железо. Остаточная ошибка на конце HoldPos —
+  артефакт дискретного интегрирования и кванта.
+</div>
+
+<div id="tabs"></div>
+
+<div class="panel">
+  <div id="info"></div>
+</div>
+
+<h2>Согласованные графики (общая шкала времени): pos / vel / acc / jerk + полоса фаз</h2>
+<div class="panel">
+  <div class="plot"><canvas id="plotPos"></canvas></div>
+  <div class="plot"><canvas id="plotVel"></canvas></div>
+  <div class="plot"><canvas id="plotAcc"></canvas></div>
+  <div class="plot"><canvas id="plotJerk"></canvas></div>
+  <canvas id="phaseStrip"></canvas>
+  <div id="legend"></div>
+</div>
+
+<div id="status">загрузка...</div>
+<div class="foot">Обновить данные: <code>GOEN_PROFILE_DUMP=1 /tmp/goen220-tests/unit/motion_profile_tests</code> —
+  перезаписывает <code>motion_profile_fixture.js</code>, <code>qml/trapezoid_fixture.js</code> и
+  <code>fixtures/motion_profile_dump.json</code>. Серия «ФРОНТ»: один 10° ход, меняется только
+  <code>maxJerk</code> через <code>jerkScale</code> — видно «успевает / доезжает в HoldPos».</div>
+
+<script src="motion_profile_fixture.js"></script>
+<script>
+"use strict";
+var DUMP = (typeof MOTION_PROFILE_DUMP !== "undefined") ? MOTION_PROFILE_DUMP : null;
+var active = 0;
+
+var PHASE_COLORS = {
+  "jerk+":       "#f59e0b",
+  "const accel": "#facc15",
+  "jerk-":       "#22d3ee",
+  "cruise":      "#34d399",
+  "const decel": "#a78bfa",
+  "HoldPos":     "#ef4444"
+};
+var C_VIRTUAL = "#38bdf8";   // сплошная: виртуальная уставка
+var C_ACTUAL  = "#fb7185";   // пунктир: факт двигателя (модель)
+var C_ERR     = "#f472b6";   // линия ошибки (правая шкала)
+var C_HOLD    = "#f43f5e";   // HoldPos @ t=T
+
+function phaseColor(label) { return PHASE_COLORS[label] || "#94a3b8"; }
+function phaseFill(label) { return phaseColor(label) + "22"; }
+function fmt(v, digits) {
+  if (!isFinite(v)) return "—";
+  return v.toFixed(digits === undefined ? 2 : digits);
+}
+function status(msg) { document.getElementById("status").textContent = msg; }
+
+function buildTabs() {
+  var host = document.getElementById("tabs");
+  host.innerHTML = "";
+  DUMP.cases.forEach(function (c, i) {
+    var b = document.createElement("button");
+    b.className = "tab" + (i === active ? " active" : "") + (c.front_series ? " front" : "");
+    b.type = "button";
+    b.textContent = (i + 1) + ". " + c.name;
+    b.addEventListener("click", function () { selectCase(i); });
+    host.appendChild(b);
+  });
+}
+function selectCase(i) {
+  active = i;
+  buildTabs();
+  updateInfo();
+  drawAll();
+}
+function updateInfo() {
+  var c = DUMP.cases[active];
+  var t = c.phase_times_s, s = c.samples, p = c.plant;
+  var chain = c.phases.map(function (b) { return b.label; }).join(" → ");
+  var keepsUp = p.err_at_hold_deg < 0.5;
+  var verdict = keepsUp ? "двигатель УСПЕВАЕТ за трапецией"
+                        : "двигатель ДОЕЗЖАЕТ в HoldPos";
+  var html = "<span><span class='k'>Сценарий</span> <b>" + c.name + "</b></span>" +
+    "<span><span class='k'>lim</span> <span class='v'>v≤" + fmt(c.limits.maxSpeed, 0) +
+      " °/с, a≤" + fmt(c.limits.maxAccel, 0) + " °/с², j≤" + fmt(c.limits.maxJerk, 0) + " °/с³</span></span>" +
+    (c.front_series ? "<span><span class='k'>jerkScale</span> <b>" + fmt(c.jerkScale, 2) + "</b> " +
+      "<span class='v'>(только maxJerk → " + fmt(c.limits.maxJerk, 0) + ")</span></span>" : "") +
+    "<span><span class='k'>Tj / plateau / Tv / T</span> <span class='v'>" +
+      fmt(t.Tj, 3) + " / " + fmt(t.plateau, 3) + " / " + fmt(t.Tv, 3) + " / " + fmt(t.T, 3) + " с</span></span>" +
+    "<span><span class='k'>HoldPos @ t=T</span> <span class='v'>" + c.t_hold_ms + " мс</span></span>" +
+    "<span><span class='k'>точек</span> <span class='v'>" + s.length + "</span></span>" +
+    "<span><span class='k'>финал цели</span> <span class='v'>pos=" + fmt(s[s.length - 1].pos_deg, 6) +
+      " / v=" + fmt(s[s.length - 1].vel_deg_s, 6) + " / a=" + fmt(s[s.length - 1].acc_deg_s2, 6) + "</span></span>" +
+    "<div style='flex-basis:100%'><span class='model'>МОДЕЛЬ host/QEMU (НЕ плата): err@t=T=" +
+      fmt(p.err_at_hold_deg, 3) + "°, err@конец=" + fmt(p.err_at_end_deg, 4) +
+      "°, max|err|=" + fmt(p.max_err_deg, 3) + "° → <b>" + verdict + "</b></span></div>" +
+    "<div style='flex-basis:100%'><span class='k'>Фазы:</span> <span class='v'>" + chain + "</span></div>";
+  document.getElementById("info").innerHTML = html;
+}
+
+function buildLegend() {
+  var host = document.getElementById("legend");
+  var parts = [];
+  parts.push("<span><i style='background:" + C_VIRTUAL + "'></i>ВИРТУАЛЬНАЯ ЦЕЛЬ pos_deg (сплошная)</span>");
+  parts.push("<span><span class='dash' style='border-color:" + C_ACTUAL + "'></span>ФАКТ ДВИГАТЕЛЯ actual_deg (модель, пунктир)</span>");
+  parts.push("<span><i style='background:rgba(244,63,94,0.35)'></i>заливка = err_deg (зазор кривых)</span>");
+  parts.push("<span><i style='background:" + C_ERR + "'></i>err_deg (линия, правая шкала)</span>");
+  parts.push("<span><i style='background:" + C_HOLD + "'></i>HoldPos @ t=T</span>");
+  Object.keys(PHASE_COLORS).forEach(function (key) {
+    parts.push("<span><i style='background:" + PHASE_COLORS[key] + "'></i>фаза " + key + "</span>");
+  });
+  parts.push("<span style='color:#6f869e'>пунктир = граница фазы с временем (мс)</span>");
+  host.innerHTML = parts.join("");
+}
+
+function canvasCtx(id) {
+  var cv = document.getElementById(id);
+  var dpr = window.devicePixelRatio || 1;
+  var w = Math.max(360, cv.clientWidth || cv.parentElement.clientWidth);
+  var h = Math.max(60, cv.clientHeight);
+  cv.width = Math.round(w * dpr);
+  cv.height = Math.round(h * dpr);
+  var ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx: ctx, w: w, h: h };
+}
+
+var PADL = 80, PADR = 22, PADT = 16, PADB = 26;
+
+// Вертикальная линия «конец профиля → HoldPos» на каждом графике.
+function drawHoldLine(ctx, px, PADT_, h, PADB_, w, c) {
+  var t = c.t_hold_ms;
+  if (!(t > 0)) return;
+  var x = px(t);
+  ctx.save();
+  ctx.setLineDash([5, 4]);
+  ctx.strokeStyle = C_HOLD;
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(x, PADT_); ctx.lineTo(x, h - PADB_); ctx.stroke();
+  ctx.restore();
+  var label = "HoldPos @ t=T (" + t + "мс)";
+  ctx.font = "10px DejaVu Sans, Arial, sans-serif";
+  var tw = ctx.measureText(label).width;
+  var lx = (x + 6 + tw > w - PADR) ? (x - tw - 8) : (x + 5);
+  var ly = h - PADB_ - 18;
+  ctx.fillStyle = "rgba(8,13,19,0.85)";
+  ctx.fillRect(lx - 2, ly - 1, tw + 4, 13);
+  ctx.fillStyle = C_HOLD;
+  ctx.textAlign = "left"; ctx.textBaseline = "top";
+  ctx.fillText(label, lx, ly);
+}
+
+function drawPlot(id, field, title, color, showXAxis, annotations, opts) {
+  opts = opts || {};
+  var g = canvasCtx(id), ctx = g.ctx, w = g.w, h = g.h;
+  var c = DUMP.cases[active], ss = c.samples;
+  var xMax = ss[ss.length - 1].t_ms || 1;
+  var lo = Infinity, hi = -Infinity;
+  ss.forEach(function (s) {
+    lo = Math.min(lo, s[field]); hi = Math.max(hi, s[field]);
+    if (opts.secondCurve) {
+      lo = Math.min(lo, s[opts.secondCurve.field]);
+      hi = Math.max(hi, s[opts.secondCurve.field]);
+    }
+  });
+  lo = Math.min(lo, 0); hi = Math.max(hi, 0);
+  var span = (hi - lo) || 1;
+  lo -= span * 0.08; hi += span * 0.08;
+  var px = function (t) { return PADL + (t / xMax) * (w - PADL - PADR); };
+  var py = function (v) { return PADT + (1 - (v - lo) / (hi - lo)) * (h - PADT - PADB); };
+
+  ctx.fillStyle = "#0c141e";
+  ctx.fillRect(PADL, PADT, w - PADL - PADR, h - PADT - PADB);
+
+  // Фоновые полосы фаз — те же интервалы, что и в JSON-дампе.
+  c.phases.forEach(function (p) {
+    var x0 = px(p.t0_ms), x1 = px(p.t1_ms);
+    if (x1 <= x0) return;
+    ctx.fillStyle = phaseFill(p.label);
+    ctx.fillRect(x0, PADT, x1 - x0, h - PADT - PADB);
+  });
+
+  ctx.strokeStyle = "#1e3042";
+  ctx.lineWidth = 1;
+  ctx.fillStyle = "#7f97b0";
+  ctx.font = "11px DejaVu Sans, Arial, sans-serif";
+  for (var k = 0; k <= 4; ++k) {
+    var v = lo + (hi - lo) * k / 4, y = py(v);
+    ctx.beginPath(); ctx.moveTo(PADL, y); ctx.lineTo(w - PADR, y); ctx.stroke();
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    ctx.fillText(fmt(v, Math.abs(v) < 10 ? 1 : 0), PADL - 8, y);
+  }
+  if (lo < 0 && hi > 0) {
+    ctx.strokeStyle = "#3a5269";
+    ctx.beginPath(); ctx.moveTo(PADL, py(0)); ctx.lineTo(w - PADR, py(0)); ctx.stroke();
+  }
+
+  // Вертикальные линии границ фаз + подписи (Tj, plateau, cruise, ...).
+  var seen = {};
+  c.phases.forEach(function (p) {
+    if (seen[p.t1_ms]) return;
+    seen[p.t1_ms] = 1;
+    var x = px(p.t1_ms);
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = "#64809b";
+    ctx.beginPath(); ctx.moveTo(x, PADT); ctx.lineTo(x, h - PADB); ctx.stroke();
+    ctx.restore();
+    if (annotations && annotations.length) {
+      var labels = [];
+      annotations.forEach(function (a) { if (Math.abs(a.t_ms - p.t1_ms) <= 2) labels.push(a.label.trim()); });
+      if (labels.length) {
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "10px DejaVu Sans, Arial, sans-serif";
+        ctx.textAlign = x > w - 130 ? "right" : "left";
+        ctx.textBaseline = "top";
+        ctx.fillText(labels.join("/") + " · " + p.t1_ms + "мс", x + (x > w - 130 ? -4 : 4), PADT + 2);
+      }
+    }
+  });
+
+  // HoldPos @ t=T (конец профиля → удержание).
+  drawHoldLine(ctx, px, PADT, h, PADB, w, c);
+
+  // Заливка ошибки: площадь МЕЖДУ уставкой и фактом.
+  if (opts.fillBetween && opts.secondCurve) {
+    ctx.beginPath();
+    ss.forEach(function (s, i) {
+      var x = px(s.t_ms), y = py(s[field]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    for (var j = ss.length - 1; j >= 0; --j) {
+      var sj = ss[j];
+      ctx.lineTo(px(sj.t_ms), py(sj[opts.secondCurve.field]));
+    }
+    ctx.closePath();
+    ctx.fillStyle = "rgba(244,63,94,0.16)";
+    ctx.fill();
+  }
+
+  // Основная (виртуальная) кривая — сплошная.
+  ctx.setLineDash([]);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  ss.forEach(function (s, i) {
+    var x = px(s.t_ms), y = py(s[field]);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // Факт двигателя — пунктир, другой цвет.
+  if (opts.secondCurve) {
+    ctx.save();
+    ctx.setLineDash([7, 4]);
+    ctx.strokeStyle = opts.secondCurve.color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ss.forEach(function (s, i) {
+      var x = px(s.t_ms), y = py(s[opts.secondCurve.field]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Линия err_deg на собственной (правой) шкале.
+  if (opts.errField) {
+    var elo = Infinity, ehi = -Infinity;
+    ss.forEach(function (s) {
+      elo = Math.min(elo, s[opts.errField]); ehi = Math.max(ehi, s[opts.errField]);
+    });
+    elo = Math.min(elo, 0); ehi = Math.max(ehi, 0);
+    var es = (ehi - elo) || 1; elo -= es * 0.1; ehi += es * 0.1;
+    var epy = function (v) { return PADT + (1 - (v - elo) / (ehi - elo)) * (h - PADT - PADB); };
+    ctx.save();
+    ctx.setLineDash([2, 3]);
+    ctx.strokeStyle = opts.errColor;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ss.forEach(function (s, i) {
+      var x = px(s.t_ms), y = epy(s[opts.errField]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = opts.errColor;
+    ctx.font = "10px DejaVu Sans, Arial, sans-serif";
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    ctx.fillText("err +" + fmt(ehi, 2), w - PADR - 4, PADT + 8);
+    ctx.fillText(fmt(elo, 2), w - PADR - 4, h - PADB - 8);
+  }
+
+  ctx.fillStyle = color;
+  ctx.font = "12px DejaVu Sans, Arial, sans-serif";
+  ctx.textAlign = "left"; ctx.textBaseline = "top";
+  ctx.fillText(title, PADL + 8, PADT + (annotations && annotations.length ? 18 : 4));
+
+  if (showXAxis) {
+    ctx.fillStyle = "#7f97b0";
+    ctx.font = "10px DejaVu Sans, Arial, sans-serif";
+    ctx.textBaseline = "top";
+    for (var q = 0; q <= 4; ++q) {
+      var tm = xMax * q / 4;
+      ctx.textAlign = q === 0 ? "left" : (q === 4 ? "right" : "center");
+      ctx.fillText(fmt(tm, 0) + " мс", px(tm), h - PADB + 6);
+    }
+  }
+}
+
+function drawStrip() {
+  var g = canvasCtx("phaseStrip"), ctx = g.ctx, w = g.w, h = g.h;
+  var c = DUMP.cases[active];
+  var xMax = c.samples[c.samples.length - 1].t_ms || 1;
+  var px = function (t) { return PADL + (t / xMax) * (w - PADL - PADR); };
+  ctx.fillStyle = "#0c141e";
+  ctx.fillRect(0, 0, w, h);
+  c.phases.forEach(function (p) {
+    var x0 = px(p.t0_ms), x1 = px(p.t1_ms);
+    ctx.fillStyle = phaseColor(p.label);
+    ctx.globalAlpha = 0.78;
+    ctx.fillRect(x0, 4, Math.max(1, x1 - x0 - 1), h - 10);
+    ctx.globalAlpha = 1;
+    if (x1 - x0 > 56) {
+      ctx.fillStyle = "#08111a";
+      ctx.font = "11px DejaVu Sans, Arial, sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(p.label, (x0 + x1) / 2, h / 2);
+    }
+  });
+  // Линия перехода в HoldPos и на полосе фаз.
+  var hx = px(c.t_hold_ms);
+  ctx.save();
+  ctx.setLineDash([4, 3]); ctx.strokeStyle = C_HOLD; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(hx, 0); ctx.lineTo(hx, h); ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = "#7f97b0";
+  ctx.font = "10px DejaVu Sans, Arial, sans-serif";
+  ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  ctx.fillText("ФАЗЫ", 8, h / 2);
+}
+
+function drawAll() {
+  if (!DUMP || !DUMP.cases || !DUMP.cases.length) return;
+  var c = DUMP.cases[active];
+  var ann = c.annotations || [];
+  drawPlot("plotPos",  "pos_deg",    "Позиция: ЦЕЛЬ (сплошная) vs ФАКТ (пунктир) + err_deg", C_VIRTUAL, false, ann,
+           { secondCurve: { field: "actual_deg", color: C_ACTUAL },
+             fillBetween: true, errField: "err_deg", errColor: C_ERR });
+  drawPlot("plotVel",  "vel_deg_s",  "Velocity  [deg/s]",  "#a3e635", false, null, null);
+  drawPlot("plotAcc",  "acc_deg_s2", "Acceleration  [deg/s²]", "#fb923c", false, null, null);
+  drawPlot("plotJerk", "jerk_deg_s3", "Jerk (finite difference)  [deg/s³]", "#f472b6", true, null, null);
+  drawStrip();
+}
+
+window.addEventListener("resize", drawAll);
+buildLegend();
+if (!DUMP || !DUMP.cases || !DUMP.cases.length) {
+  status("ERROR: motion_profile_fixture.js not found or empty — regenerate with GOEN_PROFILE_DUMP=1");
+} else {
+  var total = DUMP.cases.reduce(function (n, c) { return n + c.samples.length; }, 0);
+  var front = DUMP.cases.filter(function (c) { return c.front_series; }).length;
+  status("READY: " + DUMP.cases.length + " сценариев (" + front + " «фронт→завал»), " + total +
+         " отсчётов, виртуальная цель + факт (модель host/QEMU, НЕ плата). " + DUMP.plant.disclaimer);
+  selectCase(0);
+}
+</script>
+<p style="font-size:12px;opacity:.8">R26: квант угла 0.0013&deg; в этом дампе &mdash; явное допущение иллюстративной модели юнит-теста, не измеренная константа платы; на плате измерено и применено 0.00067&deg; (n=428). Фикстуры/дамп намеренно не перегенерируются.</p>
+</body>
+</html>

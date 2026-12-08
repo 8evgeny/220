@@ -1,0 +1,14 @@
+{
+  "test": "HW-45",
+  "name": "Смесь NaN / Infinity / 1e308 — ожидается clamp и конечные метрики",
+  "duration_ms": 4000,
+  "frame_w": 1920,
+  "frame_h": 1080,
+  "samples": [
+    {"t":0,"expected_yaw":"NaN","expected_pitch":null,"real_yaw":0,"real_pitch":0,"visual_yaw":"NaN","visual_pitch":null,"locked":1,"cmd_yaw":0,"cmd_pitch":0,"frame_w":1920,"frame_h":1080,"target_cx":960,"target_cy":540,"target_w":96,"target_h":72,"channel":"TV"},
+    {"t":1000,"expected_yaw":"Infinity","expected_pitch":0,"real_yaw":1,"real_pitch":0,"visual_yaw":"-Infinity","visual_pitch":0,"locked":1,"cmd_yaw":1,"cmd_pitch":0,"frame_w":1920,"frame_h":1080,"target_cx":960,"target_cy":540,"target_w":96,"target_h":72,"channel":"TV"},
+    {"t":2000,"expected_yaw":"-Infinity","expected_pitch":0,"real_yaw":0,"real_pitch":0,"visual_yaw":0,"visual_pitch":0,"locked":1,"cmd_yaw":0,"cmd_pitch":0,"frame_w":1920,"frame_h":1080,"target_cx":960,"target_cy":540,"target_w":96,"target_h":72,"channel":"TV"},
+    {"t":3000,"expected_yaw":1e308,"expected_pitch":-1e308,"real_yaw":0,"real_pitch":0,"visual_yaw":1e308,"visual_pitch":-1e308,"locked":1,"cmd_yaw":20,"cmd_pitch":-20,"frame_w":1920,"frame_h":1080,"target_cx":960,"target_cy":540,"target_w":96,"target_h":72,"channel":"TV"},
+    {"t":4000,"expected_yaw":0.5,"expected_pitch":0.3,"real_yaw":0.5,"real_pitch":0.3,"visual_yaw":0.5,"visual_pitch":0.3,"locked":1,"cmd_yaw":0,"cmd_pitch":0,"frame_w":1920,"frame_h":1080,"target_cx":960,"target_cy":540,"target_w":96,"target_h":72,"channel":"TV"}
+  ]
+}

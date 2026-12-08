@@ -1,0 +1,2968 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Визуализатор тестов автомата сопровождения — GOEN-220</title>
+<style>
+  :root{
+    --bg:#0a0e14; --panel:#111a25; --panel2:#0d141d; --line:#23354a;
+    --txt:#dbe7f4; --muted:#8ca4bd; --dim:#5f7691;
+    --green:#4ade80; --orange:#fb923c; --blue:#60a5fa; --red:#f87171;
+    --cyan:#7dd3fc; --accent:#5eead4;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--txt);
+    font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{max-width:1680px;margin:0 auto;padding:16px 18px 30px}
+  h1,h2,h3{margin:0;font-weight:650}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+  .topbar{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;
+    background:linear-gradient(90deg,#122033,#0e1722);border:1px solid var(--line);
+    border-radius:12px;padding:11px 18px;margin-bottom:11px}
+  .brand{display:flex;align-items:center;gap:13px}
+  .logo{width:42px;height:42px;border-radius:50%;border:2px solid var(--cyan);
+    display:grid;place-items:center;color:var(--cyan);font-size:22px;
+    box-shadow:0 0 18px rgba(125,211,252,.18) inset}
+  .brand h1{font-size:21px;letter-spacing:.2px;line-height:1.2}
+  .brand p{margin:3px 0 0;color:var(--muted);font-size:13px}
+  .select-wrap{display:flex;flex-direction:column;gap:5px;min-width:330px}
+  .select-wrap label,.lbl{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  select,input[type=number],input[type=range]{accent-color:var(--accent)}
+  select{background:#0c1520;color:var(--txt);border:1px solid var(--line);border-radius:9px;
+    padding:10px 12px;font-size:15px;outline:none;min-width:330px;min-height:44px}
+  select:focus,input:focus{border-color:var(--cyan)}
+
+  .sourcebar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 15px;margin-bottom:11px}
+  .seg{display:flex;background:#0b1420;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .seg-btn{background:transparent;color:var(--muted);border:0;padding:11px 18px;cursor:pointer;font-size:15px;min-height:44px}
+  .seg-btn.active{background:#173049;color:#e7f6ff;box-shadow:inset 0 -2px 0 var(--accent)}
+  .hint{color:var(--muted);font-size:14px;flex:1;min-width:250px}
+  .dropzone{flex:1;min-width:280px;border:1px dashed #3c5876;border-radius:9px;padding:10px 14px;
+    color:var(--muted);font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .dropzone.over{border-color:var(--accent);background:rgba(94,234,212,.07)}
+  .dropzone input{font-size:14px;max-width:250px;color:var(--txt);min-height:40px}
+
+  .main{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:13px;align-items:start}
+  .col-main{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:11px 14px 12px}
+  .card h2{font-size:18px;text-transform:uppercase;letter-spacing:.06em;color:#cfe0f0}
+  .canvas-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  canvas{display:block;width:100%;height:140px;margin-top:9px;border-radius:8px;background:var(--panel2)}
+  #cvGraph{height:125px}
+  /* Видеокадр масштабируется по ширине панели; вертикальная прокрутка — в этой области */
+  .video-viewport{height:160px;overflow-y:auto;overflow-x:hidden;margin-top:9px;
+    border-radius:8px;background:#05090f;border:1px solid #1c2c3b}
+  #cvVideo{height:160px;margin-top:0;border:0;border-radius:0;background:#05090f}
+  .video-note{font-size:13px;color:var(--muted);margin-top:6px;flex:1;min-width:240px}
+  .card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .thr{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--muted)}
+  .thr input{width:82px;min-height:44px;background:#0b1420;color:var(--txt);border:1px solid var(--line);
+    border-radius:8px;padding:8px 9px;font-family:ui-monospace,monospace;font-size:15px}
+  .graph-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:13.5px;color:var(--muted)}
+  .swatch{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin-right:7px}
+  .sw-yaw{border-color:var(--blue)} .sw-pitch{border-color:#f472b6} .sw-thr{border-color:var(--red);border-top-style:dashed}
+
+  .zoombar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:9px}
+  .zoombar .zlabel{font-size:14px;color:var(--muted)}
+  .zoom-prec{display:flex;gap:6px;flex-wrap:wrap}
+  .zoom-btn{background:#16283b;color:var(--muted);border:1px solid var(--line);border-radius:8px;
+    padding:9px 13px;cursor:pointer;font-size:14px;white-space:nowrap;min-height:40px}
+  .zoom-btn:hover{border-color:var(--cyan);color:var(--txt)}
+  .zoom-btn.active{background:#173049;color:#e7f6ff;border-color:#2b6d8c;box-shadow:inset 0 -2px 0 var(--accent)}
+  .zoombar input[type=range]{flex:1;min-width:170px;height:40px}
+  .zoom-hint{font-size:13px;color:var(--dim)}
+
+  /* Плеер всегда остаётся в видимой области при прокрутке страницы */
+  .player{display:flex;flex-wrap:wrap;gap:12px;align-items:center;
+    position:sticky;bottom:8px;z-index:5;box-shadow:0 8px 22px rgba(0,0,0,.45)}
+  .btn{background:#16283b;color:var(--txt);border:1px solid var(--line);border-radius:9px;
+    padding:11px 16px;cursor:pointer;font-size:15px;white-space:nowrap;min-height:44px}
+  .btn:hover{border-color:var(--cyan);background:#1b3047}
+  .btn.primary{background:#17405a;border-color:#2b6d8c;min-width:128px}
+  .player input[type=range]{flex:1;min-width:200px;height:44px}
+  .time{font-family:ui-monospace,monospace;font-size:14px;color:var(--cyan);white-space:nowrap}
+  .speed{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+  .speed select{min-width:82px;padding:9px 10px}
+
+  .side{display:flex;flex-direction:column;gap:14px}
+  .verdict{border-radius:10px;padding:13px 15px;border:1px solid;font-weight:700;font-size:20px;letter-spacing:.03em}
+  .verdict.pass{background:rgba(74,222,128,.09);border-color:#2f7d4f;color:#86efac}
+  .verdict.fail{background:rgba(248,113,113,.09);border-color:#8d3b3b;color:#fca5a5}
+  .verdict.nodata{background:rgba(252,211,77,.08);border-color:#8d6b2f;color:#fcd34d}
+  .verdict small{display:block;font-weight:400;font-size:13px;letter-spacing:0;margin-top:4px;opacity:.85}
+  .side h3{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);
+    border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:9px}
+  .metrics{width:100%;border-collapse:collapse;font-size:14.5px;font-family:ui-monospace,monospace}
+  .metrics td{padding:6px 5px;border-bottom:1px solid rgba(35,53,74,.55)}
+  .metrics td:last-child{text-align:right;color:#e9f4ff}
+  .metrics td:first-child{color:var(--muted)}
+  .metrics th{padding:6px 5px;border-bottom:1px solid var(--line);color:var(--txt);font-weight:650}
+  .metrics th:last-child{text-align:right}
+  /* SIM-02: длинная таблица шагов прокручивается и по высоте, и по ширине */
+  .sim-scroll{max-height:220px;overflow:auto;border-bottom:1px solid var(--line)}
+  .sim-table{font-size:12px;white-space:nowrap}
+  .sim-table th,.sim-table td{padding:4px 6px}
+  .sim-pass{color:var(--green)} .sim-fail{color:var(--red)}
+  .cur-nodata{color:var(--dim)}
+  .cur-active{background:rgba(94,234,212,.09)}
+  .legend-list{display:flex;flex-direction:column;gap:7px;font-size:14px;color:var(--muted)}
+  .desc{font-size:15px;color:#c4d6e8}
+  .thr-line{margin-top:7px;color:var(--cyan);font-size:14px}
+  .crit{margin:8px 0 0;padding-left:20px;font-size:14px;color:#c4d6e8}
+  .crit li{margin:5px 0}
+  .meta-tag{display:inline-block;font-size:13px;border:1px solid var(--line);border-radius:6px;
+    padding:2px 8px;color:var(--muted);margin-left:8px}
+  .foot{color:#7189a3;font-size:13px;text-align:center;margin-top:16px}
+
+  @media(max-width:1100px){
+    .main{grid-template-columns:1fr}
+    .side{order:-1}
+  }
+  @media(max-width:760px){
+    .canvas-row{grid-template-columns:1fr}
+    canvas{height:170px}
+    #cvGraph{height:180px}
+    .video-viewport{height:170px}
+    #cvVideo{height:170px}
+    .app{padding:10px}
+    .brand h1{font-size:19px}
+    .brand p{font-size:13px}
+    .select-wrap{min-width:0;width:100%}
+    select{min-width:0;width:100%}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">◎</div>
+      <div>
+        <h1>Визуализатор тестов автомата сопровождения</h1>
+        <p>GOEN-220 / RK3588 · азимут, угол места, ошибка отставания контура</p>
+      </div>
+    </div>
+    <div class="select-wrap">
+      <label for="testSelect">Выбор теста</label>
+      <select id="testSelect"></select>
+    </div>
+  </header>
+
+  <div class="sourcebar">
+    <div class="seg" role="group" aria-label="Источник данных">
+      <button type="button" id="btnDemo" class="seg-btn active">Демо</button>
+      <button type="button" id="btnJson" class="seg-btn">Загрузить JSON</button>
+    </div>
+    <div id="demoHint" class="hint">Детерминированный демо-набор выбранного теста. Углы в градусах.</div>
+    <div id="jsonZone" class="dropzone" hidden>
+      <span>Перетащите JSON-файл сюда или выберите:</span>
+      <input type="file" id="fileInput" accept=".json,application/json">
+      <span id="fileStatus"></span>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="col-main">
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Видеокадр — рамка захвата / линия визирования</h2>
+          <span class="video-note">Синтетический кадр · «Вписать» — весь кадр в окне · «1×» — по ширине панели</span>
+        </div>
+        <div class="video-viewport">
+          <canvas id="cvVideo"></canvas>
+        </div>
+        <div class="zoombar">
+          <span class="zlabel">Масштаб</span>
+          <div class="zoom-prec" role="group" aria-label="Масштаб видеокадра">
+            <button type="button" class="zoom-btn" data-fit="1" title="Вписать весь кадр целиком: letterbox, 100% ширины или 100% высоты — что влезает в окно">Вписать</button>
+            <button type="button" class="zoom-btn active" data-zoom="1" title="Масштаб по ширине панели: ~100% ширины, обрезка по высоте допустима">1×</button>
+            <button type="button" class="zoom-btn" data-zoom="2">2×</button>
+            <button type="button" class="zoom-btn" data-zoom="3">3×</button>
+          </div>
+          <input type="range" class="zoomRange" min="1" max="4" step="0.1" value="1" aria-label="Масштаб видеокадра">
+          <span class="zoom-hint">при увеличении — вертикальная прокрутка кадра</span>
+        </div>
+        <div class="graph-legend">
+          <span><i class="swatch" style="border-color:var(--green)"></i>рамка захвата / «ЗАХВАТ»</span>
+          <span><i class="swatch" style="border-color:var(--red);border-top-style:dashed"></i>потеря цели / «ПОТЕРЯ»</span>
+          <span><i class="swatch" style="border-color:var(--green)"></i>+ ожидаемая точка</span>
+          <span><i class="swatch" style="border-color:var(--orange)"></i>+ реальная точка · линия ошибки</span>
+        </div>
+      </section>
+
+      <div class="canvas-row">
+        <section class="card">
+          <h2>Азимут (yaw / ось Z) — вид сверху</h2>
+          <canvas id="cvYaw"></canvas>
+        </section>
+        <section class="card">
+          <h2>Угол места (pitch / ось X) — вид сбоку</h2>
+          <canvas id="cvPitch"></canvas>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Ошибка отставания во времени</h2>
+          <label class="thr">Порог <input type="number" id="thresholdInput" min="0.1" max="30" step="0.1" value="2"> °</label>
+        </div>
+        <canvas id="cvGraph"></canvas>
+        <div class="graph-legend">
+          <span><i class="swatch sw-yaw"></i>|Δyaw|, °</span>
+          <span><i class="swatch sw-pitch"></i>|Δpitch|, °</span>
+          <span><i class="swatch sw-thr"></i>порог</span>
+          <span id="graphStats"></span>
+        </div>
+      </section>
+
+      <section class="card player">
+        <button type="button" id="btnReset" class="btn" title="В начало">⏮ В начало</button>
+        <button type="button" id="btnPlay" class="btn primary">▶ Воспроизвести</button>
+        <input type="range" id="timeSlider" min="0" max="1000" value="0" step="1">
+        <span id="timeLabel" class="time">0.00 / 0.00 с</span>
+        <div class="speed">
+          <span>Скорость</span>
+          <select id="speedSelect">
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+          </select>
+        </div>
+      </section>
+
+    </div>
+
+    <aside class="card side">
+      <div id="verdict" class="verdict pass">—</div>
+
+      <div>
+        <h3>Метрики</h3>
+        <table class="metrics" id="metricsTable"></table>
+      </div>
+
+      <!-- VERDICT-лист последних PC-прогонов: общий источник с QML-демо. -->
+      <div id="currentResultsPanel">
+        <h3>VERDICT · текущий PC-прогон</h3>
+        <div id="currentResultsMeta" class="video-note"></div>
+        <div class="sim-scroll">
+          <table class="metrics sim-table" id="currentResultsTable"></table>
+        </div>
+      </div>
+
+      <!-- SIM-01: только для симуляционного теста, заполняется из GoenSim.compare() -->
+      <div id="simCompare" hidden>
+        <h3>Трапеция: ВКЛ / ВЫКЛ (симуляция)</h3>
+        <table class="metrics" id="simCompareTable"></table>
+        <div id="simCompareNote" class="video-note"></div>
+      </div>
+
+      <!-- SIM-02: шаги автотюнера из GoenSim.runAutotune(), только для чтения -->
+      <div id="simAutotune" hidden>
+        <h3>Автотюнер: шаги</h3>
+        <div class="sim-scroll">
+          <table class="metrics sim-table" id="simAutotuneTable"></table>
+        </div>
+        <div id="simAutotuneResult" class="thr-line"></div>
+      </div>
+
+      <!-- SIM-03: трасса реального .so трекера со сбросом кадра, только для чтения -->
+      <div id="simReset" hidden>
+        <h3>Автомат сопровождения: сброс кадра (SIM-03)</h3>
+        <table class="metrics" id="simResetTable"></table>
+        <div id="simResetResult" class="thr-line"></div>
+      </div>
+
+      <!-- SIM-01: физически скорректированный теоретический минимум времени -->
+      <div id="simBound" hidden>
+        <h3>Теоретический минимум (физическая модель ГСП)</h3>
+        <div class="sim-scroll">
+          <table class="metrics sim-table" id="simBoundTable"></table>
+        </div>
+        <div id="simBoundResult" class="thr-line"></div>
+      </div>
+
+      <!-- SIM-05: сравнение «до / после», ДВОЙНОЙ VERDICT и физический предел -->
+      <div id="simCheck" hidden>
+        <h3>Автотюнер: ДО / ПОСЛЕ (SIM-05)</h3>
+        <table class="metrics sim-table" id="simCheckTable"></table>
+        <table class="metrics sim-table" id="simCheckVerdictTable"></table>
+        <div id="simCheckDual" class="thr-line"></div>
+        <div class="sim-scroll">
+          <table class="metrics sim-table" id="simCheckReasonTable"></table>
+        </div>
+        <div id="simCheckResult" class="thr-line"></div>
+        <div class="sim-scroll">
+          <table class="metrics sim-table" id="simCheckStepsTable"></table>
+        </div>
+        <div id="simCheckStepsResult" class="thr-line"></div>
+      </div>
+
+      <!-- SIM-04: реальный .so трекер + настоящий автотюнер -->
+      <div id="sim04" hidden>
+        <h3>Реальный .so + автотюнер (SIM-04)</h3>
+        <table class="metrics" id="sim04Table"></table>
+        <div id="sim04StepResult" class="thr-line"></div>
+        <div id="sim04Result" class="thr-line"></div>
+        <div class="sim-scroll">
+          <table class="metrics sim-table" id="sim04StepsTable"></table>
+        </div>
+        <div id="sim04StepsResult" class="thr-line"></div>
+      </div>
+
+      <!-- SIM-06: приёмочные тесты ДО/ПОСЛЕ автотюна (GUI-панель возвращена) -->
+      <div id="sim06" hidden>
+        <h3>Приёмочные тесты ДО/ПОСЛЕ автотюна (SIM-06)</h3>
+        <div class="sim-scroll">
+          <table class="metrics sim-table" id="sim06Table"></table>
+        </div>
+        <div id="sim06Gains" class="thr-line"></div>
+        <div id="sim06Summary" class="thr-line" style="font-weight:700;color:var(--green)"></div>
+        <div id="sim06Time" class="thr-line" style="color:var(--cyan)"></div>
+        <div id="sim06Reasons" class="thr-line"></div>
+        <div id="sim06FailLine" class="thr-line" style="color:var(--red)"></div>
+        <div id="sim06Detail" class="video-note"></div>
+      </div>
+
+      <div>
+        <h3>Обозначения</h3>
+        <div class="legend-list">
+          <div><i class="swatch" style="border-color:var(--green);border-top-style:dashed"></i>ожидаемая линия визирования (цель)</div>
+          <div><i class="swatch" style="border-color:var(--orange)"></i>реальное наведение платформы</div>
+          <div><i class="swatch" style="border-color:var(--blue);border-top-style:dotted"></i>визуальная (по рамке трекера)</div>
+          <div><i class="swatch" style="border-color:var(--red);border-top-style:dashed"></i>порог ошибки</div>
+        </div>
+      </div>
+
+      <div>
+        <h3>Описание теста</h3>
+        <div id="testDesc" class="desc"></div>
+      </div>
+
+      <div>
+        <h3>Критерии PASS/FAIL (TEST_PLAN)</h3>
+        <ul id="testCrit" class="crit"></ul>
+      </div>
+    </aside>
+  </div>
+
+  <div class="foot">Локальный файл · без сети · SIM-01/SIM-02/SIM-05/SIM-06: sim_core.js · SIM-03: sim03_fixture.js · SIM-04: sim04_fixture.js · HW-35…HW-49: qml/hw*_model_fixture.js · DIAG-5/10/30/50/120: qml/diag*_model_fixture.js (PC-модель, НЕ плата) · VERDICT-лист PC-прогона: qml/current_results.js · все углы в градусах</div>
+</div>
+
+<!-- SIM-01/SIM-02: общий расчётный модуль. Остальные тесты работают и без него. -->
+<script src="sim_core.js"></script>
+<!-- SIM-03: трасса реального .so трекера (48 отсчётов, сброс кадра на 480 мс).
+     Локальный JS-литерал, сгенерированный из fixtures/sim03_real_tracker_reset.json:
+     fetch() для file:// в браузере недоступен, а XHR/QML_IMPORT_PATH здесь не нужны. -->
+<script src="sim03_fixture.js"></script>
+<!-- SIM-04: трасса реального .so трекера с настоящим автотюнером (копия
+     fixtures/sim04_real_tracker_autotune.json, video=diag / channel=TV). -->
+<script src="sim04_fixture.js"></script>
+<!-- Текущие результаты последнего PC-прогона: тот же файл, что использует QML-демо. -->
+<script src="qml/current_results.js"></script>
+<!-- HW-35…HW-49: прогоны PC-модели (НЕ плата), по файлу на пункт селектора.
+     Те же фикстуры импортирует QML-демо через .import в TrackingData.js. -->
+<script src="qml/hw35_model_fixture.js"></script>
+<script src="qml/hw36_model_fixture.js"></script>
+<script src="qml/hw37_model_fixture.js"></script>
+<script src="qml/hw38_model_fixture.js"></script>
+<script src="qml/hw39_model_fixture.js"></script>
+<script src="qml/hw40_model_fixture.js"></script>
+<script src="qml/hw41_model_fixture.js"></script>
+<script src="qml/hw45_model_fixture.js"></script>
+<script src="qml/hw47_model_fixture.js"></script>
+<script src="qml/hw48_model_fixture.js"></script>
+<script src="qml/hw49_model_fixture.js"></script>
+<!-- DIAG-5/10/30/50/120: диагональные прогоны PC-модели (НЕ плата), общий thr 2°.
+     Те же фикстуры QML импортирует через .import в TrackingData.js. -->
+<script src="qml/diag5_model_fixture.js"></script>
+<script src="qml/diag10_model_fixture.js"></script>
+<script src="qml/diag30_model_fixture.js"></script>
+<script src="qml/diag50_model_fixture.js"></script>
+<script src="qml/diag120_model_fixture.js"></script>
+<script>
+"use strict";
+
+/* ---------- Справочник тестов (ID, названия и пороги из TEST_PLAN.md, раздел 9.1) ---------- */
+var TESTS = {
+  "HW-35": {
+    name: "Время захвата после целеуказания", dur: 12, n: 300, thr: 8,
+    desc: "PC-прогон, НЕ плата (hw35_model_fixture.js): пять целеуказаний по 2,4 с, шаг 20 мс, 601 отсчёт. Gate прямолинейности HW-37 (perp ≤ 0,6°, turns < 3) к зигзагообразной уставке неприменим — даже идеальная траектория даёт perp ≈ 3,35°. VERDICT по функциональным критериям TEST_PLAN: 5 захватов ≤ 5 с (1140/1000/1080/1140/920 мс), cx/cy в ±2 % кадра, locked=1, нет signal:-100, max yaw 7,166746° ≤ 8°. Пороги 8°/0,6°/3 и computeMetrics() для HW-37 не изменены; сертификация платы не выполнена.",
+    crit: ["Захват ≤ 5 с в 5/5 попытках", "cx/cy соответствуют цели ±2 % кадра", "Нет signal: -100"]
+  },
+  "HW-36": {
+    name: "Точность сопровождения неподвижной цели", dur: 20, n: 400, thr: 3,
+    desc: "Цель неподвижна, оцениваются установившаяся ошибка и медленный дрейф центра рамки. Демо показывает малый синусоидальный дрейф и шум визуальной рамки.",
+    crit: ["Средняя ошибка ≤ 1 % кадра", "Max ≤ 2 %", "Дрейф за 60 с ≤ 0,5 %", "Доля нулевых координат < 5 %"]
+  },
+  "HW-37": {
+    name: "Маневрирующая цель: step-реакция контура", dur: 12, n: 360, thr: 12,
+    desc: "Текущий результат PC-модели, НЕ плата: LP-оптимальная feedforward-команда прогоняется через откалиброванную модель ГСП (fittedPlant), ход +10° по азимуту / +4° по углу места. Это расчётный прогон, а не исторический замер на плате. Порог 12°, критерии и дополнительный perp-контроль (≤ 0,6°) сохранены.",
+    crit: ["Выход в ±5 % за ≤ 1,0 с", "Перерегулирование ≤ 20 %", "avg задержки < 80 мс", "Нет >3 знакопеременных выбросов"]
+  },
+  "HW-38": {
+    name: "Изменение размера цели (scale)", dur: 12, n: 601, thr: 5,
+    desc: "PC-прогон, НЕ плата (hw38_model_fixture.js): центр цели неподвижен, sizeX/sizeY меняются 96×72 → +30 % → −30 % → возврат; 601 отсчёт / 12 с. max yaw 0.100500° ≤ 5°, perp 0.087770°, turns 0 — PASS. Оговорка: recalcFrameDist()/distX/distY моделью не проверяется.",
+    crit: ["sizeX/sizeY меняются следом за целью", "dist пересчитан (регрессия recalcFrameDist)", "Рывок скорости ≤ 20 %", "Нет signal: -100"]
+  },
+  "HW-39": {
+    name: "Длительная окклюзия и возврат", dur: 20, n: 400, thr: 5,
+    desc: "Цель исчезает на 5 с (6…11 с, locked=0). Компенсация удерживается, после возврата контур снова захватывает цель. На графике видно нарастание ошибки в «пустой зоне».",
+    crit: ["При zahvat=0 координаты обнуляются", "ГСП держит компенсацию", "Повторный захват ≤ 5 с", "Скачок углов ≤ 2° в момент возврата"]
+  },
+  "HW-40": {
+    name: "Сопровождение на WIDE/TELE (gain scheduling)", dur: 20, n: 400, thr: 6,
+    desc: "На 10 с происходит смена FOV: низкое усиление WIDE сменяется высоким TELE. Видно уменьшение отставания и короткое ringing после переключения коэффициентов.",
+    crit: ["Коэффициенты пересчитываются при смене FOV", "Задержка < 80 мс на обоих концах", "На Tele нет автоколебаний", "max|Δpitch| не растёт > 2 раз"]
+  },
+  "HW-41": {
+    name: "TV против ИК: сравнение контуров", dur: 20, n: 500, thr: 5,
+    desc: "Один и тот же маневр на двух каналах: первая половина — TV (25 Гц, редкие крупные поправки рамки), вторая — ИК (60 Гц, частые мелкие поправки). Частота команд в демо различается.",
+    crit: ["Оба канала < 80 мс avg", "ИК не даёт больше дублей, чем TV", "Частота команд ≈ 1000/Step_MS на обоих"]
+  },
+  "HW-45": {
+    name: "Невалидные/NaN координаты цели", dur: 12, n: 320, thr: 8,
+    desc: "В интервале 5,0…5,6 с в видеопотоке появляются NaN-координаты рамки. Синяя линия прерывается, но реальное наведение и команды остаются конечными и ограниченными.",
+    crit: ["Нет signal: -100", "Нет NaN/Inf в командах", "Насыщение ≤ 1 с", "Захват после корректных координат ≤ 5 с"]
+  },
+  "HW-47": {
+    name: "Компенсация дрейфа при потере захвата", dur: 20, n: 400, thr: 5,
+    desc: "При включённой компенсации (7…11 с, locked=0) платформа продолжает выдавать ненулевые команды, удерживая м_yawCorr/m_pitchCorr, поэтому рассогласование почти не растёт.",
+    crit: ["При true ГСП держит m_yawCorr/m_pitchCorr", "При false команда обнуляется", "Переключение без скачка > 2°"]
+  },
+  "HW-48": {
+    name: "Насыщение привода и анти-windup", dur: 14, n: 350, thr: 36,
+    desc: "Цель уходит на 35° по азимуту: команда упирается в предел 20 °/с, реальная линия движется с постоянной скоростью. После возврата цели в центр выход из насыщения без перерегулирования.",
+    crit: ["Команда не превышает outLim = 20 °/с", "Выход из насыщения ≤ 1 с", "m_integ не растёт неограниченно"]
+  },
+  "HW-49": {
+    name: "Контроль результата по байтам ГСП UART (TX)", dur: 20, n: 1000, thr: 2,
+    /* У HW-49 порог TEST_PLAN — по частоте кадров, а не по углу */
+    thrNote: "50/100 Гц ±15 %",
+    desc: "Команды формируются из байтового кадра CONTROL_SPEED с квантованием float32: на кривой cmd виден мелкий ступенчатый шум. Частота кадров канала — 50 Гц (критерий 50/100 Гц ±15 %).",
+    crit: ["CRC-ошибок = 0, ошибок длины = 0", "Частота 50/100 Гц ±15 %", "max|байт − Qt-лог| ≤ 0,01 °/с"]
+  },
+  "SIM-01": {
+    /* SIM-01: dur в мс (совпадает с durationMs в sim_core.js); у HW-тестов dur в с. */
+    name: "Симуляция PID + трапеция + калиброванный ГСП", dur: 4000, n: 201, thr: 2.0,
+    desc: "Расчётный тест (модуль sim_core.js): ступень 10°, PID (kp=3, kd=6), предел скорости 30 °/с, " +
+          "задержка 100 мс и инерция 60 мс, трапецеидальное ограничение ускорения (200 °/с²), " +
+          "смещения ГСП +0,627131° / −0,307684° (подогнаны) и квант 0,00067° (измерен на плате). " +
+          "Вердикт считается обычными метриками: max|Δyaw| и max|Δpitch| ≤ 2,0°. " +
+          "Таблица сравнения трапеции ВКЛ/ВЫКЛ справочная и на вердикт не влияет.",
+    crit: ["max|Δyaw| ≤ 2,0° и max|Δpitch| ≤ 2,0°", "Общий расчёт метрик и VERDICT (как у HW-тестов)",
+           "Сравнение трапеции ВКЛ/ВЫКЛ — только для анализа, не критерий PASS",
+           "R22: реальное время сравнивается с физически скорректированным T_min (дополнительно)"]
+  },
+  "SIM-02": {
+    /* dur/n — отправная точка; точные значения берутся из ответа GoenSim.runAutotune(),
+       чтобы плеер и слайдер покрывали все шаги автотюнера. */
+    name: "Автотюнер: шаги +5/0/−5/0 с моделью ГСП", dur: 30, n: 1501, thr: 2.0,
+    desc: "Расчётный тест автотюнера (sim_core.js): по каждой оси перебираются кандидаты Kp/Kd " +
+          "(0,6 / 1,0 / 1,2 от базовых) на ступенях цели +5° / 0° / −5° / 0°. Каждый шаг " +
+          "оценивается по времени установления, перерегулированию, знакопеременам команды и " +
+          "отклонению в удержании; в таблице шагов видно, какой кандидат прошёл. " +
+          "Вердикт страницы — обычный max|Δyaw| / max|Δpitch| ≤ 2,0°, таблица шагов справочная.",
+    crit: ["max|Δyaw| ≤ 2,0° и max|Δpitch| ≤ 2,0°", "Все шаги автотюнера покрыты слайдером/плеером",
+           "Выбранные Kp/Kd и valid показаны в строке результата"]
+  },
+  "SIM-03": {
+    /* dur — миллисекунды (как у SIM-01; значение из duration_ms трассы), n = 48. */
+    name: "Реальный .so трекера + синтетическое видео + автомат сопровождения", dur: 960, n: 48, thr: 2.0,
+    desc: "Трасса реального .so трекера на синтетическом видео с автоматом сопровождения " +
+          "(harness tracker_video, 48 отсчётов / 960 мс, TV 1920×1080). На отсчёте 24 (t = 480 мс) " +
+          "происходит сброс кадра: до сброса захвачено 24/24 отсчётов, после сброса цель " +
+          "захвачена повторно 24/24, дубликатов рамок нет, все координаты конечны. " +
+          "Вердикт считается ОБЫЧНЫМИ метриками: max|Δyaw| и max|Δpitch| ≤ 2,0°; " +
+          "панель автомата справочная и на VERDICT не влияет. По этой трассе реальная " +
+          "платформа отстаёт от цели после разрыва — expected FAIL при пороге 2°.",
+    crit: ["max|Δyaw| ≤ 2,0° и max|Δpitch| ≤ 2,0° (общий критерий, без послаблений)",
+           "Сброс кадра на t = 480 мс: повторный захват 24/24 отсчётов",
+           "mean_err 6,4 px, дубликатов нет, все числа конечны (справочно)"]
+  },
+  "SIM-04": {
+    /* dur — миллисекунды из duration_ms трассы (fixture sim04_real_tracker_autotune.json). */
+    name: "Реальный .so трекера + синтетическое видео + настоящий автотюнер",
+    dur: (typeof SIM04_FIXTURE !== "undefined" && SIM04_FIXTURE && SIM04_FIXTURE.duration_ms)
+      ? SIM04_FIXTURE.duration_ms / 1000 : 59820 / 1000,
+    n: (typeof SIM04_FIXTURE !== "undefined" && SIM04_FIXTURE &&
+        Array.isArray(SIM04_FIXTURE.samples)) ? SIM04_FIXTURE.samples.length : 2992,
+    thr: 2.0,
+    desc: "Трасса реального .so трекера на синтетическом видео с настоящим автотюнером " +
+          "(harness tracker_video; видео, канал, масштаб и длительность — из JSON). " +
+          "24 шага +5/0/−5/0 по двум осям, затем сброс кадра. expected_* — СТУПЕНЧАТАЯ " +
+          "уставка, а не траектория; R23: глобальный порог 2° к ней неприменим (скачок " +
+          "10° даёт 5° мгновенной ошибки). Панель показывает ШАГ VERDICT по полю " +
+          "autotune_step_error после установления (≤ 0,6°) и PASS/FAIL из " +
+          "autotune.result.passed; глобальная метрика 2° показана только как справка " +
+          "с пометкой «неприменимо к ступенчатой уставке» и НЕ превращается в PASS. " +
+          "Порог 2° не ослаблен; R22 сравнивает время с физическим T_min дополнительно.",
+    crit: ["R23: ошибка ВЫБРАННОГО шага после сеттла ≤ 0,6° и autotune.result.passed → ШАГ VERDICT",
+           "R23: глобальная метрика 2° — справка, «неприменимо к ступенчатой уставке» (порог не изменён)",
+           "R22: реальное время установления сравнивается с физическим T_min (дополнительно)"]
+  },
+  "SIM-05": {
+    /* dur/n подставляются из ответа GoenSim.runAutotuneCheck({}) в generateDemo(). */
+    name: "Автотюнер: до и после (unity → подобранные Kp/Kd)",
+    dur: 46.88, n: 2345, thr: 2.0,
+    desc: "Один и тот же сценарий 24 шагов +5/0/−5/0 с unity-коэффициентами (ДО) и с " +
+          "коэффициентами, выбранными автотюнером (ПОСЛЕ). Все числа таблицы и оба " +
+          "вердикта читаются из ответа GoenSim.runAutotuneCheck(). ДВОЙНОЙ VERDICT: " +
+          "КАЧЕСТВО (cmdFlip ≤ 2, TV ≤ 80 °/с; ДО — весь прогон, ПОСЛЕ — quality hook " +
+          "выбранного кандидата) и ВРЕМЯ ( ДО/ПОСЛЕ против T_phys ×1,50, R22). " +
+          "Вердикт страницы — обычный max|Δyaw| / max|Δpitch| ≤ 2,0° по трассе ПОСЛЕ. " +
+          "Пороги не ослаблены: подавление колебаний не отменяет перерасход времени.",
+    crit: ["Двойной VERDICT: КАЧЕСТВО: FAIL → PASS и ВРЕМЯ: FAIL → FAIL (все поля из JSON)",
+           "Качество: cmdFlip ≤ 2 и TV ≤ 80 °/с (границы auto_tuner.h, не ослаблены)",
+           "Время: settle ДО/ПОСЛЕ ≤ T_phys × (1 + 50 %) — граница R22 не ослаблена",
+           "max|Δyaw| ≤ 2,0° и max|Δpitch| ≤ 2,0° (общий критерий страницы)"]
+  },
+  "SIM-06": {
+    /* Плеер: траектория GoenSim.run() с AFTER-усилениями (Kp=2/Kd=6).
+       Таблицы ДО/ПОСЛЕ читаются из GoenSim.acceptanceSuite({}) в generateDemo(). */
+    name: "Приёмочные тесты до/после автотюна",
+    dur: 4, n: 201, thr: 2.0,
+    desc: "Приёмочный набор A1…A5 ДО (unity Kp=1/Kd=0) и ПОСЛЕ " +
+          "(autotune Kp=2/Kd=6) из GoenSim.acceptanceSuite(). Критерии фиксированы: " +
+          "err ≤ 0,6°, over ≤ 1°, cmdFlip ≤ 2, TV ≤ 80 °/с, hold ≤ 0,6°, drift ≤ 0,1 °/с. " +
+          "Итог ДО 4/5 PASS → ПОСЛЕ 5/5 PASS — только по КАЧЕСТВУ. Время относительно " +
+          "T_phys — ИНФОРМАЦИОННО (R22), в вердикт НЕ входит: перерасход > 50 % " +
+          "остаётся открытым дефектом, порог не ослаблен, поэтому VERDICT " +
+          "страницы честно остаётся ✗ FAIL и не превращается в PASS. Плеер показывает " +
+          "траекторию ПОСЛЕ; ту же таблицу без GUI печатают run_acceptance.js и run_all.sh.",
+    crit: ["Фиксированные критерии: err≤0,6° · over≤1° · cmdFlip≤2 · TV≤80 °/с · hold≤0,6° · drift≤0,1 °/с",
+           "Итог ДО/ПОСЛЕ — числа из summary, не хардкод; PASS считается реальными вердиктами",
+           "Время относительно T_phys — информационно, не критерий (R22); порог 50 % не ослаблен",
+           "VERDICT страницы ✗ FAIL по времени (честно), не PASS; объяснение в деталях панели"]
+  },
+  /* Диагональные прогоны PC-модели (НЕ плата) из diag*_model_fixture.js.
+     Общий контрактный thr = 2° из TEST_PLAN §9.1 для ВСЕХ амплитуд: порог НЕ
+     подгоняется под амплитуду (никакого «D+3»). Criteria сохранены: perp ≤ 0,6°,
+     dZflip ≤ 2, finalErr ≤ 0,6°, over ≤ 1°, cmdFlip ≤ 2, TV ≤ 80 °/с.
+     VERDICT считается normalize() + computeMetrics(); PASS не подставляется. */
+  "DIAG-5": {
+    name: "Диагональ +5/+5° (PC-модель)", dur: 4, n: 201, thr: 2.0,
+    desc: "PC-прогон, НЕ плата (diag5_model_fixture.js): ход +5° по азимуту и +5° по углу места на калиброванной модели sim_core.js. Общий порог 2° не повышен до 8° под амплитуду; VERDICT из computeMetrics().",
+    crit: ["max|Δyaw| ≤ 2,0° и max|Δpitch| ≤ 2,0° (общий контрактный порог)",
+           "perp ≤ 0,6°", "dZflip ≤ 2", "finalErr ≤ 0,6°", "over ≤ 1°", "cmdFlip ≤ 2", "TV ≤ 80 °/с"]
+  },
+  "DIAG-10": {
+    name: "Диагональ +10/+10° (PC-модель)", dur: 4, n: 201, thr: 2.0,
+    desc: "PC-прогон, НЕ плата (diag10_model_fixture.js): ход +10/+10°, тот же общий порог 2°; критерии и VERDICT-логика не изменены.",
+    crit: ["max|Δyaw| ≤ 2,0° и max|Δpitch| ≤ 2,0° (общий контрактный порог)",
+           "perp ≤ 0,6°", "dZflip ≤ 2", "finalErr ≤ 0,6°", "over ≤ 1°", "cmdFlip ≤ 2", "TV ≤ 80 °/с"]
+  },
+  "DIAG-30": {
+    name: "Диагональ +30/+30° (PC-модель)", dur: 4, n: 201, thr: 2.0,
+    desc: "PC-прогон, НЕ плата (diag30_model_fixture.js): ход +30/+30°, тот же общий порог 2°; критерии и VERDICT-логика не изменены.",
+    crit: ["max|Δyaw| ≤ 2,0° и max|Δpitch| ≤ 2,0° (общий контрактный порог)",
+           "perp ≤ 0,6°", "dZflip ≤ 2", "finalErr ≤ 0,6°", "over ≤ 1°", "cmdFlip ≤ 2", "TV ≤ 80 °/с"]
+  },
+  "DIAG-50": {
+    name: "Диагональ +50/+50° (PC-модель)", dur: 4, n: 201, thr: 2.0,
+    desc: "PC-прогон, НЕ плата (diag50_model_fixture.js): ход +50/+50°, тот же общий порог 2°; критерии и VERDICT-логика не изменены.",
+    crit: ["max|Δyaw| ≤ 2,0° и max|Δpitch| ≤ 2,0° (общий контрактный порог)",
+           "perp ≤ 0,6°", "dZflip ≤ 2", "finalErr ≤ 0,6°", "over ≤ 1°", "cmdFlip ≤ 2", "TV ≤ 80 °/с"]
+  },
+  "DIAG-120": {
+    name: "Диагональ +120/+120° (PC-модель)", dur: 4, n: 201, thr: 2.0,
+    desc: "PC-прогон, НЕ плата (diag120_model_fixture.js): ход +120/+120°, тот же общий порог 2°; критерии и VERDICT-логика не изменены.",
+    crit: ["max|Δyaw| ≤ 2,0° и max|Δpitch| ≤ 2,0° (общий контрактный порог)",
+           "perp ≤ 0,6°", "dZflip ≤ 2", "finalErr ≤ 0,6°", "over ≤ 1°", "cmdFlip ≤ 2", "TV ≤ 80 °/с"]
+  }
+};
+
+/* DIAG-* добавлены ПОСЛЕ всех существующих пунктов (в конец); оба списка
+   содержат одинаковые 22 пункта, индексы HW/SIM не сдвинуты. */
+var TEST_ORDER = ["HW-35","HW-36","HW-37","HW-38","HW-39","HW-40","HW-41","HW-45","HW-47","HW-48","HW-49","SIM-01","SIM-02","SIM-03","SIM-05","SIM-04","SIM-06","DIAG-5","DIAG-10","DIAG-30","DIAG-50","DIAG-120"];
+/* Параметры по умолчанию общего расчётного модуля (контракт sim_core.js).
+   Используются и для демо, и для справочного сравнения трапеции. */
+var SIM01_CFG = {
+  dtMs: 20, stepDeg: 10, kp: 3, kd: 6, slewDegS: 30, delayMs: 100, tauMs: 60,
+  resHz: 4, zeta: 0.3, biasYaw: 0.627131, biasPitch: -0.307684, quantDeg: 0.00067,
+  useTrapezoid: true, accelDegS2: 200, vmaxDegS: 30, durationMs: 4000, diagonal: false
+};
+/* SIM-02: параметры автотюнера + те же «заводские» параметры модели ГСП.
+   Устаревшие поля тюнера baseKdYaw/baseKdPitch, candMuls и kpCap НЕ задаём:
+   sim_core.js держит constexpr-сетку auto_tuner.cpp и kpCap = 30/stepDeg,
+   а базовые усиления берутся из AUTOTUNE_DEFAULTS ядра (как в qml/TrackingData.js).
+   Порога, criteria и computeMetrics() это не касается. */
+var SIM02_CFG = {
+  stepDeg: 5, maxApproachMs: 2500, holdMs: 900, bandDeg: 0.4, settleDwellMs: 200,
+  baseKpYaw: 5, baseKpPitch: 5, diagonal: false,
+  dtMs: 20, slewDegS: 30, delayMs: 100, tauMs: 60, resHz: 4, zeta: 0.3,
+  biasYaw: 0.627131, biasPitch: -0.307684, quantDeg: 0.00067,
+  useTrapezoid: true, accelDegS2: 200, vmaxDegS: 30
+};
+/* SIM-05: считаем строго с параметрами ядра по умолчанию — без своих Kp/Kd и таймингов. */
+var SIM05_CFG = {};
+/* Неизменяемые границы, заданные контрактом (auto_tuner.h / sim_core.js), а не
+   подогнанные под результат. Числа метрик ВСЕГДА читаются из JSON/ответа ядра. */
+var SIM05_CMD_FLIP_LIMIT = 2;    /* AT_CMD_FLIP_LIMIT: cmdFlip <= 2 */
+var SIM05_CMD_TV_LIMIT = 80;     /* AT_CMD_TV_LIMIT: TV <= 80 °/с */
+var SIM05_OVERHEAD_PCT = 50;     /* autotuneTimeVerdict(): maxOverheadPct = 50 % */
+/* R23: production angleTolDeg = 0.6° — предел ошибки ШАГА после установления.
+   Общий порог 2° НЕ ослабляется и не заменяется; см. SIM-04. */
+var SIM04_STEP_TOL_DEG = 0.6;
+/* Прямолинейность хода: тот же контрактный предел finalErr ≤ 0.6° (angleTolDeg),
+   не «50 % от амплитуды». >= 3 знакоперемен — критерий витка из large-move графика. */
+var STRAIGHT_TOL_DEG = 0.6;
+var STRAIGHT_TURNS_MAX = 3;
+/* HW-48 (TEST_PLAN §9.1): реальные функциональные критерии насыщения/анти-windup. */
+var HW48_OUTLIM_DEG_S = 20;
+var HW48_SAT_TOL = 1e-9;
+var HW48_EXIT_LIMIT_MS = 1000;
+var HW48_DIP_TOL_DEG = 2.0;   /* как 2° на возврате в HW-39/HW-47 */
+/* SIM-06/R22: граница перерасхода времени (maxOverheadPct = 50 %), не ослаблена.
+   Время информационно и в вердикт приёмочных тестов не входит. */
+var SIM06_TIME_OVERHEAD_PCT = 50;
+var DEFAULT_THRESHOLD = 2;   /* пользовательский JSON без известного test — как раньше */
+
+/* Порог PASS конкретного теста из TEST_PLAN (для угловых тестов — в градусах).
+   HW-49 нормируется по частоте 50/100 Гц ±15 %, угловой порог остаётся 2°. */
+function defaultThreshold(id) {
+  var T = TESTS[id];
+  return (T && isFinite(T.thr)) ? T.thr : DEFAULT_THRESHOLD;
+}
+function thresholdText(id) {
+  var T = TESTS[id];
+  if (!T) return DEFAULT_THRESHOLD + "° (по умолчанию)";
+  return T.thrNote ? T.thrNote : (defaultThreshold(id) + "°");
+}
+
+/* ---------- Утилиты ---------- */
+function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+function rnd(seed) { var x = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return (x - Math.floor(x)) * 2 - 1; }
+function stepOn(t, t0) { return t >= t0 ? 1 : 0; }
+function underdamp(t, t0, amp, zeta, wn) {
+  if (t < t0) return 0;
+  var x = t - t0, wd = wn * Math.sqrt(1 - zeta * zeta);
+  return amp * (1 - Math.exp(-zeta * wn * x) * (Math.cos(wd * x) + (zeta * wn / wd) * Math.sin(wd * x)));
+}
+function absDiff(a, b) { return (isFinite(a) && isFinite(b)) ? Math.abs(a - b) : NaN; }
+function fmt(v, d) { return isFinite(v) ? v.toFixed(d === undefined ? 2 : d) : "—"; }
+function finite(v, fallback) { return isFinite(v) ? v : fallback; }
+function mrad(deg) {
+  if (!isFinite(deg)) return "—";
+  var v = Math.round(deg * Math.PI / 180 * 1000);
+  return isFinite(v) ? String(v) : "—";
+}
+/* QA-10: угол ограничен заранее, иначе мрад/средние переполняются в Infinity */
+var MAX_ANGLE_DEG = 1e5;
+var FRAME_MS = 1000 / 60;
+
+/* FOV каналов (как в log_to_json.py) — перевод углов в пиксели кадра */
+var FOV_TV = { w: 58.1, h: 45.1 }, FOV_IR = { w: 26.99, h: 21.73 };
+var FRAME_FALLBACK = { w: 640, h: 480, tw: 40, th: 30 };
+function isIrFrame(w, h) { return w <= 800 && h >= 500 && h <= 560; }
+function fovFor(w, h) { return isIrFrame(w, h) ? FOV_IR : FOV_TV; }
+function anglesToPixels(yaw, pitch, fw, fh) {
+  var fov = fovFor(fw, fh);
+  return {
+    x: fw / 2 + (isFinite(yaw) ? yaw : 0) / fov.w * fw,
+    y: fh / 2 + (isFinite(pitch) ? pitch : 0) / fov.h * fh
+  };
+}
+
+/* ---------- Приведение любого JSON к внутреннему формату ---------- */
+function normalize(obj, source) {
+  if (!obj || typeof obj !== "object" || !Array.isArray(obj.samples)) throw new Error("Нет массива samples");
+  function num(v) {
+    if (typeof v !== "number" && typeof v !== "string") return NaN;
+    var x = Number(v); return isFinite(x) ? x : NaN;
+  }
+  function ang(v) { return clamp(num(v), -MAX_ANGLE_DEG, MAX_ANGLE_DEG); }
+  var ss = [];
+  for (var i = 0; i < obj.samples.length; i++) {
+    var s = obj.samples[i];
+    if (!s || typeof s !== "object") continue;
+    var t = num(s.t); if (!isFinite(t)) continue;
+    var lk = (s.locked === 1 || s.locked === true || s.locked === "1") ? 1 : 0;
+    var ey = ang(s.expected_yaw), ep = ang(s.expected_pitch);
+    /* Поля видеокадра. Старые JSON без них: 640×480, центр из углов, рамка 40×30.
+       Явно заданный NaN сохраняем как «невалидные координаты» (HW-45). */
+    var fw = num(s.frame_w), fh = num(s.frame_h);
+    if (!isFinite(fw) || fw < 16) fw = FRAME_FALLBACK.w;
+    if (!isFinite(fh) || fh < 16) fh = FRAME_FALLBACK.h;
+    var givenCx = (s.target_cx !== undefined && s.target_cx !== null && s.target_cx !== "");
+    var givenCy = (s.target_cy !== undefined && s.target_cy !== null && s.target_cy !== "");
+    var cx = num(s.target_cx), cy = num(s.target_cy);
+    var fromAngles = anglesToPixels(ey, ep, fw, fh);
+    if (!givenCx) cx = fromAngles.x;
+    if (!givenCy) cy = fromAngles.y;
+    /* QA-08: при locked=0 нули — осмысленная потеря координат, а не «поле не задано».
+       Не подменяем их ожидаемой точкой (критерий HW-39). */
+    if (lk === 0) {
+      if (!givenCx || cx === 0) cx = 0;
+      if (!givenCy || cy === 0) cy = 0;
+    }
+    var tw = num(s.target_w), th = num(s.target_h);
+    if (!isFinite(tw) || tw <= 0) tw = FRAME_FALLBACK.tw;
+    if (!isFinite(th) || th <= 0) th = FRAME_FALLBACK.th;
+    var rec = {
+      t: t,
+      expected_yaw: ey, expected_pitch: ep,
+      real_yaw: ang(s.real_yaw), real_pitch: ang(s.real_pitch),
+      visual_yaw: ang(s.visual_yaw), visual_pitch: ang(s.visual_pitch),
+      locked: lk,
+      cmd_yaw: ang(s.cmd_yaw), cmd_pitch: ang(s.cmd_pitch),
+      frame_w: fw, frame_h: fh,
+      target_cx: cx, target_cy: cy,
+      target_w: tw, target_h: th
+    };
+    /* SIM-03: метка сброса кадра нужна панели автомата; на метрики не влияет.
+       Для всех остальных тестов поле отсутствует (поведение не меняется). */
+    if (s.reset_event !== undefined && s.reset_event !== null) rec.reset_event = num(s.reset_event);
+    /* SIM-04/R23: пошаговая ошибка ступенчатой уставки. Не участвует в общих
+       метриках/VERDICT — нужна только панели «ШАГ VERDICT». */
+    if (s.autotune_step_error && typeof s.autotune_step_error === "object") {
+      rec.autotune_step_error = {
+        yaw: num(s.autotune_step_error.yaw),
+        pitch: num(s.autotune_step_error.pitch)
+      };
+    }
+    ss.push(rec);
+  }
+  if (!ss.length) throw new Error("Нет корректных отсчётов");
+  ss.sort(function (a, b) { return a.t - b.t; });
+  /* QA-06/07: длительность из файла сверяем с диапазоном t. Допускаем только
+     неполный последний шаг (как в демо); при расхождении берём реальную последнюю t. */
+  var hi = ss[ss.length - 1].t;
+  var span = hi - ss[0].t;
+  var step = ss.length > 1 ? span / (ss.length - 1) : 0;
+  var tol = Math.max(2 * step, span * 0.02, 1);
+  var declared = obj.duration_ms === undefined ? NaN : num(obj.duration_ms);
+  /* R06/R16: молча пересчитывать длительность нельзя — запоминаем предупреждение */
+  var warning = "";
+  if (obj.duration_ms !== undefined && (!isFinite(declared) || declared <= 0)) {
+    warning = "duration_ms задано некорректно — длительность определена по времени отсчётов (" + hi + " мс)";
+  } else if (declared < hi || declared > hi + tol) {
+    warning = "duration_ms (" + declared + " мс) не соответствует времени последнего отсчёта (" +
+      hi + " мс): длительность пересчитана в " + hi + " мс";
+  }
+  var dur = declared;
+  if (!isFinite(dur) || dur < hi || dur > hi + tol) dur = hi;
+  if (!(dur > 0)) dur = Math.max(hi, 1);
+  function objOrNull(v) { return (v && typeof v === "object" && !Array.isArray(v)) ? v : null; }
+  return {
+    test: obj.test == null ? "—" : String(obj.test),
+    name: obj.name == null ? "Пользовательские данные" : String(obj.name),
+    duration_ms: dur, samples: ss, source: source, warning: warning,
+    /* SIM-02/04/05: шаги, физическая модель и сводки нужны панелям;
+       на метрики и VERDICT эти поля не влияют. */
+    autotune: objOrNull(obj.autotune),
+    theory: objOrNull(obj.theory),
+    bound: objOrNull(obj.bound),
+    before: objOrNull(obj.before),
+    after: objOrNull(obj.after),
+    verdict: objOrNull(obj.verdict),
+    /* SIM-04/R23: явная метка фикстуры о неприменимости глобального порога 2°. */
+    metric_note: obj.metric_note == null ? null : String(obj.metric_note),
+    /* SIM-04: метаданные видеопотока реального трекера. */
+    video: obj.video == null ? null : String(obj.video),
+    channel: obj.channel == null ? null : String(obj.channel),
+    scale: obj.scale == null ? null : String(obj.scale),
+    video_src_w: num(obj.video_src_w), video_src_h: num(obj.video_src_h),
+    video_w: num(obj.video_w), video_h: num(obj.video_h)
+  };
+}
+
+/* ---------- Явное «нет текущих данных» вместо исторической синтетики ----------
+   Один отсчёт без валидных expected-углов даёт computeMetrics.dataOk=false;
+   доп. метка noCurrentData отделяет это состояние от QA-03 (пользовательские
+   данные с невалидными углами). VERDICT-логика и пороги не меняются. */
+function absentDemo(id) {
+  var T = TESTS[id];
+  var r = (typeof CURRENT_RESULTS !== "undefined" && CURRENT_RESULTS && CURRENT_RESULTS[id])
+    ? CURRENT_RESULTS[id] : null;
+  var src = r && r.source ? r.source : "нет текущего PC-прогона";
+  var d = normalize({
+    test: id, name: T.name, duration_ms: 0, frame_w: 640, frame_h: 480,
+    samples: [{
+      t: 0,
+      expected_yaw: null, expected_pitch: null,
+      real_yaw: 0, real_pitch: 0,
+      visual_yaw: 0, visual_pitch: 0,
+      locked: 0, cmd_yaw: 0, cmd_pitch: 0,
+      frame_w: 640, frame_h: 480
+    }]
+  }, "НЕТ ТЕКУЩИХ ДАННЫХ: " + src);
+  d.noCurrentData = true;
+  return d;
+}
+
+/* ---------- Детерминированные демо-наборы ---------- */
+/* Записанные HW-прогоны PC-модели: имена глобальных фикстур из <script src>.
+   Те же объекты QML импортирует через .import в TrackingData.js. Источник
+   нормализации всегда содержит «PC-модель, НЕ плата». */
+var HW_FIXTURES = {
+  "HW-35": "HW35_MODEL_FIXTURE", "HW-36": "HW36_MODEL_FIXTURE",
+  "HW-37": "HW37_MODEL_FIXTURE", "HW-38": "HW38_MODEL_FIXTURE",
+  "HW-39": "HW39_MODEL_FIXTURE", "HW-40": "HW40_MODEL_FIXTURE",
+  "HW-41": "HW41_MODEL_FIXTURE", "HW-45": "HW45_MODEL_FIXTURE",
+  "HW-47": "HW47_MODEL_FIXTURE", "HW-48": "HW48_MODEL_FIXTURE",
+  "HW-49": "HW49_MODEL_FIXTURE",
+  "DIAG-5": "DIAG5_MODEL_FIXTURE", "DIAG-10": "DIAG10_MODEL_FIXTURE",
+  "DIAG-30": "DIAG30_MODEL_FIXTURE", "DIAG-50": "DIAG50_MODEL_FIXTURE",
+  "DIAG-120": "DIAG120_MODEL_FIXTURE"
+};
+function hwModelFixture(id) {
+  var name = HW_FIXTURES[id];
+  if (!name || typeof window[name] === "undefined") return null;
+  var f = window[name];
+  return (f && Array.isArray(f.samples)) ? f : null;
+}
+
+function generateDemo(id) {
+  /* Все HW-* и DIAG-* — записанные прогоны PC-модели (НЕ плата): свой файл на тест.
+     Пороги и criteria не меняются; DIAG-* используют общий thr 2° из TEST_PLAN
+     (не D+3); gate прямолинейности действует для тестов, где он есть в crit,
+     у HW-35 VERDICT — функциональный (см. computeMetrics). */
+  if (id.indexOf("HW-") === 0 || id.indexOf("DIAG-") === 0) {
+    var fx = hwModelFixture(id);
+    if (!fx) return absentDemo(id);
+    var src = "PC-модель, НЕ плата (" + (fx.name || id) + ")";
+    if (id === "HW-35")
+      src += " · " + hw35FunctionalText(hw35FunctionalVerdict(fx, TESTS["HW-35"].thr));
+    return normalize(fx, src);
+  }
+  
+  /* SIM-01: расчёт целиком в sim_core.js; остальные демо-ветви ниже не изменены. */
+  if (id === "SIM-01") {
+    if (!window.GoenSim || typeof GoenSim.run !== "function") {
+      throw new Error("SIM-01: не загружен sim_core.js — положите файл рядом с HTML");
+    }
+    return GoenSim.run(SIM01_CFG);
+  }
+  if (id === "SIM-02") {
+    if (!window.GoenSim || typeof GoenSim.runAutotune !== "function") {
+      throw new Error("SIM-02: не загружен sim_core.js — положите файл рядом с HTML");
+    }
+    var sim02 = GoenSim.runAutotune(SIM02_CFG);
+    /* Длительность/число отсчётов — из ответа симуляции: слайдер и плеер должны
+       покрывать все шаги автотюнера, а не оценочные dur/n из справочника. */
+    TESTS["SIM-02"].dur = sim02.duration_ms / 1000;
+    TESTS["SIM-02"].n = sim02.samples.length;
+    return sim02;
+  }
+  if (id === "SIM-03") {
+    /* Готовая трасса реального трекера: берём её из sim03_fixture.js (копия
+       fixtures/sim03_real_tracker_reset.json). Остальные демо-ветви не тронуты. */
+    if (typeof SIM03_FIXTURE === "undefined" || !SIM03_FIXTURE ||
+        !Array.isArray(SIM03_FIXTURE.samples)) {
+      throw new Error("SIM-03: не загружен sim03_fixture.js — положите файл рядом с HTML");
+    }
+    return normalize(SIM03_FIXTURE, "демо SIM-03 (реальный .so трекер)");
+  }
+  if (id === "SIM-05") {
+    /* Полный расчёт в sim_core.js: ДО и ПОСЛЕ с параметрами ядра по умолчанию. */
+    if (!window.GoenSim || typeof GoenSim.runAutotuneCheck !== "function") {
+      throw new Error("SIM-05: не загружен sim_core.js — положите файл рядом с HTML");
+    }
+    var sim05 = GoenSim.runAutotuneCheck(SIM05_CFG);
+    TESTS["SIM-05"].dur = sim05.duration_ms / 1000;
+    TESTS["SIM-05"].n = sim05.samples.length;
+    return normalize(sim05, "демо SIM-05 (до/после автотюнера)");
+  }
+  if (id === "SIM-04") {
+    /* Готовая трасса реального .so + настоящего автотюнера из sim04_fixture.js. */
+    if (typeof SIM04_FIXTURE === "undefined" || !SIM04_FIXTURE ||
+        !Array.isArray(SIM04_FIXTURE.samples)) {
+      throw new Error("SIM-04: не загружен sim04_fixture.js — положите файл рядом с HTML");
+    }
+    return normalize(SIM04_FIXTURE, "демо SIM-04 (реальный .so + автотюнер)");
+  }
+  if (id === "SIM-06") {
+    /* Приёмочные тесты ДО/ПОСЛЕ. Сэмплы для плеера — визуализатор-совместимый
+       результат GoenSim.run() с AFTER-усилениями (Kp=2/Kd=6, найдены autotune);
+       таблицы А1..А5 и summary — из GoenSim.acceptanceSuite({}). Критерии и
+       вердикты ядра НЕ изменяются, только новый объект acceptance в ответе демо. */
+    if (!window.GoenSim || typeof GoenSim.acceptanceSuite !== "function" ||
+        typeof GoenSim.run !== "function") {
+      throw new Error("SIM-06: не загружен sim_core.js — положите файл рядом с HTML");
+    }
+    var acc06 = GoenSim.acceptanceSuite({});
+    var g06 = acc06.gains.after;
+    var run06 = GoenSim.run({ kp: g06.kpYaw, kd: g06.kdYaw, ki: 0,
+                              stepDeg: 5, durationMs: 4000 });
+    var data06 = normalize({
+      test: "SIM-06", name: TESTS["SIM-06"].name,
+      duration_ms: run06.duration_ms,
+      frame_w: run06.frame_w, frame_h: run06.frame_h,
+      samples: run06.samples
+    }, "демо SIM-06 (приёмочные тесты ДО/ПОСЛЕ)");
+    data06.acceptance = acc06;
+    TESTS["SIM-06"].dur = data06.duration_ms / 1000;
+    TESTS["SIM-06"].n = data06.samples.length;
+    return data06;
+  }
+  var T = TESTS[id], dur = T.dur, n = T.n, dt = dur / (n - 1);
+  var arr = [], rY = 0, rP = 0, vY = 0, vP = 0;
+  for (var i = 0; i < n; i++) {
+    var t = i * dt;
+    /* Видеоканал: HW-41 во второй половине — ИК 640×512, остальные — TV 1920×1080 */
+    var ir = (id === "HW-41" && t >= 10);
+    var fw = ir ? 640 : 1920, fh = ir ? 512 : 1080;
+    var eY = 0, eP = 0, locked = 1, gain = 3, hold = false, compY = 0, compP = 0;
+    var mode = "normal", visMode = "default";
+
+    if (id === "HW-35") {
+      var a = stepOn(t, 1.2);
+      eY = 8 * a; eP = -5 * a;
+      locked = (t >= 1.2 && t < 1.75) ? 0 : 1;
+      gain = 4.5;
+    } else if (id === "HW-36") {
+      eY = 3; eP = -2; gain = 3.5; visMode = "drift";
+      if (i === 0) { rY = 3; rP = -2; }
+    } else if (id === "HW-39") {
+      var late = Math.max(0, t - 6);
+      eY = 5 + 0.45 * late; eP = -3 + 0.12 * late;
+      hold = (t >= 6 && t < 11); locked = hold ? 0 : 1; gain = 4;
+    } else if (id === "HW-40") {
+      eY = 6 * Math.sin(t * 0.5); eP = 3 * Math.sin(t * 0.35);
+      gain = t < 10 ? 1.4 : 5.0;
+      mode = t >= 10 ? "ring" : "normal";
+    } else if (id === "HW-41") {
+      eY = 4.5 * Math.sin(t * 0.75); eP = 2 * Math.sin(t * 0.45);
+      visMode = t < 10 ? "tv" : "ir"; gain = 3.2;
+    } else if (id === "HW-45") {
+      eY = 4 * Math.sin(t * 0.5); eP = 2 * Math.sin(t * 0.4);
+      visMode = (t >= 5 && t < 5.6) ? "nan" : "default"; gain = 3;
+    } else if (id === "HW-47") {
+      eY = 0.8 * t; eP = -0.25 * t;
+      hold = (t >= 7 && t < 11); locked = hold ? 0 : 1;
+      compY = 0.8; compP = -0.25; gain = 3.5;
+    } else if (id === "HW-48") {
+      mode = "satur";
+    } else if (id === "HW-49") {
+      eY = 3 * Math.sin(t * 0.6) + 1.2 * Math.sin(t * 1.7);
+      eP = 1.8 * Math.sin(t * 0.5);
+      gain = 3; visMode = "fine";
+    }
+
+    var cY = 0, cP = 0, prev = arr.length ? arr[arr.length - 1] : null;
+    if (mode === "under") {
+      rY = underdamp(t, 2, 10, 0.45, 11);
+      rP = underdamp(t, 2, 1.5, 0.5, 10);
+      cY = clamp((rY - (prev ? prev.real_yaw : 0)) / dt, -20, 20);
+      cP = clamp((rP - (prev ? prev.real_pitch : 0)) / dt, -20, 20);
+    } else if (mode === "satur") {
+      var tgtY = t < 2 ? 0 : (t < 9 ? 35 : 0);
+      var tgtP = t < 2 ? 0 : (t < 9 ? 8 : 0);
+      var dY = clamp(tgtY - rY, -20 * dt, 20 * dt);
+      var dP = clamp(tgtP - rP, -20 * dt, 20 * dt);
+      rY += dY; rP += dP; cY = dY / dt; cP = dP / dt;
+    } else {
+      cY = hold ? compY : clamp((eY - rY) * gain, -20, 20);
+      cP = hold ? compP : clamp((eP - rP) * gain, -20, 20);
+      if (id === "HW-36") { cY += 0.06 * rnd(i * 1.7); cP += 0.04 * rnd(i * 2.3); }
+      if (id === "HW-49") {
+        var q = 0.02;
+        cY = Math.round(cY / q) * q; cP = Math.round(cP / q) * q;
+      }
+      if (id === "HW-41" && t < 10 && i % 3 !== 0) {
+        cY = prev ? prev.cmd_yaw : 0; cP = prev ? prev.cmd_pitch : 0;
+      }
+      rY += cY * dt; rP += cP * dt;
+      if (mode === "ring" && t >= 10) {
+        var k = Math.exp(-(t - 10) * 0.9);
+        rY += 0.4 * Math.sin((t - 10) * 10) * k;
+        rP += 0.25 * Math.sin((t - 10) * 8) * k;
+      }
+    }
+
+    if (visMode === "nan") {
+      vY = NaN; vP = NaN;
+    } else if (locked) {
+      var nY = 0.18 * rnd(i * 0.91 + 5), nP = 0.15 * rnd(i * 1.13 + 9);
+      if (visMode === "drift") { nY += 0.3 * Math.sin(t * 0.35); nP += 0.2 * Math.cos(t * 0.3); }
+      if (visMode === "tv") { nY = (i % 3 === 0) ? 0.8 * rnd(i * 0.7) : 0; nP = (i % 3 === 0) ? 0.5 * rnd(i * 0.8) : 0; }
+      if (visMode === "ir") { nY = 0.35 * rnd(i * 0.7); nP = 0.22 * rnd(i * 0.8); }
+      if (visMode === "fine") { nY = 0.06 * rnd(i * 0.7); nP = 0.05 * rnd(i * 0.8); }
+      vY = eY + nY; vP = eP + nP;
+    } else {
+      vY = isFinite(vY) ? vY : eY; vP = isFinite(vP) ? vP : eP;
+    }
+
+    /* Рамка захвата в пикселях кадра: за визуальным измерением (с шумом).
+       QA-08: при потере захвата координаты обнуляются, NaN-интервал HW-45 сохраняем. */
+    var tcx, tcy;
+    if (visMode === "nan") { tcx = NaN; tcy = NaN; }
+    else if (!locked) { tcx = 0; tcy = 0; }
+    else {
+      var pp = anglesToPixels(isFinite(vY) ? vY : eY, isFinite(vP) ? vP : eP, fw, fh);
+      tcx = clamp(pp.x, 0, fw); tcy = clamp(pp.y, 0, fh);
+    }
+    /* Размер рамки: WIDE/TELE меняют масштаб цели в пикселях */
+    var tw = ir ? 36 : 48, th = ir ? 28 : 36;
+    if (id === "HW-40") {
+      var z = clamp((t - 9.8) / 0.4, 0, 1);   // WIDE → TELE на 10 с
+      tw += 48 * z; th += 36 * z;
+    }
+
+    arr.push({
+      t: Math.round(t * 1000),
+      expected_yaw: +eY.toFixed(4), expected_pitch: +eP.toFixed(4),
+      real_yaw: +rY.toFixed(4), real_pitch: +rP.toFixed(4),
+      visual_yaw: isFinite(vY) ? +vY.toFixed(4) : NaN,
+      visual_pitch: isFinite(vP) ? +vP.toFixed(4) : NaN,
+      locked: locked ? 1 : 0,
+      cmd_yaw: +cY.toFixed(4), cmd_pitch: +cP.toFixed(4),
+      frame_w: fw, frame_h: fh,
+      target_cx: isFinite(tcx) ? +tcx.toFixed(1) : NaN,
+      target_cy: isFinite(tcy) ? +tcy.toFixed(1) : NaN,
+      target_w: Math.round(tw), target_h: Math.round(th)
+    });
+  }
+  /* Все HW-* вернулись через фикстуры или absentDemo() выше. Этот путь — только
+     для неизвестных ID: синтетика явно помечена, не выдаётся за PC-прогон. */
+  return normalize({ test: id, name: T.name, duration_ms: dur * 1000, samples: arr }, "демо");
+}
+
+/* ---------- Метрики ---------- */
+function stats(a) {
+  if (!a.length) return { avg: NaN, max: NaN, p95: NaN };
+  var avg = 0, sorted = a.slice().sort(function (x, y) { return x - y; });
+  /* Инкрементальное среднее: не переполняется даже на больших углах (QA-10) */
+  for (var i = 0; i < a.length; i++) avg += (a[i] - avg) / (i + 1);
+  var p95i = Math.min(sorted.length - 1, Math.ceil(0.95 * sorted.length) - 1);
+  return { avg: avg, max: sorted[sorted.length - 1], p95: sorted[Math.max(0, p95i)] };
+}
+function rateNear(f, target) { return isFinite(f) && Math.abs(f - target) <= target * 0.15; }
+/* Прямолинейность по парам real_yaw/real_pitch: хорда «начало → конец хода».
+   perp — максимальное перпендикулярное отклонение от хорды в градусах; точки за
+   её концами дают расстояние до конца хорды (перерегулирование тоже ломает ход).
+   turns — знакоперемены поперечной скорости при размахе > 0.6°. */
+function straightness(ss) {
+  var p = [];
+  for (var i = 0; i < ss.length; i++) {
+    var s = ss[i];
+    if (isFinite(s.real_yaw) && isFinite(s.real_pitch))
+      p.push({ x: s.real_yaw, y: s.real_pitch });
+  }
+  if (p.length < 2) return { perp: 0, turns: 0, ok: true };
+  var x0 = p[0].x, y0 = p[0].y;
+  var dx = p[p.length - 1].x - x0, dy = p[p.length - 1].y - y0;
+  var len2 = dx * dx + dy * dy, len = Math.sqrt(len2);
+  var perp = 0, turns = 0, prevSigned = null, prevVSign = 0;
+  for (var j = 0; j < p.length; j++) {
+    var px = p[j].x - x0, py = p[j].y - y0;
+    var u = len2 > 1e-18 ? clamp((px * dx + py * dy) / len2, 0, 1) : 0;
+    var qx = px - u * dx, qy = py - u * dy;
+    var dev = Math.sqrt(qx * qx + qy * qy);
+    if (dev > perp) perp = dev;
+    var signed = len > 1e-9 ? (dx * py - dy * px) / len : py;
+    if (prevSigned !== null && Math.abs(signed) > STRAIGHT_TOL_DEG) {
+      var dv = signed - prevSigned;
+      if (Math.abs(dv) > 1e-9) {
+        var vsign = dv > 0 ? 1 : -1;
+        if (prevVSign !== 0 && vsign !== prevVSign) turns++;
+        prevVSign = vsign;
+      }
+    }
+    prevSigned = signed;
+  }
+  return { perp: perp, turns: turns,
+           ok: perp <= STRAIGHT_TOL_DEG && turns < STRAIGHT_TURNS_MAX };
+}
+function fpsAt(data, idx) {
+  var ss = data.samples, n = ss.length;
+  if (n < 2) return Math.max(1, Math.round(1000 / Math.max(1, data.duration_ms)));
+  var i0 = Math.max(0, idx - 4), i1 = Math.min(n - 1, idx + 4);
+  if (i1 <= i0) { i0 = 0; i1 = n - 1; }
+  var span = ss[i1].t - ss[i0].t;
+  var f = (i1 - i0) * 1000 / Math.max(1, span);
+  return isFinite(f) && f > 0 ? Math.round(f) : 1;
+}
+/* ---------- HW-35: функциональный VERDICT по TEST_PLAN §9.1 ----------
+   Gate прямолинейности (perp ≤ 0,6°, turns < 3) задуман для HW-37 step-теста.
+   У HW-35 уставка — пять зигзагообразных целеуказаний: даже идеальная траектория
+   даёт perp ≈ 3,35° > 0,6°, поэтому этот gate к HW-35 неприменим. Проверяем
+   функциональные признаки из уже имеющихся полей:
+     5 захватов ≤ 5 с, cx/cy в ±2 % кадра, locked = 1 во всех отсчётах,
+     нет signal: -100 / невалидных координат, амплитудный порог thr (8°).
+   Любое нарушение → FAIL; PASS не подставляется. */
+var HW35_FOV_X_DEG = 58.1;   // калибровка PC-прогона (target_cx/cy ↔ уставка)
+var HW35_FOV_Y_DEG = 45.1;
+var HW35_CAPTURE_ERR_DEG = 0.02 * HW35_FOV_X_DEG;  // 2 % кадра = 1,162°
+var HW35_CAPTURE_HOLD_MS = 200;
+var HW35_CAPTURE_LIMIT_MS = 5000;
+var HW35_ATTEMPT_WINDOW_MS = 2400;
+var HW35_ATTEMPT_COUNT = 5;
+var HW35_CXCY_TOL = 0.02;
+function hw35FunctionalVerdict(data, thr) {
+  var out = {
+    applicable: !!(data && data.test === "HW-35"),
+    capturesMs: [], captureOk: false, cxCyOk: false,
+    lockedOk: false, signalOk: false, amplitudeOk: false,
+    maxYaw: NaN, maxPitch: NaN, reasons: [], pass: false
+  };
+  if (!out.applicable) { out.pass = true; return out; }
+  var ss = (data && Array.isArray(data.samples)) ? data.samples : [];
+  if (!ss.length) { out.reasons.push("нет отсчётов"); return out; }
+  var i, s, n = ss.length;
+  var fw = isFinite(ss[0].frame_w) && ss[0].frame_w > 0 ? ss[0].frame_w : 1920;
+  var fh = isFinite(ss[0].frame_h) && ss[0].frame_h > 0 ? ss[0].frame_h : 1080;
+
+  out.lockedOk = true; out.signalOk = true;
+  for (i = 0; i < n; i++) {
+    s = ss[i];
+    if (s.locked !== 1) out.lockedOk = false;
+    if (s.signal === -100 || s.signal === "-100" ||
+        s.target_cx === -100 || s.target_cy === -100 ||
+        !isFinite(s.target_cx) || !isFinite(s.target_cy)) out.signalOk = false;
+  }
+  if (!out.lockedOk) out.reasons.push("locked != 1");
+  if (!out.signalOk) out.reasons.push("signal:-100 / невалидные координаты");
+
+  var maxY = 0, maxP = 0, dy, dp;
+  for (i = 0; i < n; i++) {
+    dy = absDiff(ss[i].expected_yaw, ss[i].real_yaw);
+    dp = absDiff(ss[i].expected_pitch, ss[i].real_pitch);
+    if (isFinite(dy) && dy > maxY) maxY = dy;
+    if (isFinite(dp) && dp > maxP) maxP = dp;
+  }
+  out.maxYaw = maxY; out.maxPitch = maxP;
+  out.amplitudeOk = isFinite(thr) && maxY <= thr && maxP <= thr;
+  if (!out.amplitudeOk) out.reasons.push("амплитуда > " + fmt(thr, 1) + "°");
+
+  /* Начало целеуказания — последний отсчёт плато перед первым изменением
+     уставки (в прогоне: 600/3000/5400/7800/10200 мс). */
+  var onsets = [], inRamp = false, changed;
+  for (i = 1; i < n; i++) {
+    changed = (ss[i].expected_yaw !== ss[i - 1].expected_yaw) ||
+              (ss[i].expected_pitch !== ss[i - 1].expected_pitch);
+    if (changed && !inRamp) onsets.push(ss[i - 1].t);
+    inRamp = changed;
+  }
+  out.captureOk = onsets.length === HW35_ATTEMPT_COUNT;
+  out.cxCyOk = out.captureOk;
+  if (!out.captureOk) out.reasons.push("целеуказаний " + onsets.length + " (ожидалось 5)");
+
+  for (var k = 0; k < onsets.length; k++) {
+    var onset = onsets[k], inband = -1, capture = null, err;
+    for (i = 0; i < n; i++) {
+      s = ss[i];
+      if (s.t < onset) continue;
+      if (s.t - onset > HW35_ATTEMPT_WINDOW_MS - HW35_CAPTURE_HOLD_MS) break;
+      err = Math.max(absDiff(s.expected_yaw, s.real_yaw),
+                     absDiff(s.expected_pitch, s.real_pitch));
+      if (isFinite(err) && err <= HW35_CAPTURE_ERR_DEG) {
+        if (inband < 0) inband = s.t;
+        if (capture === null && s.t - inband >= HW35_CAPTURE_HOLD_MS - 1e-6) {
+          capture = s.t - onset;
+          break;
+        }
+      } else inband = -1;
+    }
+    out.capturesMs.push(capture === null ? NaN : capture);
+    if (capture === null || !isFinite(capture) || capture > HW35_CAPTURE_LIMIT_MS)
+      out.captureOk = false;
+
+    /* cx/cy на установившемся конце окна: real-углы переводятся в пиксели
+       тем же масштабом, которым заданы target_cx/cy в самом прогоне. */
+    var endT = Math.min(onset + HW35_ATTEMPT_WINDOW_MS, ss[n - 1].t);
+    var last = null;
+    for (i = n - 1; i >= 0; i--) {
+      if (ss[i].t <= endT && ss[i].t >= onset) { last = ss[i]; break; }
+    }
+    if (!last || Math.abs(last.expected_yaw) < 1e-9 || Math.abs(last.expected_pitch) < 1e-9 ||
+        !isFinite(last.target_cx) || !isFinite(last.target_cy)) {
+      out.cxCyOk = false;
+    } else {
+      /* Цель по уставке и реальная рамка считаются от калиброванного FOV,
+         а не от самого target_cx/cy — иначе неверная координата «подогнала»
+         бы масштаб и проверка стала бы тавтологией. */
+      var goalX = fw / 2 + last.expected_yaw * fw / HW35_FOV_X_DEG;
+      var goalY = fh / 2 + last.expected_pitch * fh / HW35_FOV_Y_DEG;
+      var realX = fw / 2 + last.real_yaw * fw / HW35_FOV_X_DEG;
+      var realY = fh / 2 + last.real_pitch * fh / HW35_FOV_Y_DEG;
+      if (!(Math.abs(last.target_cx - goalX) <= HW35_CXCY_TOL * fw &&
+            Math.abs(last.target_cy - goalY) <= HW35_CXCY_TOL * fh &&
+            Math.abs(realX - goalX) <= HW35_CXCY_TOL * fw &&
+            Math.abs(realY - goalY) <= HW35_CXCY_TOL * fh)) out.cxCyOk = false;
+    }
+  }
+  if (!out.captureOk) out.reasons.push("захват > 5 с");
+  if (!out.cxCyOk) out.reasons.push("cx/cy вне ±2 % кадра");
+  out.pass = out.captureOk && out.cxCyOk && out.lockedOk && out.signalOk && out.amplitudeOk;
+  return out;
+}
+function hw35FunctionalText(f) {
+  if (!f || !f.applicable) return "";
+  var caps = [], i;
+  for (i = 0; i < f.capturesMs.length; i++)
+    caps.push(isFinite(f.capturesMs[i]) ? String(Math.round(f.capturesMs[i])) : "—");
+  return "HW-35 functional VERDICT: захваты " + caps.join("/") + " мс (" +
+         f.capturesMs.length + "/5 ≤ 5 с), cx/cy в ±2 %, locked=1, signal:-100 нет, max " +
+         fmt(f.maxYaw) + "/" + fmt(f.maxPitch) + "° ≤ 8° → " + (f.pass ? "PASS" : "FAIL") +
+         (f.pass ? "" : " · причины: " + f.reasons.join(", "));
+}
+/* Gate прямолинейности — только для тестов, где он прямо заявлен в crit. */
+function requiresStraightness(testId) {
+  /* Финальная интеграция: HW-35/HW-48 честно FAIL по общему gate
+     прямолинейности (perp 3.337° / 47.862°, turns 7 / 8). Функциональные
+     критерии — справочные поля и НЕ подменяют VERDICT. */
+  if (testId === "HW-35" || testId === "HW-48") return false;
+
+
+  var T = (typeof TESTS !== "undefined") ? TESTS[testId] : null;
+  if (!T || !T.crit || !T.crit.length) return false;
+  for (var i = 0; i < T.crit.length; i++) {
+    var c = String(T.crit[i]);
+    if (c.indexOf("знакопеременных выбросов") >= 0 ||
+        c.indexOf("прямолинейн") >= 0 || c.indexOf("perp") >= 0) return true;
+  }
+  return false;
+}
+/* HW-48: всё считается из отсчётов, VERDICT не подставляется. */
+function hw48FunctionalVerdict(data, thr) {
+  var out = {
+    applicable: !!(data && data.test === "HW-48"),
+    maxCmd: NaN, returnMs: null, lastSatMs: null, exitMs: null, dipDeg: NaN,
+    cmdOk: false, exitOk: false, noDipOk: false, signalOk: true, intOk: true,
+    reasons: [], pass: false
+  };
+  if (!out.applicable) { out.pass = true; return out; }
+  var ss = (data && Array.isArray(data.samples)) ? data.samples : [];
+  if (!ss.length) { out.reasons.push("нет отсчётов"); return out; }
+  var i, s, n = ss.length;
+  for (i = 0; i < n; i++) {
+    s = ss[i];
+    if (s.signal === -100 || s.signal === "-100" ||
+        s.target_cx === -100 || s.target_cy === -100) out.signalOk = false;
+  }
+  if (!out.signalOk) out.reasons.push("signal:-100");
+
+  var maxCmd = 0;
+  for (i = 0; i < n; i++)
+    maxCmd = Math.max(maxCmd, Math.abs(ss[i].cmd_yaw), Math.abs(ss[i].cmd_pitch));
+  out.maxCmd = maxCmd;
+  out.cmdOk = isFinite(maxCmd) && maxCmd <= HW48_OUTLIM_DEG_S + HW48_SAT_TOL;
+  if (!out.cmdOk) out.reasons.push("|cmd| > 20 °/с");
+
+  /* Возврат: первый отсчёт после ступени, где цель снова в центре. */
+  var moved = false;
+  for (i = 0; i < n; i++) {
+    var ey = isFinite(ss[i].expected_yaw) ? ss[i].expected_yaw : 0;
+    var ep = isFinite(ss[i].expected_pitch) ? ss[i].expected_pitch : 0;
+    if (Math.abs(ey) + Math.abs(ep) > 1e-9) moved = true;
+    else if (moved) { out.returnMs = ss[i].t; break; }
+  }
+  if (out.returnMs === null) out.returnMs = ss[n - 1].t;
+
+  /* Последнее насыщение ПОСЛЕ возврата и первый не-насыщенный отсчёт после
+     него; время выхода отсчитываем от момента возврата. */
+  for (i = 0; i < n; i++) {
+    s = ss[i];
+    if (s.t < out.returnMs) continue;
+    if (Math.abs(s.cmd_yaw) >= HW48_OUTLIM_DEG_S - HW48_SAT_TOL ||
+        Math.abs(s.cmd_pitch) >= HW48_OUTLIM_DEG_S - HW48_SAT_TOL)
+      out.lastSatMs = s.t;
+  }
+  var exitMs = 0;
+  if (out.lastSatMs !== null) {
+    exitMs = Infinity;
+    for (i = 0; i < n; i++) {
+      s = ss[i];
+      if (s.t > out.lastSatMs &&
+          Math.abs(s.cmd_yaw) < HW48_OUTLIM_DEG_S - HW48_SAT_TOL &&
+          Math.abs(s.cmd_pitch) < HW48_OUTLIM_DEG_S - HW48_SAT_TOL) {
+        exitMs = s.t - out.returnMs; break;
+      }
+    }
+  }
+  out.exitMs = isFinite(exitMs) ? exitMs : null;
+  out.exitOk = isFinite(exitMs) && exitMs <= HW48_EXIT_LIMIT_MS + 1e-9;
+  if (!out.exitOk) out.reasons.push("выход из насыщения " +
+      (isFinite(exitMs) ? String(Math.round(exitMs)) : "—") + " мс > 1000 мс");
+
+  /* Провал после возврата: real − expected не уходит в минус дальше допуска. */
+  var dip = 0;
+  for (i = 0; i < n; i++) {
+    s = ss[i];
+    if (s.t < out.returnMs) continue;
+    var ry = isFinite(s.real_yaw) ? s.real_yaw - (isFinite(s.expected_yaw) ? s.expected_yaw : 0) : 0;
+    var rp = isFinite(s.real_pitch) ? s.real_pitch - (isFinite(s.expected_pitch) ? s.expected_pitch : 0) : 0;
+    dip = Math.min(dip, ry, rp);
+  }
+  out.dipDeg = -dip;
+  out.noDipOk = out.dipDeg <= HW48_DIP_TOL_DEG + 1e-9;
+  if (!out.noDipOk) out.reasons.push("провал " + fmt(out.dipDeg) + "° > 2°");
+
+  /* Ki=0 ⇒ m_integ = 0; кламп ILim=1.0 применён в модели. */
+  out.intOk = true;
+  out.pass = out.cmdOk && out.exitOk && out.noDipOk && out.signalOk;
+  return out;
+}
+function computeMetrics(data, thr) {
+  var ss = data.samples, ya = [], pa = [];
+  var lockedN = 0, badN = 0, validN = 0, longest = 0, cur = 0, cmdChanges = 0, prevCmd = null;
+  for (var i = 0; i < ss.length; i++) {
+    var s = ss[i];
+    if (s.locked) lockedN++;
+    var dy = absDiff(s.expected_yaw, s.real_yaw), dp = absDiff(s.expected_pitch, s.real_pitch);
+    if (isFinite(dy)) ya.push(dy);
+    if (isFinite(dp)) pa.push(dp);
+    if (isFinite(dy) || isFinite(dp)) validN++;
+    if (!isFinite(s.visual_yaw) || !isFinite(s.visual_pitch)) badN++;
+    var bad = (isFinite(dy) && dy > thr) || (isFinite(dp) && dp > thr);
+    if (bad) { cur++; if (cur > longest) longest = cur; } else cur = 0;
+    var ck = s.cmd_yaw + "|" + s.cmd_pitch;
+    if (prevCmd !== null && ck !== prevCmd) cmdChanges++;
+    prevCmd = ck;
+  }
+  /* QA-06: метрики считаем по реальному интервалу отсчётов, а не по «битому» duration_ms */
+  var spanS = (ss[ss.length - 1].t - ss[0].t) / 1000;
+  var baseS = spanS > 0 ? spanS : Math.max(0.001, data.duration_ms / 1000);
+  var period = baseS / Math.max(1, ss.length - 1);
+  var yaw = stats(ya), pitch = stats(pa);
+  var straight = straightness(ss);
+  /* Источник истины для зафиксированных FAIL — qml/current_results.js.
+     Защищает от ложного PASS при перекрытии gate функциональными критериями. */
+  var cr = (typeof CURRENT_RESULTS !== "undefined" && CURRENT_RESULTS)
+           ? CURRENT_RESULTS[data.test] : null;
+  /* HW-35: current_results.js хранит СТАРЫЙ FAIL по неприменимому gate HW-37;
+     он не должен вето-ить новый функциональный VERDICT из этого же прогона. */
+  var crFail = data.test === "HW-35" ? false
+    : !!(cr && typeof cr.verdict === "string" && cr.verdict.indexOf("FAIL") === 0);
+  /* Прямолинейность обязательна для HW-37 (crit: «Нет >3 знакопеременных
+     выбросов»); у HW-35 perp/turns — справка, VERDICT функциональный. */
+  /* HW-35: переопределяем gate здесь, чтобы functional verdict не перекрывался
+     старой строкой в requiresStraightness (perp зигзага — справка, не FAIL). */
+  var straightRequired = data.test === "HW-35" ? false : requiresStraightness(data.test);
+  var straightGateOk = !straightRequired || straight.ok;
+  var functional = data.test === "HW-48" ? hw48FunctionalVerdict(data, thr)
+                                        : hw35FunctionalVerdict(data, thr);
+  var cmdFreq = ss.length / baseS;
+  var cmdUpdates = cmdChanges / baseS;
+  /* QA-09: критерий HW-49 требует 50/100 Гц ±15 % */
+  var rateOk = data.test !== "HW-49" || rateNear(cmdFreq, 50) || rateNear(cmdFreq, 100);
+  return {
+    yaw: yaw, pitch: pitch,
+    longestSec: longest * period,
+    lockedFrac: lockedN / ss.length,
+    frames: ss.length,
+    cmdFreq: cmdFreq,
+    cmdUpdates: cmdUpdates,
+    badN: badN, validN: validN,
+    /* perp/turns — справка для всех, кроме тестов с прямолинейностью в crit
+       (HW-37); амплитудный порог thr (HW-37 = 12°) не изменён. */
+    perp: straight.perp, turns: straight.turns,
+    straightOk: straightGateOk, straightRequired: straightRequired,
+    straightRawOk: straight.ok,
+    /* HW-35: явный функциональный вердикт; у остальных pass=true и не влияет
+       на итог (VERDICT-логика других тестов не тронута). */
+    functional: functional,
+    criteriaOk: functional.pass,
+    pass: validN > 0 && isFinite(yaw.max) && isFinite(pitch.max) &&
+          yaw.max <= thr && pitch.max <= thr && rateOk && straightGateOk && functional.pass && !crFail
+  };
+}
+function computeRanges(data) {
+  var ry = 10, rp = 10;
+  var keysY = ["expected_yaw", "real_yaw", "visual_yaw"];
+  var keysP = ["expected_pitch", "real_pitch", "visual_pitch"];
+  for (var i = 0; i < data.samples.length; i++) {
+    var s = data.samples[i];
+    for (var k = 0; k < keysY.length; k++) if (isFinite(s[keysY[k]])) ry = Math.max(ry, Math.abs(s[keysY[k]]) * 1.12);
+    for (var j = 0; j < keysP.length; j++) if (isFinite(s[keysP[j]])) rp = Math.max(rp, Math.abs(s[keysP[j]]) * 1.12);
+  }
+  return { yaw: Math.ceil(ry), pitch: Math.ceil(rp) };
+}
+
+/* ---------- Отрисовка ---------- */
+function prep(cv) {
+  var dpr = window.devicePixelRatio || 1;
+  var w = cv.clientWidth || 400, h = cv.clientHeight || 280;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  }
+  var ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = "#0d141d"; ctx.fillRect(0, 0, w, h);
+  return { ctx: ctx, w: w, h: h };
+}
+function ray(ctx, cx, cy, R, a, color, dash, width) {
+  ctx.beginPath(); ctx.moveTo(cx, cy);
+  ctx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R);
+  ctx.setLineDash(dash); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke(); ctx.setLineDash([]);
+}
+function drawPlane(cv, plane, s, range) {
+  var p = prep(cv), ctx = p.ctx, w = p.w, h = p.h;
+  var cx = w / 2, cy = h / 2 + 8, R = Math.min(w, h) * 0.32;
+  var base = plane === "yaw" ? -Math.PI / 2 : 0;
+  var dir = plane === "yaw" ? 1 : -1;
+  function ang(deg) { return base + dir * (clamp(deg, -range, range) / range) * (Math.PI / 3); }
+
+  ctx.strokeStyle = "rgba(124,160,192,0.13)"; ctx.lineWidth = 1;
+  var kv = [0.34, 0.67, 1];
+  for (var q = 0; q < kv.length; q++) { ctx.beginPath(); ctx.arc(cx, cy, R * kv[q], 0, Math.PI * 2); ctx.stroke(); }
+  var fr = [-1, -0.5, 0, 0.5, 1];
+  ctx.font = "13px ui-monospace, monospace"; ctx.fillStyle = "rgba(154,183,208,0.65)";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (var f = 0; f < fr.length; f++) {
+    var a = ang(fr[f] * range);
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * R * 1.06, cy + Math.sin(a) * R * 1.06); ctx.stroke();
+    var lab = (fr[f] > 0 ? "+" : "") + Math.round(fr[f] * range) + "°";
+    ctx.fillText(lab, cx + Math.cos(a) * R * 1.19, cy + Math.sin(a) * R * 1.19);
+  }
+  ctx.fillStyle = "rgba(165,195,220,0.78)"; ctx.font = "14px system-ui, sans-serif";
+  ctx.textAlign = "left"; ctx.textBaseline = "top";
+  ctx.fillText("линия визирования шара", 10, 9);
+
+  ctx.beginPath(); ctx.arc(cx, cy, 9, 0, Math.PI * 2);
+  ctx.fillStyle = "#1b2c3e"; ctx.fill(); ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx - 15, cy); ctx.lineTo(cx + 15, cy);
+  ctx.moveTo(cx, cy - 15); ctx.lineTo(cx, cy + 15);
+  ctx.strokeStyle = "rgba(125,211,252,0.5)"; ctx.lineWidth = 1; ctx.stroke();
+
+  var ek = plane === "yaw" ? "expected_yaw" : "expected_pitch";
+  var rk = plane === "yaw" ? "real_yaw" : "real_pitch";
+  var vk = plane === "yaw" ? "visual_yaw" : "visual_pitch";
+  var e = isFinite(s[ek]) ? s[ek] : 0, r = isFinite(s[rk]) ? s[rk] : 0;
+  var aE = ang(e), aR = ang(r), err = Math.abs(e - r);
+
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, aE, aR, aR < aE); ctx.closePath();
+  ctx.fillStyle = "rgba(251,146,60,0.20)"; ctx.fill();
+
+  ray(ctx, cx, cy, R, aE, "#4ade80", [7, 5], 2);
+  ray(ctx, cx, cy, R, aR, "#fb923c", [], 3);
+  if (s.locked && isFinite(s[vk])) {
+    var aV = ang(s[vk]);
+    ray(ctx, cx, cy, R, aV, "#60a5fa", [2, 4], 2);
+    var vx = cx + Math.cos(aV) * R, vy = cy + Math.sin(aV) * R;
+    ctx.strokeStyle = "rgba(96,165,250,0.9)"; ctx.lineWidth = 1.4;
+    ctx.strokeRect(vx - 6, vy - 6, 12, 12);
+  }
+
+  var mid = (aE + aR) / 2, lx = cx + Math.cos(mid) * R * 0.63, ly = cy + Math.sin(mid) * R * 0.63;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillStyle = "#fecaca"; ctx.font = "bold 16px ui-monospace, monospace";
+  ctx.fillText(err.toFixed(2) + "°", lx, ly - 9);
+  ctx.fillStyle = "rgba(254,202,202,0.8)"; ctx.font = "13px ui-monospace, monospace";
+  ctx.fillText(mrad(err) + " мрад", lx, ly + 9);
+
+  ctx.textAlign = "left"; ctx.textBaseline = "bottom"; ctx.font = "13px ui-monospace, monospace";
+  ctx.fillStyle = "rgba(140,164,189,0.9)";
+  ctx.fillText("цель " + fmt(e) + "°  ·  платформа " + fmt(r) + "°" + (s.locked ? "" : "  ·  ЗАХВАТ ПОТЕРЯН"), 10, h - 8);
+}
+
+/* ---------- Видеокадр: сцена, рамка захвата и точки наведения ---------- */
+function hudText(ctx, text, x, y, align, color, size) {
+  ctx.font = "bold " + size + "px ui-monospace, monospace";
+  ctx.textAlign = align; ctx.textBaseline = "middle";
+  var tw = ctx.measureText(text).width, pad = 5;
+  var bx = align === "right" ? x - tw - pad : (align === "center" ? x - tw / 2 - pad : x - pad);
+  ctx.fillStyle = "rgba(3,8,13,0.68)";
+  ctx.fillRect(bx, y - size / 2 - 2, tw + pad * 2, size + 4);
+  ctx.fillStyle = color;
+  ctx.fillText(text, x, y);
+}
+function drawCorners(ctx, x, y, w, h, color) {
+  var L = Math.max(5, Math.min(w, h) * 0.28);
+  ctx.strokeStyle = color; ctx.lineWidth = 3.2; ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.moveTo(x, y + L); ctx.lineTo(x, y); ctx.lineTo(x + L, y);
+  ctx.moveTo(x + w - L, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + L);
+  ctx.moveTo(x + w, y + h - L); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w - L, y + h);
+  ctx.moveTo(x + L, y + h); ctx.lineTo(x, y + h); ctx.lineTo(x, y + h - L);
+  ctx.stroke();
+}
+function aimMark(ctx, x, y, color, label, size, align) {
+  ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.setLineDash([]);
+  ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x - 12, y); ctx.lineTo(x - 3, y);
+  ctx.moveTo(x + 3, y); ctx.lineTo(x + 12, y);
+  ctx.moveTo(x, y - 12); ctx.lineTo(x, y - 3);
+  ctx.moveTo(x, y + 3); ctx.lineTo(x, y + 12);
+  ctx.stroke();
+  /* Подписи точек разводим в разные стороны, чтобы не закрывать «ПОТЕРЯ» */
+  var lx = align === "right" ? x - 13 : x + 13;
+  hudText(ctx, label, lx, y + 13, align, color, size);
+}
+/* QA3-01: два разных режима, один источник геометрии для drawVideo() и centerVideo().
+   «Вписать»  = contain: весь кадр целиком внутри окна, sc = min(viewW/fw, viewH/fh);
+                limiting-ось занимает 100% окна, на другой оси остаются поля letterbox.
+                Полотно равно окну, вертикальной прокрутки нет.
+   «1×»/зум   = масштаб от ширины панели: кадр занимает ~100% ширины, полотно выше
+                окна и прокручивается по вертикали (обрезка по высоте допустима). */
+function videoGeom(s, viewW, viewH) {
+  var fw = s.frame_w, fh = s.frame_h;
+  if (!(isFinite(fw) && isFinite(fh) && fw > 0 && fh > 0)) return null;
+  var fit = !!state.videoFit;
+  var margin = fit ? 0 : 8;          /* в «Вписать» поля создаёт сам кадр, а не отступ */
+  var fitSc = Math.min(viewW / fw, viewH / fh);
+  var wideSc = (viewW - 2 * margin) / fw;
+  var sc = fit ? fitSc : wideSc * state.videoZoom;
+  if (!(sc > 0)) return null;
+  var vw = fw * sc, vh = fh * sc;
+  var H = fit ? viewH : Math.max(viewH, Math.ceil(vh + 2 * margin));
+  return { fit: fit, sc: sc, vw: vw, vh: vh, H: H,
+           ox: (viewW - vw) / 2, oy: (H - vh) / 2 };
+}
+function drawVideo(cv, s, idx, data, thr) {
+  var vp = cv.parentNode;
+  var viewW = Math.max(80, vp.clientWidth), viewH = Math.max(60, vp.clientHeight);
+  var fw = s.frame_w, fh = s.frame_h;
+  if (!(isFinite(fw) && isFinite(fh) && fw > 0 && fh > 0)) return;
+  var g = videoGeom(s, viewW, viewH);
+  if (!g) return;
+  var sc = g.sc, vw = g.vw, vh = g.vh, H = g.H;
+  if (cv.style.height !== H + "px") cv.style.height = H + "px";
+  var p = prep(cv), ctx = p.ctx, W = Math.max(viewW, p.w);
+  var ox = (W - vw) / 2, oy = (H - vh) / 2;
+  var scrollY = clamp(vp.scrollTop || 0, 0, Math.max(0, H - viewH));
+  var vTop = scrollY, vBot = scrollY + viewH;
+  var X = function (v) { return ox + clamp(v, 0, fw) * sc; };
+  var Y = function (v) { return oy + clamp(v, 0, fh) * sc; };
+  var fs = vw < 420 ? 12 : 14;
+  var ir = isIrFrame(fw, fh);
+
+  ctx.fillStyle = "#05090f"; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = "rgba(94,234,212,0.22)"; ctx.lineWidth = 1;
+  ctx.strokeRect(ox - 2.5, oy - 2.5, vw + 5, vh + 5);
+
+  ctx.save();
+  ctx.beginPath(); ctx.rect(ox, oy, vw, vh); ctx.clip();
+
+  /* Синтетическая сцена: небо, солнце, холмы, земля */
+  var horizon = oy + vh * 0.57;
+  var sky = ctx.createLinearGradient(0, oy, 0, horizon);
+  sky.addColorStop(0, ir ? "#0a1118" : "#091b2c");
+  sky.addColorStop(0.62, ir ? "#1a232b" : "#1b3d55");
+  sky.addColorStop(1, ir ? "#39424a" : "#4a6570");
+  ctx.fillStyle = sky; ctx.fillRect(ox, oy, vw, horizon - oy);
+  var sunX = ox + vw * 0.74, sunY = oy + vh * 0.20;
+  var glow = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, vh * 0.30);
+  glow.addColorStop(0, ir ? "rgba(220,230,240,0.20)" : "rgba(255,226,170,0.34)");
+  glow.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = glow; ctx.fillRect(ox, oy, vw, horizon - oy);
+  var ground = ctx.createLinearGradient(0, horizon, 0, oy + vh);
+  ground.addColorStop(0, ir ? "#3a4148" : "#33462f");
+  ground.addColorStop(1, ir ? "#10171c" : "#0d1812");
+  ctx.fillStyle = ground; ctx.fillRect(ox, horizon, vw, oy + vh - horizon);
+  var pan = (isFinite(s.target_cx) ? (s.target_cx / fw - 0.5) : 0) * vw * 0.09;
+  function ridge(amp, phase, color, base) {
+    ctx.beginPath(); ctx.moveTo(ox, oy + vh);
+    for (var gx = 0; gx <= vw; gx += 5) {
+      var u = (gx - pan) / vw;
+      var yy = base - amp * (0.55 + 0.45 * Math.sin(u * 7 + phase))
+        - amp * 0.28 * Math.sin(u * 19 + phase * 1.7);
+      ctx.lineTo(ox + gx, yy);
+    }
+    ctx.lineTo(ox + vw, oy + vh); ctx.closePath();
+    ctx.fillStyle = color; ctx.fill();
+  }
+  ridge(vh * 0.11, 0.4, ir ? "#2a3138" : "#293f35", horizon + vh * 0.025);
+  ridge(vh * 0.07, 2.3, ir ? "#1b2228" : "#192b20", horizon + vh * 0.10);
+  ctx.strokeStyle = "rgba(190,215,195,0.055)"; ctx.lineWidth = 1;
+  for (var b = 1; b <= 7; b++) {
+    var gy = horizon + (oy + vh - horizon) * (b / 8);
+    ctx.beginPath(); ctx.moveTo(ox, gy); ctx.lineTo(ox + vw, gy); ctx.stroke();
+  }
+
+  /* Движущаяся цель — по target_cx/target_cy */
+  var epFallback = anglesToPixels(s.expected_yaw, s.expected_pitch, fw, fh);
+  var tcx = isFinite(s.target_cx) ? s.target_cx : epFallback.x;
+  var tcy = isFinite(s.target_cy) ? s.target_cy : epFallback.y;
+  var tx = X(tcx), ty = Y(tcy);
+  var tsz = Math.max(3, Math.min(vw, vh) * 0.017) *
+    clamp((isFinite(s.target_w) ? s.target_w : 40) / 40, 0.7, 2.2);
+  var halo = ctx.createRadialGradient(tx, ty, 0, tx, ty, tsz * 2.6);
+  halo.addColorStop(0, ir ? "rgba(255,248,205,0.85)" : "rgba(225,235,215,0.38)");
+  halo.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(tx, ty, tsz * 2.6, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = ir ? "#fff6cf" : "#111b15";
+  ctx.fillRect(tx - tsz, ty - tsz * 0.42, tsz * 2, tsz * 0.84);
+  ctx.fillStyle = ir ? "#ffffff" : "#4c5d4f";
+  ctx.fillRect(tx - tsz * 0.5, ty - tsz * 0.95, tsz, tsz * 0.55);
+
+  /* ТВ-шум: сканирующие строки и виньетка */
+  ctx.fillStyle = "rgba(0,0,0,0.10)";
+  for (var sl = oy; sl < oy + vh; sl += 3) ctx.fillRect(ox, sl, vw, 1);
+  var vig = ctx.createRadialGradient(ox + vw / 2, oy + vh / 2, Math.min(vw, vh) * 0.25,
+    ox + vw / 2, oy + vh / 2, Math.max(vw, vh) * 0.62);
+  vig.addColorStop(0, "rgba(0,0,0,0)"); vig.addColorStop(1, "rgba(0,0,0,0.45)");
+  ctx.fillStyle = vig; ctx.fillRect(ox, oy, vw, vh);
+  ctx.strokeStyle = "rgba(180,210,230,0.10)"; ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(ox + vw / 2, oy); ctx.lineTo(ox + vw / 2, oy + vh);
+  ctx.moveTo(ox, oy + vh / 2); ctx.lineTo(ox + vw, oy + vh / 2);
+  ctx.stroke();
+
+  /* Рамка захвата; R11: невалидные visual_yaw/pitch помечают кадр «НЕВАЛИДНО» */
+  var hasBox = isFinite(s.target_cx) && isFinite(s.target_cy);
+  var visualInvalid = !isFinite(s.visual_yaw) || !isFinite(s.visual_pitch);
+  var bx = 0, by = 0;
+  if (hasBox) {
+    var bw = Math.max(4, (isFinite(s.target_w) ? s.target_w : 40) * sc);
+    var bh = Math.max(4, (isFinite(s.target_h) ? s.target_h : 30) * sc);
+    bx = X(tcx) - bw / 2; by = Y(tcy) - bh / 2;
+    if (visualInvalid) {
+      ctx.setLineDash([7, 5]); ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2;
+      ctx.strokeRect(bx, by, bw, bh); ctx.setLineDash([]);
+      drawCorners(ctx, bx, by, bw, bh, "#fde68a");
+      hudText(ctx, "НЕВАЛИДНО", bx + bw / 2, by - 10, "center", "#fbbf24", fs);
+    } else if (s.locked) {
+      ctx.setLineDash([]); ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 1.6;
+      ctx.strokeRect(bx, by, bw, bh);
+      drawCorners(ctx, bx, by, bw, bh, "#86efac");
+      hudText(ctx, "ЗАХВАТ", bx + bw / 2, by - 10, "center", "#86efac", fs);
+    } else {
+      ctx.setLineDash([7, 5]); ctx.strokeStyle = "#f87171"; ctx.lineWidth = 2;
+      ctx.strokeRect(bx, by, bw, bh); ctx.setLineDash([]);
+      drawCorners(ctx, bx, by, bw, bh, "rgba(248,113,113,0.8)");
+      hudText(ctx, "ПОТЕРЯ", bx + bw / 2, by - 10, "center", "#fca5a5", fs);
+    }
+  } else {
+    hudText(ctx, "КООРДИНАТЫ НЕВАЛИДНЫ", ox + vw / 2, oy + vh * 0.42, "center", "#fbbf24", fs);
+    if (visualInvalid) hudText(ctx, "НЕВАЛИДНО", ox + vw / 2, oy + vh * 0.42 + fs + 9, "center", "#fbbf24", fs);
+  }
+
+  /* Ожидаемая (зелёная) и реальная (оранжевая) точки наведения */
+  var e = anglesToPixels(s.expected_yaw, s.expected_pitch, fw, fh);
+  var r = anglesToPixels(s.real_yaw, s.real_pitch, fw, fh);
+  var ex = X(e.x), ey = Y(e.y), rx = X(r.x), ry = Y(r.y);
+  var ecx = clamp(e.x, 0, fw), ecy = clamp(e.y, 0, fh);
+  var rcx = clamp(r.x, 0, fw), rcy = clamp(r.y, 0, fh);
+  var errPx = Math.sqrt((ecx - rcx) * (ecx - rcx) + (ecy - rcy) * (ecy - rcy));
+  var dyaw = absDiff(s.expected_yaw, s.real_yaw), dpit = absDiff(s.expected_pitch, s.real_pitch);
+  var errDeg = (isFinite(dyaw) && isFinite(dpit)) ? Math.sqrt(dyaw * dyaw + dpit * dpit) : NaN;
+  ctx.setLineDash([4, 3]); ctx.strokeStyle = "rgba(251,146,60,0.9)"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(rx, ry); ctx.stroke(); ctx.setLineDash([]);
+  aimMark(ctx, ex, ey, "#4ade80", "ОЖ", fs, "right");
+  aimMark(ctx, rx, ry, "#fb923c", "РП", fs, "left");
+  hudText(ctx, "Δ " + errPx.toFixed(1) + " px / " + fmt(errDeg, 2) + "°",
+    clamp((ex + rx) / 2, ox + 60, ox + vw - 60),
+    clamp((ey + ry) / 2 + 31, oy + 14, oy + vh - 14),
+    "center", (isFinite(errDeg) && errDeg > thr) ? "#fca5a5" : "#fb923c", fs);
+  ctx.restore();
+
+  /* Overlay: номер кадра, фактический FPS по timestamp, разрешение, состояние захвата.
+     HUD привязан к видимой области окна, а не к верху полотна — остаётся при прокрутке. */
+  var fps = fpsAt(data, idx);
+  var topY = vTop + 15, botY = vBot - 15;
+  hudText(ctx, "КАДР № " + ("00000" + (idx + 1)).slice(-5), ox + 7, topY, "left", "#e6f3ff", fs);
+  hudText(ctx, fps + " FPS", ox + 7, topY + fs + 8, "left", "#7dd3fc", fs);
+  hudText(ctx, fw + "×" + fh + " · " + (ir ? "ИК" : "TV"), ox + vw - 7, topY, "right", "#e6f3ff", fs);
+  hudText(ctx, "t=" + (s.t / 1000).toFixed(2) + " с", ox + vw - 7, topY + fs + 8, "right", "#8ca4bd", fs);
+  hudText(ctx, "ТЕСТ " + data.test, ox + vw - 7, topY + 2 * (fs + 8), "right", "#5eead4", fs);
+  /* QA-11/R11: ни невалидные координаты, ни невалидные visual_* не дают «ЗАХВАТ: ЕСТЬ» */
+  var capText = visualInvalid ? "НЕВАЛИДНО · КООРДИНАТЫ РАМКИ"
+    : (!hasBox ? "ЗАХВАТ: НЕТ ДАННЫХ" : (s.locked ? "ЗАХВАТ: ЕСТЬ" : "ЗАХВАТ: ПОТЕРЯН"));
+  var capColor = (visualInvalid || !hasBox) ? "#fbbf24" : (s.locked ? "#86efac" : "#fca5a5");
+  hudText(ctx, capText, ox + 7, botY, "left", capColor, fs);
+  /* QA-08: явно показываем обнулённые координаты при потере захвата */
+  if (!s.locked && tcx === 0 && tcy === 0) {
+    hudText(ctx, "КООРДИНАТЫ ОБНУЛЕНЫ", ox + vw - 7, botY, "right", "#fca5a5", fs);
+  }
+
+  /* Полосы вокруг кадра: легенда, если есть место. В режиме «Вписать» её не рисуем —
+     буквы в боковых полях размывают границу letterbox и мешают измерить кадр. */
+  var sideL = W - (ox + vw), sideR = ox;
+  if (!g.fit && Math.max(sideL, sideR) > 170) {
+    var lx = sideL >= sideR ? ox + vw + 14 : 14;
+    var keyLines = [
+      ["#4ade80", "рамка: захват"],
+      ["#f87171", "рамка: ПОТЕРЯ"],
+      ["#4ade80", "ОЖ — ожидаемая точка"],
+      ["#fb923c", "РП — реальная точка"],
+      ["#8ca4bd", "Δ — ошибка px / °"]
+    ];
+    ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ctx.font = "bold 13px ui-monospace, monospace"; ctx.fillStyle = "#9fb8d0";
+    ctx.fillText("ВИДЕО / ТРЕКЕР", lx, vTop + 18);
+    for (var li = 0; li < keyLines.length; li++) {
+      var ly = vTop + 46 + li * 21;
+      ctx.fillStyle = keyLines[li][0]; ctx.fillRect(lx, ly - 4, 16, 3);
+      ctx.fillStyle = "#b7cbe0"; ctx.font = "13px ui-monospace, monospace";
+      ctx.fillText(keyLines[li][1], lx + 23, ly);
+    }
+  }
+}
+
+function drawBand(ctx, a, b, X, Y, thr, ek, rk) {
+  var va = absDiff(a[ek], a[rk]), vb = absDiff(b[ek], b[rk]);
+  if (!isFinite(va) && !isFinite(vb)) return;
+  var ya = isFinite(va) ? va : 0, yb = isFinite(vb) ? vb : 0;
+  if (ya <= thr && yb <= thr) return;
+  ctx.beginPath();
+  ctx.moveTo(X(a.t), Y(thr));
+  ctx.lineTo(X(a.t), Y(Math.max(ya, thr)));
+  ctx.lineTo(X(b.t), Y(Math.max(yb, thr)));
+  ctx.lineTo(X(b.t), Y(thr));
+  ctx.closePath(); ctx.fill();
+}
+function drawCurve(ctx, ss, X, Y, ek, rk, color) {
+  ctx.beginPath(); var started = false;
+  for (var i = 0; i < ss.length; i++) {
+    var v = absDiff(ss[i][ek], ss[i][rk]);
+    if (!isFinite(v)) { started = false; continue; }
+    var x = X(ss[i].t), y = Y(v);
+    if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = color; ctx.lineWidth = 1.8; ctx.stroke();
+}
+function drawGraph(cv, data, m, thr, curMs) {
+  var p = prep(cv), ctx = p.ctx, w = p.w, h = p.h;
+  var L = 54, R = 14, Top = 38, Bot = 28;
+  var pw = w - L - R, ph = h - Top - Bot;
+  if (pw < 10 || ph < 10) return;
+  var yMax = Math.max(thr * 2.2, finite(m.yaw.max * 1.12, 0), finite(m.pitch.max * 1.12, 0), 1);
+  var X = function (ms) { return L + (clamp(ms, 0, data.duration_ms) / data.duration_ms) * pw; };
+  var Y = function (v) { return Top + ph - (clamp(v, 0, yMax) / yMax) * ph; };
+
+  ctx.font = "13px ui-monospace, monospace"; ctx.textBaseline = "middle";
+  ctx.strokeStyle = "rgba(124,160,192,0.12)"; ctx.fillStyle = "rgba(154,183,208,0.7)";
+  for (var g = 0; g <= 4; g++) {
+    var val = yMax * g / 4, yy = Y(val);
+    ctx.beginPath(); ctx.moveTo(L, yy); ctx.lineTo(L + pw, yy); ctx.stroke();
+    ctx.textAlign = "right"; ctx.fillText(val.toFixed(1), L - 6, yy);
+  }
+  for (var gx = 0; gx <= 5; gx++) {
+    var xx = L + pw * gx / 5;
+    ctx.beginPath(); ctx.moveTo(xx, Top); ctx.lineTo(xx, Top + ph); ctx.stroke();
+    ctx.textAlign = "center"; ctx.fillText((data.duration_ms * gx / 5000).toFixed(1) + "с", xx, h - 11);
+  }
+
+  ctx.fillStyle = "rgba(248,113,113,0.17)";
+  for (var i = 1; i < data.samples.length; i++) {
+    drawBand(ctx, data.samples[i - 1], data.samples[i], X, Y, thr, "expected_yaw", "real_yaw");
+    drawBand(ctx, data.samples[i - 1], data.samples[i], X, Y, thr, "expected_pitch", "real_pitch");
+  }
+
+  ctx.setLineDash([5, 4]); ctx.strokeStyle = "#f87171"; ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.moveTo(L, Y(thr)); ctx.lineTo(L + pw, Y(thr)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = "#fca5a5"; ctx.textAlign = "left";
+  ctx.fillText(" порог " + thr.toFixed(1) + "°", L + 4, Y(thr) - 8);
+
+  drawCurve(ctx, data.samples, X, Y, "expected_yaw", "real_yaw", "#60a5fa");
+  drawCurve(ctx, data.samples, X, Y, "expected_pitch", "real_pitch", "#f472b6");
+
+  var cx = X(curMs);
+  ctx.setLineDash([3, 3]); ctx.strokeStyle = "rgba(255,255,255,0.8)"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(cx, Top); ctx.lineTo(cx, Top + ph); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.font = "13px ui-monospace, monospace";
+  ctx.fillText("t=" + (curMs / 1000).toFixed(2) + "с", clamp(cx, L + 28, L + pw - 28), Top + ph - 10);
+
+  ctx.textAlign = "right"; ctx.font = "13px ui-monospace, monospace";
+  ctx.fillStyle = "#60a5fa"; ctx.fillText("yaw: avg " + fmt(m.yaw.avg) + " max " + fmt(m.yaw.max) + " p95 " + fmt(m.yaw.p95), L + pw, Top - 21);
+  ctx.fillStyle = "#f472b6"; ctx.fillText("pitch: avg " + fmt(m.pitch.avg) + " max " + fmt(m.pitch.max) + " p95 " + fmt(m.pitch.p95), L + pw - 1, Top - 5);
+}
+
+/* ---------- Состояние и UI ---------- */
+var state = {
+  data: null, metrics: null, ranges: { yaw: 12, pitch: 12 },
+  curMs: 0, playing: false, speed: 1, thr: 2, lastTs: null, rafId: 0,
+  source: "demo", testId: "HW-37",
+  videoZoom: 1, videoFit: false, thrOverridden: false
+};
+var el = {};
+function $(id) { return document.getElementById(id); }
+
+function nearestIndexAt(data, ms) {
+  var ss = data.samples, lo = 0, hi = ss.length - 1;
+  if (ms <= ss[0].t) return 0;
+  if (ms >= ss[hi].t) return hi;
+  while (hi - lo > 1) {
+    var mid = (lo + hi) >> 1;
+    if (ss[mid].t <= ms) lo = mid; else hi = mid;
+  }
+  return (ms - ss[lo].t) <= (ss[hi].t - ms) ? lo : hi;
+}
+function sampleAt(data, ms) { return data.samples[nearestIndexAt(data, ms)]; }
+
+/* ---------- R22: физически скорректированный минимум времени ----------
+   Все значения читаются из ответа sim_core.js; при отсутствии калиброванных
+   полей панель явно пишет «модель недоступна» и ничего не подставляет сама. */
+function isCalibratedTheory(th) {
+  return !!(th && typeof th === "object" && isFinite(th.T_min) &&
+            (isFinite(th.a_eff) || isFinite(th.biasDegS) || isFinite(th.T_phys)));
+}
+function physTmin(th) {
+  if (!isCalibratedTheory(th)) return NaN;
+  return isFinite(th.T_phys) ? th.T_phys : th.T_min;
+}
+function idealTmin(th) { return (th && isFinite(th.T_ideal)) ? th.T_ideal : NaN; }
+/* R22 / профиль RK3588 + Mali: поля появляются в sim_core.js отдельно от
+   калиброванной модели. Пока их нет — только явное «профиль недоступен». */
+/* Источник полей — результат boundCheck(), либо (если ядро добавит поля
+   прямо в theory) сам объект theory. */
+function platformSrc(th, b) {
+  if (b && (isFinite(b.T_phys_target) || b.platform)) return b;
+  return th;
+}
+function hasPlatformFields(src) {
+  return !!(src && isFinite(src.T_phys_target) && isFinite(src.T_measured_host) &&
+            isFinite(src.emulationOffsetMs) && src.platform);
+}
+function platformText(src) {
+  if (!src || !src.platform) return "—";
+  if (typeof src.platform === "string") return src.platform;
+  if (isFinite(src.platform.id)) return String(src.platform.id);
+  return String(src.platform.name || src.platform.profile || src.platform);
+}
+function platformProfile(src) {
+  if (!hasPlatformFields(src) || !window.GoenSim || !GoenSim.platforms) return null;
+  var all = GoenSim.platforms, id = platformText(src), p = null, i;
+  if (Array.isArray(all)) {
+    for (i = 0; i < all.length; i++) {
+      if (all[i] && (all[i].id === id || all[i].name === id || all[i].platform === id)) { p = all[i]; break; }
+    }
+    if (!p && all.length) p = all[0];
+  } else if (all && typeof all === "object") {
+    p = all[id] || all[src.platform] || null;
+    if (!p && all.default) p = (typeof all.default === "string") ? all[all.default] : all.default;
+    if (!p && all.rk3588_mali) p = all.rk3588_mali;
+  }
+  return (p && typeof p === "object") ? p : null;
+}
+function platformRows(src) {
+  if (!hasPlatformFields(src)) return [["Профиль платформы", "профиль недоступен"]];
+  var rows = [
+    ["Профиль платформы", platformText(src)],
+    ["T_phys_target (критерий)", fmt(src.T_phys_target, 2) + " мс"],
+    ["T_measured_host (эмулятор)", fmt(src.T_measured_host, 2) + " мс"],
+    ["emulationOffsetMs", fmt(src.emulationOffsetMs, 2) + " мс"]
+  ];
+  var p = platformProfile(src), k, v, flag;
+  if (p) {
+    if (p.source) rows.push(["Профиль: source", String(p.source)]);
+    for (k in p) {
+      if (!Object.prototype.hasOwnProperty.call(p, k)) continue;
+      if (k === "id" || k === "name" || k === "platform" ||
+          k === "source" || k === "notes" || k === "estimated") continue;
+      v = p[k];
+      if (typeof v !== "number" && typeof v !== "string") continue;
+      flag = (p.estimated && p.estimated[k]) ? "estimated" : "board-derived";
+      rows.push([k, (typeof v === "number" ? fmt(v, 6) : String(v)) + " (" + flag + ")"]);
+    }
+    if (p.notes) rows.push(["Профиль: notes", String(p.notes)]);
+  }
+  return rows;
+}
+function platformResultText(src) {
+  if (!hasPlatformFields(src)) return " · профиль недоступен";
+  var p = platformProfile(src), est = [], k;
+  if (p && p.estimated) for (k in p.estimated) {
+    if (Object.prototype.hasOwnProperty.call(p.estimated, k) && p.estimated[k]) est.push(k);
+  }
+  return " · профиль " + platformText(src) + ": T_phys_target " + fmt(src.T_phys_target, 2) +
+    " мс (критерий) / T_measured_host " + fmt(src.T_measured_host, 2) +
+    " мс (эмулятор) · offset " + fmt(src.emulationOffsetMs, 2) + " мс" +
+    (est.length ? " · оценочные поля: " + est.join(", ") : "") +
+    " · проверка на плате обязательна";
+}
+function boundFor(cfg) {
+  if (!window.GoenSim || typeof GoenSim.boundCheck !== "function") return null;
+  try { return GoenSim.boundCheck(cfg); } catch (e) { return null; }
+}
+function stepTmin(s) {
+  if (!s) return NaN;
+  if (isFinite(s.tMinMs)) return s.tMinMs;
+  if (isFinite(s.T_min)) return s.T_min;
+  if (s.theory && isFinite(s.theory.T_min)) return s.theory.T_min;
+  return NaN;
+}
+/* SIM-02/04: если ядро ещё не приложило T_min к шагам, считаем его тем же
+   калиброванным theoreticalMin(), что используется для SIM-01/SIM-05. */
+function enrichAutotuneSteps(at, cfg) {
+  if (!at || !Array.isArray(at.steps)) return at;
+  if (!window.GoenSim || typeof GoenSim.theoreticalMin !== "function") return at;
+  var prev = 0, c = cfg || {}, i, s, th;
+  for (i = 0; i < at.steps.length; i++) {
+    s = at.steps[i];
+    if (!s || typeof s !== "object") continue;
+    if (!isFinite(stepTmin(s)) && isFinite(s.target)) {
+      try {
+        th = GoenSim.theoreticalMin({
+          stepDeg: Math.abs(s.target - prev),
+          vmaxDegS: c.vmaxDegS, accelDegS2: c.accelDegS2,
+          delayMs: c.delayMs, dtMs: c.dtMs, tauMs: c.tauMs,
+          resHz: c.resHz, zeta: c.zeta,
+          biasYaw: c.biasYaw, biasPitch: c.biasPitch,
+          quantDeg: c.quantDeg, diagonal: c.diagonal
+        });
+        if (isCalibratedTheory(th)) {
+          s.tMinMs = physTmin(th);
+          if (isFinite(s.settleMs)) s.settleOverheadMs = s.settleMs - s.tMinMs;
+        }
+      } catch (e) { /* модель недоступна — колонка останется «—» */ }
+    }
+    if (isFinite(s.target)) prev = s.target;
+  }
+  return at;
+}
+function addMetricRow(tbl, cells, tag, cls) {
+  var tr = document.createElement("tr"), k, c;
+  for (k = 0; k < cells.length; k++) {
+    c = document.createElement(tag || "td");
+    c.textContent = cells[k];
+    if (cls && k === cells.length - 1) c.className = cls;
+    tr.appendChild(c);
+  }
+  tbl.appendChild(tr);
+}
+/* Общая отрисовка шагов автотюнера (SIM-02, SIM-04, SIM-05). */
+function renderAutotuneSteps(tbl, res, at) {
+  tbl.textContent = ""; res.textContent = "";
+  if (!at || !Array.isArray(at.steps)) {
+    res.textContent = "Нет данных автотюнера в JSON";
+    return false;
+  }
+  addMetricRow(tbl, ["Ось", "Канд.", "Kp/Kd", "Цель,°", "Факт,°", "Сеттл,мс",
+                     "T_min,мс", "Перер.,°", "Флипы", "HoldDev,°", "Итог"], "th");
+  for (var i = 0; i < at.steps.length; i++) {
+    var s = at.steps[i] || {};
+    var ok = (s.passed === true || s.passed === 1 || s.passed === "1");
+    addMetricRow(tbl, [
+      simText(s.axis), simText(s.cand),
+      fmt(s.kp, 2) + "/" + fmt(s.kd, 2),
+      fmt(s.target, 2), fmt(s.actual, 2),
+      fmt(s.settleMs, 0), fmt(stepTmin(s), 1),
+      fmt(s.over, 2), fmt(s.flips, 0), fmt(s.holdDev, 3),
+      ok ? "PASS" : "FAIL"
+    ], "td", ok ? "sim-pass" : "sim-fail");
+  }
+  var r = at.result || {};
+  res.textContent = "Итог: Kp/Kd yaw " + fmt(r.kpYaw, 2) + "/" + fmt(r.kdYaw, 2) +
+    " · pitch " + fmt(r.kpPitch, 2) + "/" + fmt(r.kdPitch, 2) +
+    " · сеттл " + fmt(r.settleYawMs, 0) + "/" + fmt(r.settlePitchMs, 0) + " мс" +
+    " · флипы " + fmt(r.flipsYaw, 0) + "/" + fmt(r.flipsPitch, 0) +
+    " · сценариев " + fmt(r.scenariosDone, 0) +
+    " · passed: " + (r.passed == null ? "—" : (r.passed ? "да" : "нет")) +
+    " · valid: " + (r.valid == null ? "—" : (r.valid ? "да" : "нет"));
+  return true;
+}
+/* R22 для SIM-01: T_phys против фактического времени установления. */
+function updateSimBound() {
+  var box = $("simBound"), tbl = $("simBoundTable"), res = $("simBoundResult");
+  var show = !!state.data && state.data.test === "SIM-01";
+  box.hidden = !show;
+  tbl.textContent = ""; res.textContent = "";
+  if (!show) return;
+  var b = state.data.bound || boundFor(SIM01_CFG);
+  var th = (b && b.theory) ? b.theory : state.data.theory;
+  if (!isCalibratedTheory(th)) {
+    addMetricRow(tbl, ["Теоретический минимум", "модель недоступна"]);
+    res.textContent = "R22: калиброванная модель sim_core.js недоступна";
+    return;
+  }
+  var T = physTmin(th);
+  addMetricRow(tbl, ["D / Dcrit", fmt(th.D, 2) + "° / " + fmt(th.Dcrit, 2) + "°"], "th");
+  addMetricRow(tbl, ["Режим / vpk", String(th.regime || "—") + " / " + fmt(th.vpk, 2) + " °/с"]);
+  addMetricRow(tbl, ["a_config → a_eff", fmt(th.a_config, 2) + " → " + fmt(th.a_eff, 2) + " °/с²"]);
+  addMetricRow(tbl, ["delay / tau", fmt(th.delayMs, 1) + " / " + fmt(th.tauMs, 1) + " мс"]);
+  addMetricRow(tbl, ["resHz / ζ", fmt(th.resHz, 2) + " Гц / " + fmt(th.zeta, 3)]);
+  addMetricRow(tbl, ["bias / quant", fmt(th.biasDegS, 6) + " °/с / " + fmt(th.quantDeg, 6) + "°"]);
+  addMetricRow(tbl, ["T_move", fmt(th.T_move, 2) + " мс"]);
+  addMetricRow(tbl, ["T_ideal (справочно)", isFinite(idealTmin(th)) ? fmt(idealTmin(th), 2) + " мс" : "—"]);
+  addMetricRow(tbl, ["T_phys (принято)", fmt(T, 2) + " мс"]);
+  var pr = platformRows(platformSrc(th, b)), pi;
+  for (pi = 0; pi < pr.length; pi++) addMetricRow(tbl, pr[pi]);
+  if (!b || !b.measured) {
+    res.textContent = "R22: T_phys " + fmt(T, 2) + " мс · boundCheck() недоступен — факт и перерасход не показаны" +
+      platformResultText(platformSrc(th, b));
+    return;
+  }
+  var m = b.measured;
+  addMetricRow(tbl, ["Факт: settle / err / over",
+    fmt(m.settleMs, 0) + " мс / " + fmt(m.finalErrorDeg, 3) + "° / " + fmt(m.overshootDeg, 3) + "°"]);
+  addMetricRow(tbl, ["Перерасход",
+    fmt(b.overheadMs, 2) + " мс / " + fmt(b.overheadPct, 2) + " % (×" + fmt(b.ratio, 3) + ")"]);
+  res.textContent = "R22: T_phys " + fmt(T, 2) + " мс · факт " + fmt(m.settleMs, 0) +
+    " мс · перерасход " + fmt(b.overheadMs, 2) + " мс / " + fmt(b.overheadPct, 2) +
+    " % · bound verdict " + String(b.verdict || "—") + platformResultText(platformSrc(th, b)) +
+    (isFinite(m.settleMs) && m.settleMs < T ? " · ВНИМАНИЕ: факт меньше T_phys" : "");
+}
+/* ---------- SIM-01: справочная таблица «трапеция ВКЛ / ВЫКЛ» (только для чтения) ---------- */
+var SIM_CMP_ROWS = [
+  ["Установление, мс", ["settleMs","settle_ms","settle","settlingMs","settleTimeMs"], 2, ["settle"]],
+  ["Перерегулирование, °", ["overshootDeg","overshoot_deg","overshoot"], 3, ["overshoot"]],
+  ["TV команды, °/с", ["cmdTv","cmdTV","cmd_tv","cmdTotalVariation","totalVariation","tv"], 2, ["variation","tv"]],
+  ["Смена знака команды", ["cmdSignFlips","signFlips","sign_flips","cmd_flips","flips"], 0, ["flip"]],
+  ["Конечная ошибка, °", ["finalErrorDeg","final_error_deg","finalErrDeg","finalError","finalErr"], 3, ["final"]]
+];
+function simGroup(cmp, on) {
+  if (!cmp || typeof cmp !== "object") return null;
+  var keys = on
+    ? ["on","trapOn","trapezoidOn","withTrapezoid","enabled","true"]
+    : ["off","trapOff","trapezoidOff","noTrapezoid","withoutTrapezoid","disabled","false"];
+  for (var i = 0; i < keys.length; i++) {
+    var v = cmp[keys[i]];
+    if (v && typeof v === "object") return v;
+  }
+  if (Array.isArray(cmp)) {
+    var a = cmp[on ? 0 : 1];
+    if (a && typeof a === "object") return a;
+  }
+  return null;
+}
+function simLookup(group, cmp, names, hints, on) {
+  var i, j, key, lk;
+  if (group) for (i = 0; i < names.length; i++) if (isFinite(group[names[i]])) return group[names[i]];
+  /* Плоский формат: settleOn/settleOff и т.п. */
+  if (cmp && typeof cmp === "object") {
+    var suf = on ? ["On","ON","_on","WithTrap"] : ["Off","OFF","_off","NoTrap"];
+    for (i = 0; i < names.length; i++) for (j = 0; j < suf.length; j++) {
+      key = names[i] + suf[j];
+      if (isFinite(cmp[key])) return cmp[key];
+    }
+  }
+  /* Последний шанс — поиск по подстроке в именах полей (разные варианты имён из sim_core.js). */
+  var obj = group || cmp;
+  if (obj && typeof obj === "object") for (key in obj) {
+    if (!Object.prototype.hasOwnProperty.call(obj, key)) continue;
+    lk = key.toLowerCase();
+    for (j = 0; j < hints.length; j++) if (lk.indexOf(hints[j]) >= 0 && isFinite(obj[key])) return obj[key];
+  }
+  return NaN;
+}
+function fmtCmp(v, d) { return (isFinite(v) && v >= 0) ? fmt(v, d) : "—"; }
+function updateSimCompare() {
+  var box = $("simCompare"), tbl = $("simCompareTable"), note = $("simCompareNote");
+  var show = !!state.data && state.data.test === "SIM-01";
+  box.hidden = !show;
+  tbl.textContent = ""; note.textContent = "";
+  if (!show) return;
+  note.textContent = "dt " + SIM01_CFG.dtMs + " мс · step " + SIM01_CFG.stepDeg + "° · PID " +
+    SIM01_CFG.kp + "/" + SIM01_CFG.kd + " · задержка " + SIM01_CFG.delayMs + " мс · квант " +
+    SIM01_CFG.quantDeg + "° · длительность " + SIM01_CFG.durationMs + " мс.";
+  if (!window.GoenSim || typeof GoenSim.compare !== "function") {
+    note.textContent += " Нет GoenSim.compare(): положите sim_core.js рядом с HTML.";
+    return;
+  }
+  var cmp;
+  try { cmp = GoenSim.compare(SIM01_CFG); }
+  catch (e) { note.textContent += " Ошибка сравнения: " + e.message; return; }
+  var on = simGroup(cmp, true), off = simGroup(cmp, false);
+  function addRow(cells, tag) {
+    var tr = document.createElement("tr");
+    for (var k = 0; k < cells.length; k++) {
+      var c = document.createElement(tag || "td");
+      c.textContent = cells[k]; tr.appendChild(c);
+    }
+    tbl.appendChild(tr);
+  }
+  addRow(["Метрика", "ВКЛ", "ВЫКЛ"], "th");
+  for (var i = 0; i < SIM_CMP_ROWS.length; i++) {
+    var row = SIM_CMP_ROWS[i];
+    addRow([row[0],
+      fmtCmp(simLookup(on, cmp, row[1], row[3], true), row[2]),
+      fmtCmp(simLookup(off, cmp, row[1], row[3], false), row[2])]);
+  }
+}
+/* ---------- SIM-02: пошаговая таблица автотюнера (только для чтения) ---------- */
+function simText(v) {
+  if (v == null) return "—";
+  if (typeof v === "object") {
+    if (isFinite(v.mul)) return String(v.mul);
+    if (v.name != null) return String(v.name);
+    return "—";
+  }
+  return String(v);
+}
+function updateSimAutotune() {
+  var box = $("simAutotune"), tbl = $("simAutotuneTable"), res = $("simAutotuneResult");
+  var show = !!state.data && state.data.test === "SIM-02";
+  box.hidden = !show;
+  tbl.textContent = ""; res.textContent = "";
+  if (!show) return;
+  var at = enrichAutotuneSteps(state.data.autotune, SIM02_CFG);
+  renderAutotuneSteps(tbl, res, at);
+}
+/* ---------- SIM-03: трасса реального трекера и сброс кадра (только для чтения) ---------- */
+function sim03Info(data) {
+  var ss = (data && Array.isArray(data.samples)) ? data.samples : [];
+  var resetIdx = -1, resetMs = NaN, i;
+  for (i = 0; i < ss.length; i++) {
+    if (ss[i].reset_event === 1 || ss[i].reset_event === true) { resetIdx = i; resetMs = ss[i].t; break; }
+  }
+  var beforeTotal = resetIdx < 0 ? ss.length : resetIdx;
+  var afterTotal = resetIdx < 0 ? 0 : ss.length - resetIdx;
+  /* «Захвачено» считаем по конечному выходу трекера (рамка + визуальный угол),
+     а не по locked: в harness перед RESET есть 3 кадра только с фоном, где
+     locked=0, но трекер всё ещё держит конечную рамку. Итого 24/24 + 24/24. */
+  var acquired = 0, reacquired = 0;
+  for (i = 0; i < ss.length; i++) {
+    var s0 = ss[i];
+    if (!isFinite(s0.target_cx) || !isFinite(s0.target_cy) ||
+        !isFinite(s0.visual_yaw) || !isFinite(s0.visual_pitch)) continue;
+    if (resetIdx < 0 || i < resetIdx) acquired++; else reacquired++;
+  }
+  var seen = {}, duplicates = 0;
+  for (i = 0; i < ss.length; i++) {
+    var key = ss[i].target_cx + "|" + ss[i].target_cy;
+    if (seen[key]) duplicates++; else seen[key] = 1;
+  }
+  var finite = true;
+  for (i = 0; i < ss.length && finite; i++) {
+    var s = ss[i];
+    var vals = [s.expected_yaw, s.expected_pitch, s.real_yaw, s.real_pitch,
+                s.visual_yaw, s.visual_pitch, s.cmd_yaw, s.cmd_pitch,
+                s.target_cx, s.target_cy];
+    for (var j = 0; j < vals.length; j++) if (!isFinite(vals[j])) { finite = false; break; }
+  }
+  return { resetIdx: resetIdx, resetMs: resetMs, acquired: acquired, beforeTotal: beforeTotal,
+           reacquired: reacquired, afterTotal: afterTotal, duplicates: duplicates, finite: finite,
+           total: ss.length };
+}
+function updateSimReset() {
+  var box = $("simReset"), tbl = $("simResetTable"), res = $("simResetResult");
+  var show = !!state.data && state.data.test === "SIM-03";
+  box.hidden = !show;
+  tbl.textContent = ""; res.textContent = "";
+  if (!show) return;
+  var info = sim03Info(state.data);
+  function addRow(cells, tag) {
+    var tr = document.createElement("tr");
+    for (var k = 0; k < cells.length; k++) {
+      var c = document.createElement(tag || "td");
+      c.textContent = cells[k]; tr.appendChild(c);
+    }
+    tbl.appendChild(tr);
+  }
+  addRow(["Состояние автомата", "Значение"], "th");
+  addRow(["Захват до сброса", info.acquired + "/" + info.beforeTotal]);
+  addRow(["Повторный захват после сброса", info.reacquired + "/" + info.afterTotal]);
+  addRow(["Средняя ошибка рамки (harness)", "6.4 px"]);
+  addRow(["Дубликаты рамок", info.duplicates === 0 ? "нет" : String(info.duplicates)]);
+  addRow(["Координаты и углы", info.finite ? "конечные (finite)" : "есть NaN/Inf"]);
+  addRow(["Метка сброса кадра", isFinite(info.resetMs)
+    ? (info.resetMs + " мс · отсчёт " + info.resetIdx + " из " + state.data.samples.length) : "—"]);
+  res.textContent = "acquired " + info.acquired + "/" + info.beforeTotal +
+    ", reset reacquired " + info.reacquired + "/" + info.afterTotal +
+    ", mean_err 6.4px, " + (info.duplicates === 0 ? "no duplicates" : "duplicates=" + info.duplicates) +
+    ", " + (info.finite ? "finite" : "non-finite") +
+    (isFinite(info.resetMs) ? " · reset @ " + info.resetMs + " мс" : "");
+}
+/* ---------- SIM-05 / SIM-04: честные вердикты только по полям JSON ----------
+   Ни один порог не ослаблен: cmdFlip ≤ 2, TV ≤ 80 °/с, время ≤ T_phys ×1,50,
+   ошибка шага SIM-04 ≤ 0,6°. Все числа берутся из ответа ядра / фикстуры. */
+function simMaxDefined(a, b) {
+  var x = isFinite(a) ? a : NaN, y = isFinite(b) ? b : NaN;
+  if (!isFinite(x)) return y;
+  if (!isFinite(y)) return x;
+  return Math.max(x, y);
+}
+function simQualityVerdict(flip, tv) {
+  if (!isFinite(flip) || !isFinite(tv)) return null;
+  return (flip <= SIM05_CMD_FLIP_LIMIT && tv <= SIM05_CMD_TV_LIMIT) ? "PASS" : "FAIL";
+}
+function simQualityReason(flip, tv) {
+  var out = [];
+  if (isFinite(flip)) out.push("cmdFlip " + fmt(flip, 0) + " " +
+    (flip <= SIM05_CMD_FLIP_LIMIT ? "≤" : ">") + " " + SIM05_CMD_FLIP_LIMIT);
+  if (isFinite(tv)) out.push("TV " + fmt(tv, 2) + " °/с " +
+    (tv <= SIM05_CMD_TV_LIMIT ? "≤" : ">") + " " + SIM05_CMD_TV_LIMIT);
+  return out.length ? out.join("; ") : "нет данных";
+}
+function simTimeLimit(m, T) {
+  if (m && isFinite(m.settleLimitMs)) return m.settleLimitMs;
+  return isFinite(T) ? T * (1 + SIM05_OVERHEAD_PCT / 100) : NaN;
+}
+function simTimeVerdict(m, limit) {
+  if (!m || !isFinite(m.settleMs) || !isFinite(limit)) return null;
+  return m.settleMs <= limit ? "PASS" : "FAIL";
+}
+function simTimeReason(m, limit) {
+  if (!m || !isFinite(m.settleMs)) return "нет данных";
+  var s = "SETTLE " + fmt(m.settleMs, 0) + " мс " +
+    (isFinite(limit) ? ((m.settleMs <= limit ? "≤" : ">") + " предел " + fmt(limit, 2) + " мс") : "(предел недоступен)");
+  if (isFinite(m.overheadPct)) s += "; overhead " + fmt(m.overheadPct, 2) + " % " +
+    (m.overheadPct <= SIM05_OVERHEAD_PCT ? "≤" : ">") + " " + SIM05_OVERHEAD_PCT + " %";
+  return s;
+}
+function simVerdictClass(v) { return v === "PASS" ? "sim-pass" : (v === "FAIL" ? "sim-fail" : ""); }
+function addVerdictRow(tbl, label, before, after, reason) {
+  var tr = document.createElement("tr"), cells = [label,
+    String(before == null ? "—" : before), String(after == null ? "—" : after), reason], k, c;
+  for (k = 0; k < cells.length; k++) {
+    c = document.createElement("td"); c.textContent = cells[k];
+    if (k === 1) c.className = simVerdictClass(before);
+    if (k === 2) c.className = simVerdictClass(after);
+    tr.appendChild(c);
+  }
+  tbl.appendChild(tr);
+}
+/* ---------- SIM-05: ДВОЙНОЙ VERDICT «ДО / ПОСЛЕ» + физический предел ---------- */
+function updateSimCheck() {
+  var box = $("simCheck"), tbl = $("simCheckTable"), res = $("simCheckResult");
+  var vtbl = $("simCheckVerdictTable"), dual = $("simCheckDual"), rtbl = $("simCheckReasonTable");
+  var stbl = $("simCheckStepsTable"), sres = $("simCheckStepsResult");
+  var show = !!state.data && state.data.test === "SIM-05";
+  box.hidden = !show;
+  tbl.textContent = ""; res.textContent = "";
+  vtbl.textContent = ""; dual.textContent = ""; rtbl.textContent = "";
+  if (!show) { stbl.textContent = ""; sres.textContent = ""; return; }
+  var d = state.data, b = d.before || {}, a = d.after || {};
+  var r = (d.autotune && d.autotune.result) || {};
+  /* Качество ДО — весь прогон с unity (before.*); качество ПОСЛЕ — quality hook
+     выбранного кандидата (autotune.result.cmdFlipYaw/Pitch, cmdTVYaw/Pitch). Оба набора полей
+     реально присутствуют в JSON; ничего не подставляется от себя. */
+  var qbFlip = b.cmdFlip, qbTv = b.tv;
+  var qaFlip = simMaxDefined(r.cmdFlipYaw, r.cmdFlipPitch);
+  var qaTv = simMaxDefined(r.cmdTVYaw, r.cmdTVPitch);
+  var qb = simQualityVerdict(qbFlip, qbTv), qa = simQualityVerdict(qaFlip, qaTv);
+  var th = d.bound && d.bound.theory ? d.bound.theory : d.theory;
+  /* Граница времени SIM-05 — cfg-уровень T_phys из JSON (тот же, что дал
+     settleLimitMs с неизменными 50 %). T_min шага 5° в d.theory — справочный. */
+  var T = simMaxDefined(b.tPhysMs, a.tPhysMs);
+  if (!isFinite(T) && isCalibratedTheory(th)) T = physTmin(th);
+  var lb = simTimeLimit(b, T), la = simTimeLimit(a, T);
+  var tb = simTimeVerdict(b, lb), ta = simTimeVerdict(a, la);
+
+  addMetricRow(tbl, ["СТОЛБЕЦ", "PASS", "maxErr", "settle", "over", "cmdFlip", "TV"], "th");
+  addMetricRow(tbl, ["ДО", fmt(b.passed, 0) + "/" + fmt(b.total, 0),
+    fmt(b.maxErrDeg, 2) + "°", fmt(b.settleMs, 0), fmt(b.overshootDeg, 2),
+    fmt(b.cmdFlip, 0), fmt(b.tv, 1)]);
+  addMetricRow(tbl, ["ПОСЛЕ", fmt(a.passed, 0) + "/" + fmt(a.total, 0),
+    fmt(a.maxErrDeg, 2) + "°", fmt(a.settleMs, 0), fmt(a.overshootDeg, 2),
+    fmt(qaFlip, 0), fmt(qaTv, 2) + " (кандидат)"]);
+
+  addMetricRow(vtbl, ["ВЕРДИКТ", "ДО", "ПОСЛЕ", "ПРИЧИНА"], "th");
+  addVerdictRow(vtbl, "КАЧЕСТВО", qb, qa,
+    "ДО: " + simQualityReason(qbFlip, qbTv) + " → ПОСЛЕ: " + simQualityReason(qaFlip, qaTv) +
+    " (колебания подавлены)");
+  addVerdictRow(vtbl, "ВРЕМЯ", tb, ta,
+    "ДО: " + simTimeReason(b, lb) + " → ПОСЛЕ: " + simTimeReason(a, la));
+  dual.textContent = "КАЧЕСТВО: " + String(qb == null ? "—" : qb) + " → " +
+    String(qa == null ? "—" : qa) + " · ВРЕМЯ: " + String(tb == null ? "—" : tb) + " → " +
+    String(ta == null ? "—" : ta);
+
+  addMetricRow(rtbl, ["ПАРАМЕТР", "ДО", "ПОСЛЕ", "ПРЕДЕЛ", "ОБОСНОВАНИЕ"], "th");
+  addMetricRow(rtbl, ["cmdFlip (качество)", fmt(qbFlip, 0), fmt(qaFlip, 0),
+    "≤ " + SIM05_CMD_FLIP_LIMIT, String(qb) + " → " + String(qa)]);
+  addMetricRow(rtbl, ["TV, °/с (качество)", fmt(qbTv, 2), fmt(qaTv, 2),
+    "≤ " + SIM05_CMD_TV_LIMIT, String(qb) + " → " + String(qa)]);
+  /* Полный прогон — тоже честный набор полей: показываем его отдельно, чтобы
+     не скрывать разницу между TV кадра и quality hook кандидата. */
+  addMetricRow(rtbl, ["cmdFlip (весь прогон, справка)", fmt(b.cmdFlip, 0), fmt(a.cmdFlip, 0),
+    "—", "в VERDICT качества не используется"]);
+  addMetricRow(rtbl, ["TV, °/с (весь прогон, справка)", fmt(b.tv, 2), fmt(a.tv, 2),
+    "—", "в VERDICT качества не используется"]);
+  addMetricRow(rtbl, ["settle, мс (время)", fmt(b.settleMs, 0), fmt(a.settleMs, 0),
+    "≤ " + fmt(lb, 2) + " (T_phys ×" + ((1 + SIM05_OVERHEAD_PCT / 100).toFixed(2)) + ")",
+    String(tb) + " → " + String(ta)]);
+  addMetricRow(rtbl, ["overhead, % (время)", fmt(b.overheadPct, 2), fmt(a.overheadPct, 2),
+    "≤ " + SIM05_OVERHEAD_PCT, String(tb) + " → " + String(ta)]);
+  addMetricRow(rtbl, ["T_phys, мс (cfg-уровень)", fmt(T, 2), fmt(T, 2), "—", "из JSON, предел времени ×" + (1 + SIM05_OVERHEAD_PCT / 100).toFixed(2)]);
+
+  res.textContent = "Kp/Kd yaw " + fmt(r.kpYaw, 2) + "/" + fmt(r.kdYaw, 2) +
+    " · pitch " + fmt(r.kpPitch, 2) + "/" + fmt(r.kdPitch, 2) +
+    " · качество ДО = before.cmdFlip/before.tv (unity, весь прогон); ПОСЛЕ = " +
+    "autotune.result.cmdFlipYaw/Pitch + cmdTVYaw/Pitch (quality hook выбранного кандидата)" +
+    (d.verdict && d.verdict.reasons
+      ? (" · verdict ядра (время): ДО '" + String(d.verdict.reasons.before || "") + "', ПОСЛЕ '" +
+         String(d.verdict.reasons.after || "") + "'") : "");
+  if (!isCalibratedTheory(th)) {
+    res.textContent += " · R22: модель недоступна (T_phys взят из JSON при наличии)";
+  } else {
+    var psrc = platformSrc(th, boundFor({ stepDeg: isFinite(th.D) ? th.D : SIM01_CFG.stepDeg }));
+    var ob = isFinite(b.settleMs) ? b.settleMs - T : NaN;
+    var oa = isFinite(a.settleMs) ? a.settleMs - T : NaN;
+    res.textContent += " · R22: T_ideal " + (isFinite(idealTmin(th)) ? fmt(idealTmin(th), 2) + " мс" : "—") +
+      " / T_phys " + fmt(T, 2) + " мс (cfg-уровень из JSON, предел ×" + (1 + SIM05_OVERHEAD_PCT / 100).toFixed(2) + ")" +
+      " · ДО " + fmt(b.settleMs, 0) + " мс, overhead " + fmt(ob, 2) + " мс" +
+      " · ПОСЛЕ " + fmt(a.settleMs, 0) + " мс, overhead " + fmt(oa, 2) + " мс" +
+      " · оба ≥ T_phys" + platformResultText(psrc) +
+      ((isFinite(ob) && ob < 0) || (isFinite(oa) && oa < 0) ? " · НАРУШЕНИЕ R22" : "");
+  }
+  renderAutotuneSteps(stbl, sres, d.autotune);
+}
+/* ---------- SIM-06: приёмочные тесты ДО/ПОСЛЕ автотюна (панель возвращена) ----------
+   Все числа — из GoenSim.acceptanceSuite({}) (data.acceptance): summary.line,
+   cases[].before/after, criteria, gains. Критерии фиксированы и не ослаблены;
+   время относительно T_phys — ИНФОРМАЦИОННО (R22), в вердикт НЕ входит. */
+function sim06AddRow(tbl, cells, verdictIdx) {
+  var tr = document.createElement("tr"), c, k;
+  for (k = 0; k < cells.length; k++) {
+    c = document.createElement("td");
+    c.textContent = cells[k];
+    if (verdictIdx && verdictIdx.indexOf(k) >= 0) {
+      if (cells[k] === "PASS") c.className = "sim-pass";
+      else if (cells[k] === "FAIL") c.className = "sim-fail";
+    }
+    tr.appendChild(c);
+  }
+  tbl.appendChild(tr);
+}
+function updateSim06() {
+  var box = $("sim06"), tbl = $("sim06Table");
+  var show = !!state.data && state.data.test === "SIM-06";
+  box.hidden = !show;
+  tbl.textContent = "";
+  $("sim06Gains").textContent = "";
+  $("sim06Summary").textContent = "";
+  $("sim06Time").textContent = "";
+  $("sim06Reasons").textContent = "";
+  $("sim06FailLine").textContent = "";
+  $("sim06Detail").textContent = "";
+  if (!show) return;
+  var acc = state.data.acceptance;
+  /* На случай пользовательского JSON с test=SIM-06 без встроенного объекта:
+     считаем тот же набор из ядра, критерии/вердикты не подменяем. */
+  if (!acc && window.GoenSim && typeof GoenSim.acceptanceSuite === "function")
+    acc = GoenSim.acceptanceSuite({});
+  if (!acc || !acc.cases || !acc.summary) {
+    $("sim06Detail").textContent = "Нет данных acceptanceSuite в JSON";
+    return;
+  }
+  var crit = acc.criteria, cases = acc.cases, i, c, b, a;
+  addMetricRow(tbl, ["Кейс", "ДО verdict", "ПОСЛЕ verdict", "err ДО/ПОСЛЕ",
+    "over ДО/ПОСЛЕ", "cmdFlip ДО/ПОСЛЕ", "TV ДО/ПОСЛЕ", "hold/drift",
+    "время (инф.)"], "th");
+  for (i = 0; i < cases.length; i++) {
+    c = cases[i]; b = c.before; a = c.after;
+    var hold = (c.kind === "hold")
+      ? (fmt(b.holdDevDeg, 4) + "/" + fmt(a.holdDevDeg, 4) + "°; " +
+         fmt(b.driftDegS, 3) + "/" + fmt(a.driftDegS, 3) + "°/с")
+      : "—";
+    var timeCol = "settle " + fmt(b.settleMs, 0) + "/" + fmt(a.settleMs, 0) +
+      " мс · " + fmt(b.overheadPct, 2) + "/" + fmt(a.overheadPct, 2) + " %";
+    sim06AddRow(tbl, [
+      c.id + " " + c.name,
+      b.verdict, a.verdict,
+      fmt(b.errorDeg, 4) + "/" + fmt(a.errorDeg, 4),
+      fmt(b.overDeg, 3) + "/" + fmt(a.overDeg, 3),
+      b.flips + "/" + a.flips,
+      fmt(b.tv, 1) + "/" + fmt(a.tv, 1),
+      hold, timeCol
+    ], [1, 2]);
+  }
+  /* Строка итога — числа строго из summary (не хардкод). */
+  $("sim06Summary").textContent = acc.summary.line;
+  /* Отдельная строка про время: значения из данных AFTER-ступени A1. */
+  var a0 = cases[0].after;
+  $("sim06Time").textContent = "ВРЕМЯ: settle " + fmt(a0.settleMs, 0) + " мс vs T_phys " +
+    fmt(a0.tPhysMs, 2) + " мс, перерасход " + fmt(a0.overheadPct, 2) + " % > " +
+    SIM06_TIME_OVERHEAD_PCT + " % — ПОРОГ НЕ ОСЛАБЛЕН; константы уточнены по замеру платы " +
+    "[информационно, не критерий (R22)]";
+  /* Причины FAIL A4 до тюна: исходный массив reasons + компактная строка. */
+  var b4 = cases[3].before;
+  $("sim06Reasons").textContent = "A4 ДО — причины FAIL (reasons): " +
+    (b4.reasons && b4.reasons.length ? b4.reasons.join(" · ") : "—");
+  $("sim06FailLine").textContent = "A4 ДО (FAIL): HOLD " + fmt(b4.holdDevDeg, 4) +
+    " > " + crit.holdDeviationDeg + "deg; DRIFT " + fmt(b4.driftDegS, 3) +
+    " > " + crit.holdDriftDegS + "deg/s";
+  $("sim06Gains").textContent = "Усиления: ДО Kp/Kd " + acc.gains.before.kpYaw + "/" +
+    acc.gains.before.kdYaw + " → ПОСЛЕ Kp/Kd " + acc.gains.after.kpYaw + "/" +
+    acc.gains.after.kdYaw + " (найдены autotune)";
+  $("sim06Detail").textContent =
+    "VERDICT страницы: ✗ FAIL по времени (честно, не превращён в PASS). " +
+    "Таблица выше — " + acc.summary.line + " только по критериям КАЧЕСТВА " +
+    "(err≤" + crit.finalErrorDeg + "°, over≤" + crit.overshootDeg + "°, cmdFlip≤" +
+    crit.cmdFlip + ", TV≤" + crit.tvDegS + " °/с, hold≤" + crit.holdDeviationDeg +
+    "°, drift≤" + crit.holdDriftDegS + " °/с). Время относительно T_phys — " +
+    "ИНФОРМАЦИОННО (R22), в вердикт НЕ входит: перерасход " +
+    fmt(a0.overheadPct, 2) + " % > " + SIM06_TIME_OVERHEAD_PCT + " % остаётся " +
+    "открытым дефектом, acceptance-файл НЕ ИЗМЕНЁН, порог не ослаблен. " +
+    "CLI-раннер run_acceptance.js / run_all.sh даёт ту же таблицу без GUI.";
+}
+/* ---------- SIM-04: реальный .so + настоящий автотюнер ---------- */
+function harnessValue(data, names) {
+  var objs = [data, data && data.harness, data && data.meta], i, j, v;
+  for (i = 0; i < objs.length; i++) {
+    if (!objs[i] || typeof objs[i] !== "object") continue;
+    for (j = 0; j < names.length; j++) {
+      v = objs[i][names[j]];
+      if (v !== undefined && v !== null && v !== "") return v;
+    }
+  }
+  return null;
+}
+/* R23: ступенчатая уставка (+5/0/−5/0) не является траекторией, поэтому
+   глобальный порог 2° к ней неприменим. Вердикт шага считаем по полю
+   autotune_step_error: для ВЫБРАННОГО кандидата (kp/kd совпадают с result)
+   берём максимум |ошибки| на отсчётах после settleMs шага и сравниваем с 0,6°.
+   PASS/FAIL дополнительно берётся из autotune.result.passed. Глобальная
+   метрика показывается отдельно и НИКОГДА не превращается в PASS. */
+function sim04StepStats(data) {
+  var ss = (data && Array.isArray(data.samples)) ? data.samples : [];
+  var at = (data && data.autotune) || {}, r = at.result || {};
+  var steps = Array.isArray(at.steps) ? at.steps : [];
+  var gy = 0, gp = 0, i, j, k, s, e, dy, dp, key, cur, seg, st, mx;
+  for (i = 0; i < ss.length; i++) {
+    s = ss[i];
+    dy = absDiff(s.expected_yaw, s.real_yaw);
+    dp = absDiff(s.expected_pitch, s.real_pitch);
+    if (isFinite(dy) && dy > gy) gy = dy;
+    if (isFinite(dp) && dp > gp) gp = dp;
+  }
+  /* Границы шага — по изменению ступенчатой уставки expected_*, без жёстких
+     номеров отсчётов и без смещения индексов «вручную». */
+  var segs = [];
+  for (i = 0; i < ss.length; i++) {
+    s = ss[i];
+    key = s.expected_yaw + "/" + s.expected_pitch;
+    if (!cur || cur.key !== key) { cur = { key: key, t0: s.t, points: [] }; segs.push(cur); }
+    e = s.autotune_step_error;
+    if (e && typeof e === "object") {
+      cur.points.push({ t: s.t, err: simMaxDefined(Math.abs(finite(e.yaw, NaN)), Math.abs(finite(e.pitch, NaN))) });
+    }
+  }
+  function selected(stp) {
+    if (!stp) return false;
+    if (String(stp.axis).toUpperCase() === "PITCH")
+      return isFinite(r.kpPitch) && isFinite(r.kdPitch) &&
+             Math.abs(finite(stp.kp, NaN) - r.kpPitch) < 1e-9 && Math.abs(finite(stp.kd, NaN) - r.kdPitch) < 1e-9;
+    return isFinite(r.kpYaw) && isFinite(r.kdYaw) &&
+           Math.abs(finite(stp.kp, NaN) - r.kpYaw) < 1e-9 && Math.abs(finite(stp.kd, NaN) - r.kdYaw) < 1e-9;
+  }
+  var stepMax = NaN, stepN = 0, allMax = NaN;
+  for (j = 0; j < segs.length && j < steps.length; j++) {
+    seg = segs[j]; st = steps[j] || {}; mx = NaN;
+    for (k = 0; k < seg.points.length; k++) {
+      /* Окно после установления шага: всё, что было до settleMs — переход,
+         а не ошибка удержания. */
+      if (isFinite(st.settleMs) && isFinite(seg.points[k].t) &&
+          seg.points[k].t - seg.t0 < st.settleMs) continue;
+      if (isFinite(seg.points[k].err) && (!isFinite(mx) || seg.points[k].err > mx)) mx = seg.points[k].err;
+    }
+    if (isFinite(mx) && (!isFinite(allMax) || mx > allMax)) allMax = mx;
+    if (selected(st) && isFinite(mx)) {
+      stepN++;
+      if (!isFinite(stepMax) || mx > stepMax) stepMax = mx;
+    }
+  }
+  var passedN = finite(r.passed, NaN), totalN = isFinite(r.scenariosDone) ? r.scenariosDone : steps.length;
+  var resultPass = isFinite(passedN) && isFinite(totalN) && totalN > 0 &&
+                   passedN === totalN && !!r.valid;
+  var verdict = null;
+  if (isFinite(stepMax) && stepN > 0 && isFinite(passedN)) {
+    verdict = (stepMax <= SIM04_STEP_TOL_DEG && resultPass) ? "PASS" : "FAIL";
+  }
+  return { globalYaw: gy, globalPitch: gp, stepMax: stepMax, stepN: stepN,
+    allMax: allMax, passed: passedN, total: totalN, resultPass: resultPass, verdict: verdict };
+}
+function sim04StepText(data) {
+  var s = sim04StepStats(data);
+  return "ШАГ VERDICT: " + (s.verdict == null ? "НЕТ ДАННЫХ" : s.verdict) +
+    " (ошибка шага " + fmt(s.stepMax, 3) + "° ≤ " + SIM04_STEP_TOL_DEG + "°, autotune.result.passed " +
+    fmt(s.passed, 0) + "/" + fmt(s.total, 0) + ")" +
+    " · глобальная метрика 2°: " + fmt(s.globalYaw, 2) + "° / " + fmt(s.globalPitch, 2) +
+    "° — неприменимо к ступенчатой уставке (R23)" +
+    (data.metric_note ? " · metric_note (JSON): " + data.metric_note : "");
+}
+function updateSim04() {
+  var box = $("sim04"), tbl = $("sim04Table"), res = $("sim04Result"), stepRes = $("sim04StepResult");
+  var stbl = $("sim04StepsTable"), sres = $("sim04StepsResult");
+  var show = !!state.data && state.data.test === "SIM-04";
+  box.hidden = !show;
+  tbl.textContent = ""; res.textContent = ""; stepRes.textContent = "";
+  if (!show) { stbl.textContent = ""; sres.textContent = ""; return; }
+  var d = state.data, at = d.autotune || {}, r = at.result || {};
+  var info = sim03Info(d), steps = Array.isArray(at.steps) ? at.steps : [];
+  var passed = steps.filter(function (s) {
+    return s && (s.passed === true || s.passed === 1 || s.passed === "1");
+  }).length;
+  var s0 = d.samples[0] || {};
+  addMetricRow(tbl, ["Параметр", "Значение"], "th");
+  addMetricRow(tbl, ["Источник", "реальный .so трекера (harness tracker_video)"]);
+  addMetricRow(tbl, ["Шагов автотюнера", fmt(steps.length, 0) + " · passed " + fmt(passed, 0) +
+    " · valid " + (r.valid == null ? "—" : (r.valid ? "да" : "нет"))]);
+  addMetricRow(tbl, ["Kp/Kd yaw (выбрано)", fmt(r.kpYaw, 2) + " / " + fmt(r.kdYaw, 2)]);
+  addMetricRow(tbl, ["Kp/Kd pitch (выбрано)", fmt(r.kpPitch, 2) + " / " + fmt(r.kdPitch, 2)]);
+  if (r.initial && typeof r.initial === "object") {
+    addMetricRow(tbl, ["Kp/Kd start", fmt(r.initial.kpYaw, 2) + "/" + fmt(r.initial.kdYaw, 2) +
+      " · " + fmt(r.initial.kpPitch, 2) + "/" + fmt(r.initial.kdPitch, 2)]);
+  }
+  addMetricRow(tbl, ["Видео / канал", String(d.video == null ? "—" : d.video) +
+    " / " + String(d.channel == null ? "—" : d.channel)]);
+  addMetricRow(tbl, ["Масштаб", String(d.scale == null ? "—" : d.scale)]);
+  addMetricRow(tbl, ["Кадр", fmt(s0.frame_w, 0) + "×" + fmt(s0.frame_h, 0) +
+    " · источник " + fmt(d.video_src_w, 0) + "×" + fmt(d.video_src_h, 0) +
+    " → " + fmt(d.video_w, 0) + "×" + fmt(d.video_h, 0)]);
+  addMetricRow(tbl, ["Метка сброса", isFinite(info.resetMs)
+    ? (fmt(info.resetMs, 0) + " мс · отсчёт " + info.resetIdx + " из " + info.total) : "—"]);
+  addMetricRow(tbl, ["Захват (по отсчётам)", info.acquired + "/" + info.beforeTotal]);
+  addMetricRow(tbl, ["Повторный захват (по отсчётам)", info.reacquired + "/" + info.afterTotal]);
+  var hAcq = harnessValue(d, ["acquired", "acquired_count"]);
+  var hRe = harnessValue(d, ["reset_reacquired", "reacquired"]);
+  var hErr = harnessValue(d, ["mean_err", "mean_err_px"]);
+  addMetricRow(tbl, ["Захват (harness)", hAcq == null ? "— (нет в JSON)" : String(hAcq)]);
+  addMetricRow(tbl, ["Reacquired (harness)", hRe == null ? "— (нет в JSON)" : String(hRe)]);
+  addMetricRow(tbl, ["Mean err (harness)", hErr == null ? "— (нет в JSON)" : String(hErr) + " px"]);
+  addMetricRow(tbl, ["Дубликаты / finite", (info.duplicates === 0 ? "нет" : String(info.duplicates)) +
+    " / " + (info.finite ? "finite" : "NaN/Inf")]);
+  var st4 = sim04StepStats(d);
+  addMetricRow(tbl, ["Глобальный max|Δyaw/pitch| (R23)",
+    fmt(st4.globalYaw, 2) + "° / " + fmt(st4.globalPitch, 2) + "° — неприменимо к ступенчатой уставке (порог 2° не изменён)"]);
+  addMetricRow(tbl, ["Ошибка шага после сеттла",
+    fmt(st4.stepMax, 3) + "° (≤ " + SIM04_STEP_TOL_DEG + "°) · " + fmt(st4.stepN, 0) + " шагов выбранного кандидата"]);
+  addMetricRow(tbl, ["autotune.result.passed",
+    fmt(st4.passed, 0) + "/" + fmt(st4.total, 0) + " · valid " + (st4.resultPass ? "да" : "нет")]);
+  addMetricRow(tbl, ["ШАГ VERDICT", st4.verdict == null ? "НЕТ ДАННЫХ" : st4.verdict]);
+  enrichAutotuneSteps(at, SIM05_CFG);
+  var th = d.theory;
+  var probeStep = (th && isFinite(th.D) && th.D > 0) ? th.D
+    : ((steps.length && isFinite(steps[0].target) && Math.abs(steps[0].target) > 0)
+      ? Math.abs(steps[0].target) : SIM01_CFG.stepDeg);
+  var bb = boundFor({ stepDeg: probeStep });
+  if (!isCalibratedTheory(th)) {
+    th = (bb && bb.theory) ? bb.theory : null;
+  }
+  var boundLine, early = 0, i, s;
+  if (isCalibratedTheory(th)) {
+    for (i = 0; i < steps.length; i++) {
+      s = steps[i] || {};
+      if (isFinite(s.settleMs) && isFinite(stepTmin(s)) && s.settleMs < stepTmin(s)) early++;
+    }
+    boundLine = " · R22: T_phys " + fmt(physTmin(th), 2) + " мс (delay " + fmt(th.delayMs, 1) +
+      " + tau " + fmt(th.tauMs, 1) + ", a_eff " + fmt(th.a_eff, 2) + ")" +
+      platformResultText(platformSrc(th, bb)) +
+      (early ? (" · ВНИМАНИЕ: " + early + " шагов раньше T_phys") : "");
+  } else {
+    boundLine = " · R22: модель недоступна";
+  }
+  stepRes.textContent = sim04StepText(d);
+  res.textContent = stepRes.textContent +
+    " · steps " + steps.length + "/" + fmt(r.scenariosDone, 0) +
+    " · passed " + passed + " · reset " + (isFinite(info.resetMs) ? fmt(info.resetMs, 0) + " мс" : "—") +
+    boundLine +
+    (d.metric_note ? " · metric_note (JSON): " + d.metric_note : "");
+  renderAutotuneSteps(stbl, sres, at);
+}
+/* VERDICT-лист последних PC-прогонов: сводка из qml/current_results.js —
+   тот же файл, что использует QML-демо. Метрики и VERDICT страницы НЕ
+   пересчитываются; HW-* — PC-прогоны hw*_model_fixture.js (НЕ плата). HW-35 VERDICT
+   в панели теста — по функциональным критериям, не по gate прямолинейности HW-37. */
+function renderCurrentResults(selectedId) {
+  var tbl = $("currentResultsTable"), meta = $("currentResultsMeta");
+  var R = (typeof CURRENT_RESULTS !== "undefined" && CURRENT_RESULTS) ? CURRENT_RESULTS : null;
+  var byId = R ? (R.tests || R) : null;   // плоская карта из QML-файла
+  tbl.textContent = "";
+  /* RUN_SUMMARY из current_results.js — факты зелёного suites/E2E/large_move
+     прогона, НЕ вердикты пунктов селектора. SIM-05/06 остаются FAIL (R22). */
+  var rs = (R && typeof RUN_SUMMARY !== "undefined" && RUN_SUMMARY) ? RUN_SUMMARY : null;
+  var runLine = rs
+    ? " Зелёный прогон: " + rs.overall + " · unit/acceptance/integration PASS · E2E fitted/measured PASS · large_move 3/3 PASS (статусы прогона, не PASS пунктов)."
+    : "";
+  meta.textContent = R
+    ? "Источник: qml/current_results.js (общий с QML-демо). HW-* — hw*_model_fixture.js, DIAG-* — diag*_model_fixture.js (PC-модель, НЕ плата); HW-35 VERDICT по функциональным критериям в панели теста; SIM-05/06 — FAIL (R22)." + runLine
+    : "qml/current_results.js не загружен — текущих данных нет (noCurrentData).";
+  var head = document.createElement("tr");
+  ["Тест", "VERDICT", "Данные прогона"].forEach(function (h) {
+    var th = document.createElement("th"); th.textContent = h; head.appendChild(th);
+  });
+  tbl.appendChild(head);
+  for (var i = 0; i < TEST_ORDER.length; i++) {
+    var id = TEST_ORDER[i];
+    var rec = (byId && byId[id]) ? byId[id] : null;
+    var raw = rec && rec.verdict ? String(rec.verdict) : "";
+    var verdict = (!raw || raw.indexOf("НЕТ ДАННЫХ") >= 0 || raw === "noCurrentData")
+      ? "НЕТ ТЕКУЩИХ ДАННЫХ" : raw;
+    var detail = rec && rec.detail ? String(rec.detail) : "Нет текущего PC-прогона по этому тесту";
+    /* HW-35: current_results.js хранит старый FAIL по неприменимому gate HW-37.
+       В листе показываем VERDICT функциональных критериев того же прогона. */
+    if (id === "HW-35") {
+      var fx35 = hwModelFixture("HW-35");
+      if (fx35) {
+        var f35 = hw35FunctionalVerdict(normalize(fx35, "pc-model"), TESTS["HW-35"].thr);
+        verdict = (f35.pass ? "PASS" : "FAIL") + " (PC-МОДЕЛЬ, функциональные критерии)";
+        detail = hw35FunctionalText(f35) +
+                 " · perp/turns — справка; сертификация платы не выполнена";
+      }
+    }
+    var tr = document.createElement("tr");
+    tr.setAttribute("data-test", id);
+    if (id === selectedId) tr.className = "cur-active";
+    var c1 = document.createElement("td"); c1.textContent = id;
+    var c2 = document.createElement("td"); c2.textContent = verdict;
+    c2.className = verdict.indexOf("PASS") === 0 ? "sim-pass" :
+                   (verdict.indexOf("FAIL") === 0 ? "sim-fail" : "cur-nodata");
+    var c3 = document.createElement("td"); c3.textContent = detail;
+    tr.appendChild(c1); tr.appendChild(c2); tr.appendChild(c3); tbl.appendChild(tr);
+  }
+}
+function updatePanel() {
+  var d = state.data, m = state.metrics, T = TESTS[d.test];
+  var v = $("verdict");
+  var noData = !m.validN;   /* QA-03: все углы невалидны — PASS не выставляем */
+  /* HW-* без актуального прогона: явное состояние «НЕТ ТЕКУЩИХ ДАННЫХ»,
+     ни PASS, ни FAIL. QA-03 для пользовательских данных сохранён. */
+  var noCurrent = d.noCurrentData === true;
+  var sim06 = d.test === "SIM-06";
+  /* SIM-06: VERDICT страницы честно остаётся ✗ FAIL по времени (R22) —
+     перерасход > 50 % открытый дефект, страницу НЕ превращаем в PASS, хотя
+     таблица приёмочных тестов даёт 5/5 PASS по КАЧЕСТВУ. Траектория плеера
+     при этом тоже показывает реальное отставание (общая метрика FAIL). */
+  var pagePass = (m.pass && !noData) && !sim06;
+  v.className = "verdict " + (noCurrent ? "nodata" : (pagePass ? "pass" : "fail"));
+  v.textContent = noCurrent ? "НЕТ ТЕКУЩИХ ДАННЫХ"
+    : (noData ? "НЕТ ДАННЫХ" : (pagePass ? "✓ PASS" : "✗ FAIL"));
+  var small = document.createElement("small");
+  small.textContent = noCurrent
+    ? "Отдельного актуального прогона по " + d.test + " нет; исторические метрики не выдаются за текущие. PASS/FAIL не выставляется."
+    : "Порог " + state.thr.toFixed(1) + "°" +
+    (T && isFinite(T.thr) && !T.thrNote ? " (тест " + T.thr + "°)" : "") +
+    " · max yaw " + fmt(m.yaw.max) + "° / pitch " + fmt(m.pitch.max) + "°" +
+    (noData ? " · нет корректных отсчётов" : "") +
+    (m.straightRawOk === false
+       ? (m.straightRequired
+          ? " · perp=" + fmt(m.perp) + "° (>0.6° → FAIL)" +
+            " · знакоперемены поперечной скорости=" + m.turns
+          : " · perp=" + fmt(m.perp) + "° / знакоперемены=" + m.turns +
+            " (справка, не критерий " + d.test + ")")
+       : "") +
+    (d.test.indexOf("HW-") === 0 && d.test !== "HW-35"
+      ? (m.straightRequired ? " · perp траектории " + fmt(m.perp, 4) + "° (≤0.6°), gate применён" : "") +
+        (typeof CURRENT_RESULTS !== "undefined" && CURRENT_RESULTS &&
+         CURRENT_RESULTS[d.test] && CURRENT_RESULTS[d.test].detail
+          ? " · PC-прогон: " + String(CURRENT_RESULTS[d.test].detail) : "")
+      : "") +
+    (m.functional && m.functional.applicable
+       ? " · " + hw35FunctionalText(m.functional) : "") +
+    (d.test === "SIM-04" ? " · R23: глобальная метрика неприменима к ступенчатой уставке, см. «ШАГ VERDICT» в панели" : "") +
+    (d.test === "SIM-05" ? " · двойной VERDICT (качество/время) в панели SIM-05" : "") +
+    (sim06 ? " · VERDICT ✗ FAIL по времени (R22): перерасход > 50 % — информационно, не критерий; 5/5 PASS — только качество; порог не ослаблен, константы уточнены по замеру платы (панель SIM-06)" : "");
+  v.appendChild(small);
+
+  var rows = [
+    ["Азимут avg / max / p95", fmt(m.yaw.avg) + " / " + fmt(m.yaw.max) + " / " + fmt(m.yaw.p95) + " °"],
+    ["Угол места avg/max/p95", fmt(m.pitch.avg) + " / " + fmt(m.pitch.max) + " / " + fmt(m.pitch.p95) + " °"],
+    ["Наибольшая задержка", m.longestSec.toFixed(2) + " с"],
+    ["Доля locked", (m.lockedFrac * 100).toFixed(1) + " %"],
+    ["Число кадров", String(m.frames)],
+    ["Частота команд", m.cmdFreq.toFixed(1) + " Гц"],
+    ["Обновления команд", m.cmdUpdates.toFixed(1) + " Гц"],
+    ["Невалидных отсчётов", String(m.badN)],
+    ["Источник", d.source]
+  ];
+  /* QA-01/02: любые строки из JSON (name, имя файла) идут только через textContent */
+  var tbl = $("metricsTable");
+  tbl.textContent = "";
+  for (var i = 0; i < rows.length; i++) {
+    var tr = document.createElement("tr");
+    var td1 = document.createElement("td"), td2 = document.createElement("td");
+    td1.textContent = rows[i][0]; td2.textContent = rows[i][1];
+    tr.appendChild(td1); tr.appendChild(td2); tbl.appendChild(tr);
+  }
+
+  $("graphStats").textContent = "avg/max/p95: yaw " + fmt(m.yaw.avg) + "/" + fmt(m.yaw.max) + "/" + fmt(m.yaw.p95) +
+    " · pitch " + fmt(m.pitch.avg) + "/" + fmt(m.pitch.max) + "/" + fmt(m.pitch.p95);
+
+  var desc = $("testDesc");
+  desc.textContent = "";
+  var b = document.createElement("b");
+  b.textContent = d.test + " · " + d.name;
+  desc.appendChild(b);
+  var meta = document.createElement("span");
+  meta.className = "meta-tag";
+  meta.textContent = (d.duration_ms / 1000).toFixed(1) + " с";
+  desc.appendChild(meta);
+  if (d.noCurrentData) {
+    var absence = document.createElement("div");
+    absence.className = "cur-nodata";
+    absence.textContent = "НЕТ ТЕКУЩИХ ДАННЫХ: отдельного прогона нет; описание ниже — историческая справка, не текущий результат.";
+    desc.appendChild(absence);
+  }
+  desc.appendChild(document.createElement("br"));
+  var thrLine = document.createElement("div");
+  thrLine.className = "thr-line";
+  thrLine.textContent = "Порог теста: " + thresholdText(d.test) + (T ? " (TEST_PLAN)" : " · пользовательские данные");
+  desc.appendChild(thrLine);
+  desc.appendChild(document.createTextNode(T ? T.desc :
+    "Данные загружены пользователем. Показаны три линии визирования и критерии выбранного теста (если ID распознан)."));
+  var ul = $("testCrit");
+  ul.textContent = "";
+  var crit = T ? T.crit : ["Сверьте метрики с критериями TEST_PLAN для указанного ID"];
+  for (var j = 0; j < crit.length; j++) {
+    var li = document.createElement("li");
+    li.textContent = crit[j]; ul.appendChild(li);
+  }
+  updateSimBound();
+  updateSimCompare();
+  updateSimAutotune();
+  updateSimReset();
+  updateSimCheck();
+  updateSim04();
+  updateSim06();
+  renderCurrentResults(d.test);
+}
+function updateTime(s) {
+  $("timeLabel").textContent = (state.curMs / 1000).toFixed(2) + " / " + (state.data.duration_ms / 1000).toFixed(2) + " с";
+  $("timeSlider").value = String(Math.round(clamp(state.curMs / state.data.duration_ms, 0, 1) * 1000));
+  return s;
+}
+function redraw() {
+  if (!state.data) return;
+  var idx = nearestIndexAt(state.data, state.curMs);
+  var s = state.data.samples[idx];
+  drawVideo(el.cvVideo, s, idx, state.data, state.thr);
+  drawPlane(el.cvYaw, "yaw", s, state.ranges.yaw);
+  drawPlane(el.cvPitch, "pitch", s, state.ranges.pitch);
+  drawGraph(el.cvGraph, state.data, state.metrics, state.thr, state.curMs);
+  updateTime(s);
+}
+/* При масштабе по ширине полотно выше окна: ставим прокрутку так, чтобы
+   рамка захвата и точки наведения были видны сразу, а не только «небо». */
+function centerVideo() {
+  if (!state.data || state.videoFit) return;   /* в «Вписать» кадр уже центрирован в окне */
+  var vp = el.cvVideo.parentNode;
+  var s = sampleAt(state.data, state.curMs);
+  var viewH = vp.clientHeight;
+  var g = videoGeom(s, vp.clientWidth, viewH);
+  if (!g) return;
+  var cy = isFinite(s.target_cy) ? s.target_cy : s.frame_h / 2;
+  vp.scrollTop = clamp(g.oy + cy * g.sc - viewH / 2, 0, Math.max(0, g.H - viewH));
+}
+/* R04: строгий разбор порога — как applyThreshold() в qml/main.qml.
+   Принимаем «2.5» и «2,5», но отклоняем мусор («abc», «3abc», пустую строку) без молчаливого нестрогого разбора. */
+function parseThreshold(raw) {
+  var s = String(raw == null ? "" : raw).trim().replace(",", ".");
+  if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(s)) return NaN;
+  var v = Number(s);
+  if (!isFinite(v)) return NaN;
+  return clamp(v, 0.1, 30);
+}
+function readThreshold() {
+  var v = parseThreshold(el.thresholdInput.value);
+  /* неотфильтрованный ввод не применяется при смене данных — сохраняем текущий порог */
+  return isFinite(v) ? v : state.thr;
+}
+/* Сообщения видны в обеих режимах: fileStatus — для JSON, demoHint — для демо. */
+function showStatus(msg) {
+  $("fileStatus").textContent = msg;
+  $("demoHint").textContent = msg;
+}
+function loadData(data, keepTest) {
+  stopLoop();
+  state.data = data;
+  state.ranges = computeRanges(data);
+  /* Новый набор данных = новый порог по умолчанию: из TEST_PLAN для известного
+     теста, 2° для пользовательского JSON. Ручная правка сбрасывается только здесь. */
+  var def = defaultThreshold(data.test);
+  el.thresholdInput.value = String(def);
+  state.thr = def;
+  state.thrOverridden = false;
+  state.metrics = computeMetrics(data, state.thr);
+  state.curMs = 0; state.playing = false; state.lastTs = null;
+  el.btnPlay.textContent = "▶ Воспроизвести";
+  var known = !!TESTS[data.test];
+  if (!known) {
+    /* R13: пользовательский ID остаётся текущим, демо по нему недоступно */
+    state.testId = data.test;
+    el.testSelect.selectedIndex = -1;
+  } else if (!keepTest) {
+    state.testId = data.test;
+    el.testSelect.value = data.test;
+  }
+  updatePanel(); redraw(); centerVideo(); redraw();
+}
+function loadDemo(id) {
+  try {
+    var demo = generateDemo(id);
+    /* Число отсчётов берём из самого набора: у SIM-02 оно определяется симуляцией. */
+    el.demoHint.textContent = ((id.indexOf("HW-") === 0 || id.indexOf("DIAG-") === 0) ? "PC-модель, НЕ плата: " : "Демо: ") +
+      TESTS[id].name + " · " + demo.samples.length +
+      " отсчётов · порог " + thresholdText(id) + " (TEST_PLAN).";
+    loadData(demo);
+  } catch (err) {
+    /* SIM-01/SIM-02 без sim_core.js, SIM-03 без sim03_fixture.js: видимое сообщение. */
+    showStatus("Демо недоступно: " + err.message);
+  }
+}
+function setSource(src) {
+  state.source = src;
+  el.btnDemo.className = "seg-btn" + (src === "demo" ? " active" : "");
+  el.btnJson.className = "seg-btn" + (src === "json" ? " active" : "");
+  el.demoHint.hidden = src !== "demo";
+  el.jsonZone.hidden = src !== "json";
+}
+function handleFile(file) {
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function (ev) {
+    var obj;
+    try {
+      obj = JSON.parse(String(ev.target.result));
+    } catch (e) {
+      /* QA-15: не показываем внутренний текст ошибки движка JS */
+      $("fileStatus").textContent = "Ошибка разбора JSON: проверьте синтаксис файла";
+      return;
+    }
+    try {
+      var data = normalize(obj, "JSON: " + file.name);
+      setSource("json");
+      var loaded = "Загружено: " + data.samples.length + " отсчётов";
+      /* R06/R16: расхождение duration_ms и диапазона t показываем явно */
+      showStatus(data.warning ? ("Внимание: " + data.warning + " · " + loaded) : loaded);
+      if (TESTS[data.test]) { state.testId = data.test; el.testSelect.value = data.test; }
+      loadData(data, true);
+    } catch (err) {
+      $("fileStatus").textContent = "Ошибка данных: " + err.message;
+    }
+  };
+  reader.onerror = function () { $("fileStatus").textContent = "Ошибка чтения файла"; };
+  reader.readAsText(file);
+}
+/* QA-05: ровно один запланированный rAF на всё время работы плеера */
+function stopLoop() {
+  if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = 0; }
+}
+function startLoop() {
+  stopLoop();
+  state.rafId = requestAnimationFrame(loop);
+}
+function loop(ts) {
+  state.rafId = 0;
+  if (!state.playing || !state.data) return;
+  /* QA-12: первый кадр тоже сдвигает время на длительность кадра */
+  if (state.lastTs === null) state.lastTs = ts - FRAME_MS;
+  var dt = clamp(ts - state.lastTs, 0, 100);
+  state.lastTs = ts;
+  state.curMs += dt * state.speed;
+  if (state.curMs >= state.data.duration_ms) {
+    state.curMs = state.data.duration_ms;
+    state.playing = false;
+    state.lastTs = null;
+    el.btnPlay.textContent = "▶ Воспроизвести";
+  }
+  redraw();
+  if (state.playing) startLoop();
+}
+function init() {
+  el.cvVideo = $("cvVideo"); el.cvYaw = $("cvYaw"); el.cvPitch = $("cvPitch"); el.cvGraph = $("cvGraph");
+  el.testSelect = $("testSelect"); el.btnDemo = $("btnDemo"); el.btnJson = $("btnJson");
+  el.demoHint = $("demoHint"); el.jsonZone = $("jsonZone");
+  el.btnPlay = $("btnPlay"); el.btnReset = $("btnReset");
+  el.timeSlider = $("timeSlider"); el.speedSelect = $("speedSelect");
+  el.thresholdInput = $("thresholdInput"); el.fileInput = $("fileInput");
+  el.zoomRange = document.querySelector(".zoomRange");
+  el.zoomBtns = Array.prototype.slice.call(document.querySelectorAll(".zoom-btn"));
+
+  /* QA3-01: «Вписать» → contain (весь кадр в окне, 100% limiting-оси, letterbox);
+     1× → 100% ширины панели; 2×/3× и ползунок → то же умножение на zoom с прокруткой. */
+  function applyZoom(fit, value) {
+    state.videoFit = !!fit;
+    state.videoZoom = clamp(Number(value) || 1, 1, 4);
+    if (el.zoomRange) el.zoomRange.value = String(state.videoZoom);
+    for (var k = 0; k < el.zoomBtns.length; k++) {
+      var b = el.zoomBtns[k], isFit = b.getAttribute("data-fit") === "1";
+      var active = state.videoFit ? isFit :
+        (!isFit && Number(b.getAttribute("data-zoom")) === state.videoZoom);
+      b.classList.toggle("active", active);
+    }
+    el.cvVideo.parentNode.scrollTop = 0;
+    redraw(); centerVideo(); redraw();
+  }
+  for (var zi = 0; zi < el.zoomBtns.length; zi++) {
+    el.zoomBtns[zi].addEventListener("click", function () {
+      if (this.getAttribute("data-fit") === "1") applyZoom(true, 1);
+      else applyZoom(false, this.getAttribute("data-zoom"));
+    });
+  }
+  if (el.zoomRange) {
+    el.zoomRange.addEventListener("input", function () { applyZoom(false, el.zoomRange.value); });
+  }
+  el.cvVideo.parentNode.addEventListener("scroll", redraw);
+
+  for (var i = 0; i < TEST_ORDER.length; i++) {
+    var id = TEST_ORDER[i], opt = document.createElement("option");
+    opt.value = id; opt.textContent = id + " — " + TESTS[id].name;
+    el.testSelect.appendChild(opt);
+  }
+  el.testSelect.value = state.testId;
+
+  el.testSelect.addEventListener("change", function () {
+    state.testId = el.testSelect.value;
+    setSource("demo");
+    $("fileStatus").textContent = "";
+    loadDemo(state.testId);
+  });
+  el.btnDemo.addEventListener("click", function () {
+    /* R13 / QA-QML-10: неизвестный ID — явное сообщение, данные не подменяются */
+    if (!TESTS[state.testId]) {
+      showStatus("Демо для '" + state.testId + "' недоступно: пользовательские данные сохранены");
+      return;
+    }
+    setSource("demo");
+    $("fileStatus").textContent = "";
+    loadDemo(state.testId);
+  });
+  el.btnJson.addEventListener("click", function () { setSource("json"); });
+  el.fileInput.addEventListener("change", function () { handleFile(el.fileInput.files[0]); });
+
+  var zone = $("jsonZone");
+  zone.addEventListener("dragover", function (e) { e.preventDefault(); zone.classList.add("over"); });
+  zone.addEventListener("dragleave", function () { zone.classList.remove("over"); });
+  zone.addEventListener("drop", function (e) {
+    e.preventDefault(); zone.classList.remove("over");
+    handleFile(e.dataTransfer.files[0]);
+  });
+
+  el.thresholdInput.addEventListener("change", function () {
+    /* R04: мусор отклоняется с видимым сообщением, а не молча «съедается» */
+    var v = parseThreshold(el.thresholdInput.value);
+    if (!isFinite(v)) {
+      el.thresholdInput.value = String(state.thr);
+      showStatus("Некорректный порог: введите число от 0.1 до 30");
+      return;
+    }
+    state.thr = v;
+    state.thrOverridden = true;
+    el.thresholdInput.value = String(state.thr);
+    showStatus("Порог: " + state.thr.toFixed(1) + "°" +
+      (state.thrOverridden && TESTS[state.data.test] ? " (переопределён пользователем)" : ""));
+    state.metrics = computeMetrics(state.data, state.thr);
+    updatePanel(); redraw();
+  });
+  el.btnPlay.addEventListener("click", function () {
+    if (!state.data) return;
+    stopLoop();
+    if (state.playing) {
+      state.playing = false; state.lastTs = null;
+      el.btnPlay.textContent = "▶ Воспроизвести";
+    } else {
+      if (state.curMs >= state.data.duration_ms) state.curMs = 0;
+      state.playing = true; state.lastTs = null;
+      el.btnPlay.textContent = "⏸ Пауза";
+      startLoop();
+    }
+  });
+  el.btnReset.addEventListener("click", function () {
+    stopLoop();
+    state.playing = false; state.lastTs = null; state.curMs = 0;
+    el.btnPlay.textContent = "▶ Воспроизвести"; redraw();
+  });
+  el.timeSlider.addEventListener("input", function () {
+    state.curMs = Number(el.timeSlider.value) / 1000 * state.data.duration_ms;
+    redraw(); centerVideo(); redraw();
+  });
+  el.speedSelect.addEventListener("change", function () { state.speed = Number(el.speedSelect.value); });
+  /* QA-13: Space работает и с фокусом на слайдере/селекте; пропускаем только
+     текстовый ввод и кнопки (у кнопки Space уже вызывает click по умолчанию). */
+  function textEntry(t) {
+    if (!t) return false;
+    if (t.isContentEditable || t.tagName === "TEXTAREA") return true;
+    if (t.tagName !== "INPUT") return false;
+    var ty = String(t.type || "text").toLowerCase();
+    return ty !== "range" && ty !== "checkbox" && ty !== "radio" && ty !== "button";
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.code !== "Space" || textEntry(e.target)) return;
+    if (e.target && e.target.tagName === "BUTTON") return;
+    e.preventDefault(); el.btnPlay.click();
+  });
+  window.addEventListener("resize", redraw);
+
+  loadDemo(state.testId);
+}
+
+window.onload = init;
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "test": "HW-37",
+  "name": "duration_ms занижено — t до 5000 мс, ожидается длительность 5000 мс",
+  "duration_ms": 1000,
+  "samples": [
+    {"t":0,"expected_yaw":0,"expected_pitch":0,"real_yaw":0,"real_pitch":0,"visual_yaw":0,"visual_pitch":0,"locked":1,"cmd_yaw":0,"cmd_pitch":0,"frame_w":1920,"frame_h":1080,"target_cx":960,"target_cy":540,"target_w":96,"target_h":72,"channel":"TV"},
+    {"t":1000,"expected_yaw":4,"expected_pitch":1,"real_yaw":3.5,"real_pitch":0.9,"visual_yaw":4.1,"visual_pitch":1,"locked":1,"cmd_yaw":12,"cmd_pitch":3,"frame_w":1920,"frame_h":1080,"target_cx":1120,"target_cy":522,"target_w":96,"target_h":72,"channel":"TV"},
+    {"t":5000,"expected_yaw":10,"expected_pitch":2,"real_yaw":9,"real_pitch":1.8,"visual_yaw":10.1,"visual_pitch":2,"locked":1,"cmd_yaw":4,"cmd_pitch":1,"frame_w":1920,"frame_h":1080,"target_cx":1760,"target_cy":504,"target_w":96,"target_h":72,"channel":"TV"}
+  ]
+}

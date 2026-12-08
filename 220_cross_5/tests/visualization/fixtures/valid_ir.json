@@ -1,0 +1,13 @@
+{
+  "test": "HW-41",
+  "name": "HW-41 ИК — корректные кадры 640x512",
+  "duration_ms": 3000,
+  "frame_w": 640,
+  "frame_h": 512,
+  "samples": [
+    {"t":0,"expected_yaw":0,"expected_pitch":0,"real_yaw":0,"real_pitch":0,"visual_yaw":0,"visual_pitch":0,"locked":1,"cmd_yaw":0,"cmd_pitch":0,"frame_w":640,"frame_h":512,"target_cx":320,"target_cy":256,"target_w":52,"target_h":44,"channel":"IR"},
+    {"t":1000,"expected_yaw":2,"expected_pitch":1,"real_yaw":1.6,"real_pitch":0.8,"visual_yaw":2.1,"visual_pitch":1,"locked":1,"cmd_yaw":4.8,"cmd_pitch":2.4,"frame_w":640,"frame_h":512,"target_cx":367,"target_cy":232,"target_w":52,"target_h":44,"channel":"IR"},
+    {"t":2000,"expected_yaw":3.5,"expected_pitch":1.7,"real_yaw":3.1,"real_pitch":1.5,"visual_yaw":3.6,"visual_pitch":1.8,"locked":1,"cmd_yaw":4.5,"cmd_pitch":2.1,"frame_w":640,"frame_h":512,"target_cx":403,"target_cy":216,"target_w":52,"target_h":44,"channel":"IR"},
+    {"t":3000,"expected_yaw":4,"expected_pitch":2,"real_yaw":3.8,"real_pitch":1.9,"visual_yaw":4.1,"visual_pitch":2,"locked":1,"cmd_yaw":1.5,"cmd_pitch":0.8,"frame_w":640,"frame_h":512,"target_cx":415,"target_cy":208,"target_w":52,"target_h":44,"channel":"IR"}
+  ]
+}

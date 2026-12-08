@@ -1,0 +1,29 @@
+{
+  "_meta": {
+    "snapshotOf": "Software/tests/unit/test_platform_model_consistency.cpp kRound2Excerpt (R26)",
+    "origin": "identify.py offline board run 2026-10-05, raw journald [PATH]/[PLANT] trace (Software/tests/platform_id/BOARD_RUN.md)",
+    "note": "value/valid/n are a verbatim copy of the R26 excerpt; measured/fitted/reason/source are provenance metadata derived from valid and the documented estimation rule. No number was changed.",
+    "historical": false
+  },
+  "fields": {
+    "dtS": {"value":0.02,"unit":"s","valid":true,"measured":true,"fitted":false,"n":749,"reason":"median control-sample period from the raw journald trace","source":"R26 offline identify.py (board 2026-10-05)"},
+    "delayTicks": {"value":null,"unit":"control ticks","valid":false,"measured":false,"fitted":true,"n":0,"reason":"no isolated |cmd|>=8 step fronts in the R26 log (NOT MEASURED)","source":"R26 offline identify.py (board 2026-10-05)"},
+    "rateTauS": {"value":null,"unit":"s","valid":false,"measured":false,"fitted":true,"n":0,"reason":"no speed-response fit with R^2>=0.60 (NOT MEASURED)","source":"R26 offline identify.py (board 2026-10-05)"},
+    "resonanceWn": {"value":null,"unit":"rad/s","valid":false,"measured":false,"fitted":true,"n":0,"reason":"fewer than 3 zero crossings in a post-step window (NOT MEASURED)","source":"R26 offline identify.py (board 2026-10-05)"},
+    "resonanceZeta": {"value":null,"unit":"-","valid":false,"measured":false,"fitted":true,"n":0,"reason":"no log-decrement fit from resonance peaks (NOT MEASURED)","source":"R26 offline identify.py (board 2026-10-05)"},
+    "biasYawDegS": {"value":null,"unit":"deg/s","valid":false,"measured":false,"fitted":true,"n":0,"reason":"no stationary Hold window at rate<0.01 deg/s (NOT MEASURED)","source":"R26 offline identify.py (board 2026-10-05)"},
+    "biasPitchDegS": {"value":null,"unit":"deg/s","valid":false,"measured":false,"fitted":true,"n":0,"reason":"no stationary Hold window at rate<0.01 deg/s (NOT MEASURED)","source":"R26 offline identify.py (board 2026-10-05)"},
+    "angleQuantDeg": {"value":0.00067,"unit":"deg","valid":true,"measured":true,"fitted":false,"n":428,"reason":"smallest histogram bin with >=3 hits whose multiples explain >=80% of nonzero diffs; refined with the one-quantum cluster","source":"R26 offline identify.py (board 2026-10-05, raw journald [PATH] trace)"},
+    "cmdLimitDegS": {"value":null,"unit":"deg/s","valid":false,"measured":false,"fitted":true,"n":0,"reason":"no safe speed saturation excited (NOT MEASURED)","source":"R26 offline identify.py (board 2026-10-05)"},
+    "crossCoupling": {"value":null,"unit":"-","valid":false,"measured":false,"fitted":true,"n":0,"reason":"no single-axis experiments in the R26 log (NOT MEASURED)","source":"R26 offline identify.py (board 2026-10-05)"},
+    "dir": {"value":null,"unit":"+1/-1","valid":false,"measured":false,"fitted":true,"n":0,"reason":"no response-sign samples in the R26 log (NOT MEASURED)","source":"R26 offline identify.py (board 2026-10-05)"},
+    "statusPollMs": {"value":16.0,"unit":"ms","valid":true,"measured":true,"fitted":false,"n":4968,"reason":"median gap between consecutive [PATH] UART TX func=0x5(STATUS) lines","source":"R26 offline identify.py (board 2026-10-05, raw journald)"},
+    "statusReplyMs": {"value":16.0,"unit":"ms","valid":true,"measured":true,"fitted":false,"n":626,"reason":"median latency to first angle change after each poll (limited by the 50 Hz angle trace)","source":"R26 offline identify.py (board 2026-10-05, raw journald)"},
+    "statusReplyP95Ms": {"value":60.0,"unit":"ms","valid":true,"measured":true,"fitted":false,"n":626,"reason":"p95 diagnostic latency, not substituted into the nominal bound","source":"R26 offline identify.py (board 2026-10-05, raw journald)"},
+    "statusGapP95Ms": {"value":22.0,"unit":"ms","valid":true,"measured":true,"fitted":false,"n":4968,"reason":"p95 diagnostic poll gap, not substituted into the nominal bound","source":"R26 offline identify.py (board 2026-10-05, raw journald)"},
+    "statusGapMaxMs": {"value":49.0,"unit":"ms","valid":true,"measured":true,"fitted":false,"n":4968,"reason":"maximum diagnostic poll gap, not substituted into the nominal bound","source":"R26 offline identify.py (board 2026-10-05, raw journald)"},
+    "statusReplyCount": {"value":626,"unit":"count","valid":true,"measured":true,"fitted":false,"n":626,"reason":"usable poll/reply pairs","source":"R26 offline identify.py (board 2026-10-05, raw journald)"},
+    "metricCmdFlip": {"value":1,"unit":"count","valid":true,"measured":true,"fitted":false,"n":5,"reason":"closed-loop command sign flips from [METRIC] context lines","source":"R26 offline identify.py (board 2026-10-05, raw journald)"},
+    "metricTvDegS": {"value":5.1,"unit":"deg/s","valid":true,"measured":true,"fitted":false,"n":5,"reason":"closed-loop command total variation from [METRIC] context lines","source":"R26 offline identify.py (board 2026-10-05, raw journald)"}
+  }
+}

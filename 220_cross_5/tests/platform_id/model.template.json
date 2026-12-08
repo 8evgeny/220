@@ -1,0 +1,108 @@
+{
+  "_meta": {
+    "harness": "Software/tests/platform_id/identify.py",
+    "generatedUtc": null,
+    "source": "board measurement YYYY-MM-DD",
+    "historical": null,
+    "historicalNote": "Template only. Generate model.json with identify.py; values here are ALL null on purpose.",
+    "primaryTrace": "[PATH] target=/actual= + onTrackerSpeed (50 Hz); [PLANT] t/cmd/actual parsed as aligned cross-check",
+    "copyStep": "MANUAL: no code in this harness writes gsp_plant_sim.h"
+  },
+  "dtS": {
+    "value": null, "unit": "s", "source": "board measurement YYYY-MM-DD",
+    "estimated": false, "rawSamples": {"reason": "no log analysed yet"}
+  },
+  "delayTicks": {
+    "value": null, "unit": "control ticks", "source": "board measurement YYYY-MM-DD",
+    "estimated": false, "rawSamples": {"reason": "no log analysed yet"}
+  },
+  "rateTauS": {
+    "value": null, "unit": "s", "source": "board measurement YYYY-MM-DD",
+    "estimated": false, "rawSamples": {"reason": "no log analysed yet"}
+  },
+  "resonanceWn": {
+    "value": null, "unit": "rad/s", "source": "board measurement YYYY-MM-DD",
+    "estimated": false, "rawSamples": {"reason": "no log analysed yet"}
+  },
+  "resonanceZeta": {
+    "value": null, "unit": "dimensionless", "source": "board measurement YYYY-MM-DD",
+    "estimated": false, "rawSamples": {"reason": "no log analysed yet"}
+  },
+  "biasYawDegS": {
+    "value": null, "unit": "deg/s", "source": "board measurement YYYY-MM-DD",
+    "estimated": false, "rawSamples": {"reason": "no log analysed yet"}
+  },
+  "biasPitchDegS": {
+    "value": null, "unit": "deg/s", "source": "board measurement YYYY-MM-DD",
+    "estimated": false, "rawSamples": {"reason": "no log analysed yet"}
+  },
+  "angleQuantDeg": {
+    "value": null, "unit": "deg", "source": "board measurement YYYY-MM-DD",
+    "estimated": false, "rawSamples": {"reason": "no log analysed yet"}
+  },
+  "cmdLimitDegS": {
+    "value": null, "unit": "deg/s", "source": "board measurement YYYY-MM-DD",
+    "estimated": false, "rawSamples": {"reason": "hardware saturation not excited safely"}
+  },
+  "crossCoupling": {
+    "value": null, "unit": "dimensionless", "source": "board measurement YYYY-MM-DD",
+    "estimated": false, "rawSamples": {"reason": "requires independent single-axis steps"}
+  },
+  "dir": {
+    "value": null, "unit": "+1/-1", "source": "board measurement YYYY-MM-DD",
+    "estimated": false, "rawSamples": {"reason": "no log analysed yet"}
+  },
+  "statusPollMs": {
+    "value": null, "unit": "ms", "source": "board measurement YYYY-MM-DD",
+    "estimated": false, "rawSamples": {"reason": "no log analysed yet"}
+  },
+  "statusReplyMs": {
+    "value": null, "unit": "ms", "source": "board measurement YYYY-MM-DD",
+    "estimated": false, "rawSamples": {"reason": "no log analysed yet"}
+  },
+  "statusReplyP95Ms": {
+    "value": null, "unit": "ms", "source": "board measurement YYYY-MM-DD",
+    "estimated": false, "rawSamples": {"reason": "no log analysed yet"}
+  },
+  "statusGapP95Ms": {
+    "value": null, "unit": "ms", "source": "board measurement YYYY-MM-DD",
+    "estimated": false, "rawSamples": {"reason": "no log analysed yet"}
+  },
+  "statusGapMaxMs": {
+    "value": null, "unit": "ms", "source": "board measurement YYYY-MM-DD",
+    "estimated": false, "rawSamples": {"reason": "no log analysed yet"}
+  },
+  "statusReplyCount": {
+    "value": null, "unit": "count", "source": "board measurement YYYY-MM-DD",
+    "estimated": false, "rawSamples": {"reason": "no log analysed yet"}
+  },
+  "validity": {
+    "dtS": {"valid": false, "reason": "template", "n": 0},
+    "delayTicks": {"valid": false, "reason": "template", "n": 0},
+    "rateTauS": {"valid": false, "reason": "template", "n": 0},
+    "resonanceWn": {"valid": false, "reason": "template", "n": 0},
+    "resonanceZeta": {"valid": false, "reason": "template", "n": 0},
+    "biasYawDegS": {"valid": false, "reason": "template", "n": 0},
+    "biasPitchDegS": {"valid": false, "reason": "template", "n": 0},
+    "angleQuantDeg": {"valid": false, "reason": "template", "n": 0},
+    "cmdLimitDegS": {"valid": false, "reason": "template", "n": 0},
+    "crossCoupling": {"valid": false, "reason": "template", "n": 0},
+    "dir": {"valid": false, "reason": "template", "n": 0},
+    "statusPollMs": {"valid": false, "reason": "template", "n": 0},
+    "statusReplyMs": {"valid": false, "reason": "template", "n": 0},
+    "statusReplyP95Ms": {"valid": false, "reason": "template", "n": 0},
+    "statusGapP95Ms": {"valid": false, "reason": "template", "n": 0},
+    "statusGapMaxMs": {"valid": false, "reason": "template", "n": 0},
+    "statusReplyCount": {"valid": false, "reason": "template", "n": 0}
+  },
+  "rawSamples": {
+    "logFiles": [],
+    "lineCounts": {},
+    "wallSpan": [],
+    "angleSamples": [],
+    "rawTruncated": false,
+    "totalSamples": 0,
+    "metrics": [],
+    "autotune": []
+  }
+}

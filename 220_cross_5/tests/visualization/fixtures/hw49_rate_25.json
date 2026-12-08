@@ -1,0 +1,15 @@
+{
+  "test": "HW-49",
+  "name": "HW-49 — частота команд 25 Гц (вне критерия 50/100 Гц ±15 %)",
+  "duration_ms": 220,
+  "frame_w": 1920,
+  "frame_h": 1080,
+  "samples": [
+    {"t":0,"expected_yaw":1,"expected_pitch":0.5,"real_yaw":1,"real_pitch":0.5,"visual_yaw":1,"visual_pitch":0.5,"locked":1,"cmd_yaw":0.10,"cmd_pitch":0.05,"frame_w":1920,"frame_h":1080,"target_cx":976,"target_cy":530,"target_w":96,"target_h":72,"channel":"TV"},
+    {"t":44,"expected_yaw":1,"expected_pitch":0.5,"real_yaw":1,"real_pitch":0.5,"visual_yaw":1,"visual_pitch":0.5,"locked":1,"cmd_yaw":0.11,"cmd_pitch":0.05,"frame_w":1920,"frame_h":1080,"target_cx":976,"target_cy":530,"target_w":96,"target_h":72,"channel":"TV"},
+    {"t":88,"expected_yaw":1,"expected_pitch":0.5,"real_yaw":1,"real_pitch":0.5,"visual_yaw":1,"visual_pitch":0.5,"locked":1,"cmd_yaw":0.12,"cmd_pitch":0.06,"frame_w":1920,"frame_h":1080,"target_cx":976,"target_cy":530,"target_w":96,"target_h":72,"channel":"TV"},
+    {"t":132,"expected_yaw":1,"expected_pitch":0.5,"real_yaw":1,"real_pitch":0.5,"visual_yaw":1,"visual_pitch":0.5,"locked":1,"cmd_yaw":0.10,"cmd_pitch":0.06,"frame_w":1920,"frame_h":1080,"target_cx":976,"target_cy":530,"target_w":96,"target_h":72,"channel":"TV"},
+    {"t":176,"expected_yaw":1,"expected_pitch":0.5,"real_yaw":1,"real_pitch":0.5,"visual_yaw":1,"visual_pitch":0.5,"locked":1,"cmd_yaw":0.11,"cmd_pitch":0.05,"frame_w":1920,"frame_h":1080,"target_cx":976,"target_cy":530,"target_w":96,"target_h":72,"channel":"TV"},
+    {"t":220,"expected_yaw":1,"expected_pitch":0.5,"real_yaw":1,"real_pitch":0.5,"visual_yaw":1,"visual_pitch":0.5,"locked":1,"cmd_yaw":0.12,"cmd_pitch":0.05,"frame_w":1920,"frame_h":1080,"target_cx":976,"target_cy":530,"target_w":96,"target_h":72,"channel":"TV"}
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "test": "HW-37",
+  "name": "HW-37 TV — step 10 градусов, валидные данные",
+  "duration_ms": 3000,
+  "frame_w": 1920,
+  "frame_h": 1080,
+  "samples": [
+    {"t":0,"expected_yaw":0,"expected_pitch":0,"real_yaw":0,"real_pitch":0,"visual_yaw":0.1,"visual_pitch":0,"locked":1,"cmd_yaw":0,"cmd_pitch":0,"frame_w":1920,"frame_h":1080,"target_cx":960,"target_cy":540,"target_w":96,"target_h":72,"channel":"TV"},
+    {"t":1000,"expected_yaw":0,"expected_pitch":0,"real_yaw":0,"real_pitch":0,"visual_yaw":-0.1,"visual_pitch":0.1,"locked":1,"cmd_yaw":0,"cmd_pitch":0,"frame_w":1920,"frame_h":1080,"target_cx":960,"target_cy":540,"target_w":96,"target_h":72,"channel":"TV"},
+    {"t":2000,"expected_yaw":10,"expected_pitch":1.5,"real_yaw":2.5,"real_pitch":0.4,"visual_yaw":10.1,"visual_pitch":1.6,"locked":1,"cmd_yaw":18,"cmd_pitch":2,"frame_w":1920,"frame_h":1080,"target_cx":1760,"target_cy":500,"target_w":96,"target_h":72,"channel":"TV"},
+    {"t":3000,"expected_yaw":10,"expected_pitch":1.5,"real_yaw":9.6,"real_pitch":1.4,"visual_yaw":9.9,"visual_pitch":1.5,"locked":1,"cmd_yaw":3,"cmd_pitch":0.5,"frame_w":1920,"frame_h":1080,"target_cx":1760,"target_cy":500,"target_w":96,"target_h":72,"channel":"TV"}
+  ]
+}

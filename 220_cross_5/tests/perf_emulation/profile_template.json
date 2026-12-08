@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "purpose": "Host-x86 -> RK3588 compute-rate calibration for Software/tests/perf_emulation. NOT a measurement of the board.",
+
+  "host_ops_per_sec": 3800000000.0,
+  "host": {
+    "measured": true,
+    "example_value": true,
+    "cpu_model": "REPLACE_WITH_HOST_CPU_MODEL",
+    "bench_command": "taskset -c 0 ./bench_cpu 20000000",
+    "ops_definition": "one mixed integer/float block = 14 primitive ops",
+    "cpu_core": 0,
+    "note": "Example value measured on the development x86-64 host with the SAME single-core affinity used by rk3588 mode (unpinned runs are ~13% slower on this host). Re-measure on YOUR host with the same taskset command and overwrite host_ops_per_sec."
+  },
+
+  "target_ops_per_sec": 1260000000.0,
+  "target": {
+    "platform": "RK3588: 4x Cortex-A76 @ ~1.8 GHz + 4x Cortex-A55",
+    "estimated": true,
+    "measurement_date": null,
+    "assumption": "Conservative estimate, NOT board data: bench_cpu is single-threaded, so only ONE A76 core is counted: 1.8 GHz / ~20 cycles per mixed block = 90e6 blocks/s x 14 ops/block = 1.26e9 ops/s. Ignores the 4-core aggregate and the A55 cluster, therefore it understates the board's peak throughput. Replace with a real aarch64 bench_cpu run on the board.",
+    "bench_command_on_board": "./bench_cpu_arm64 20000000"
+  },
+
+  "estimated": true,
+  "cpuScale": 3.015873015873016,
+  "duty_cycle": 0.33157894736842103,
+  "sigstop_duty_correction": 0.88,
+
+  "measurement_required": ["rk3588_cpu_bench"],
+
+  "notes": {
+    "cpuScale": "host_ops_per_sec / target_ops_per_sec. Duty cycle for rk3588 mode = 1 / cpuScale.",
+    "estimated": "true until rk3588_cpu_bench has actually been run on the board; scripts WARN loudly while true.",
+    "sigstop_duty_correction": "Empirical 0.88 multiplier applied ONLY in SIGSTOP fallback mode: the stop/cont controller has ~1 ms per-phase overhead and the mostly-idle core boosts higher than during a sustained pinned bench. Measured on the development host; override with PERF_DUTY_CORRECTION.",
+    "qemu_overhead": "qemu-user translates ARM to x86, so an ARM binary under qemu runs at a different rate than the native x86 bench. The cpuScale calibration follows the native-bench definition in the task spec. If timing of the actual qemu workload is off, measure both benches under qemu and adjust with PERF_SCALE_OVERRIDE."
+  }
+}

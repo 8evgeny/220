@@ -1,0 +1,11 @@
+{
+  "test": "HW-37",
+  "name": "Старый JSON без полей видеокадра — fallback 640x480 / 40x30",
+  "duration_ms": 3000,
+  "samples": [
+    {"t":0,"expected_yaw":0,"expected_pitch":0,"real_yaw":0,"real_pitch":0,"visual_yaw":0,"visual_pitch":0,"locked":1,"cmd_yaw":0,"cmd_pitch":0},
+    {"t":1000,"expected_yaw":1,"expected_pitch":0.5,"real_yaw":0.9,"real_pitch":0.45,"visual_yaw":1.1,"visual_pitch":0.5,"locked":1,"cmd_yaw":3,"cmd_pitch":1.5},
+    {"t":2000,"expected_yaw":2,"expected_pitch":1,"real_yaw":1.9,"real_pitch":0.95,"visual_yaw":2.1,"visual_pitch":1,"locked":1,"cmd_yaw":3,"cmd_pitch":1.5},
+    {"t":3000,"expected_yaw":3,"expected_pitch":1.5,"real_yaw":2.9,"real_pitch":1.45,"visual_yaw":3.1,"visual_pitch":1.5,"locked":1,"cmd_yaw":3,"cmd_pitch":1.5}
+  ]
+}

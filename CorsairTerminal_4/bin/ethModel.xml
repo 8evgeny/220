@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ethModel>
+    <auto_connect>true</auto_connect>
+    <dev>eth0</dev>
+    <dst_ip>192.168.1.96</dst_ip>
+    <dst_mac>3C-18-A0-15-6B-12</dst_mac>
+    <dst_port>52516</dst_port>
+    <last_path>Z:/Documents/ГОЭН-220/Terminal_win64/rsc/</last_path>
+    <src_ip>192.168.1.18</src_ip>
+    <src_mac>ff-ff-ff-ff-ff-ff</src_mac>
+    <src_port>52515</src_port>
+    <tcp_port>52517</tcp_port>
+    <use_tcp>false</use_tcp>
+    <version>1.0.0.0</version>
+</ethModel>
