@@ -1,0 +1,93 @@
+khadas@Khadas:~$ ls /dev
+block            fuse       iio:device0  loop6         mmcblk0p4    random    tty    tty18  tty28  tty38  tty48  tty58    ttyS0     usbmon1  vcsa   vcsu4
+bus              gpiochip0  initctl      loop7         mmcblk0p5    rfkill    tty0   tty19  tty29  tty39  tty49  tty59    ttyS1     usbmon2  vcsa1  vcsu5
+char             gpiochip1  input        loop-control  mmcblk0p6    rga       tty1   tty2   tty3   tty4   tty5   tty6     ttyS3     usbmon3  vcsa2  vcsu6
+console          gpiochip2  kmsg         mali0         mmcblk0p7    shm       tty10  tty20  tty30  tty40  tty50  tty60    ttyS7     usbmon4  vcsa3  vendor_storage
+cpu_dma_latency  gpiochip3  log          mem           mmcblk0rpmb  snd       tty11  tty21  tty31  tty41  tty51  tty61    ttyS8     vcs      vcsa4  wdt_ctl
+crypto           gpiochip4  loop0        mmcblk0       mpp_service  stderr    tty12  tty22  tty32  tty42  tty52  tty62    ttyS9     vcs1     vcsa5  zero
+disk             gpiochip5  loop1        mmcblk0boot0  null         stdin     tty13  tty23  tty33  tty43  tty53  tty63    ubi_ctrl  vcs2     vcsa6  zram0
+dma_heap         hwrng      loop2        mmcblk0boot1  ptmx         stdout    tty14  tty24  tty34  tty44  tty54  tty7     uhid      vcs3     vcsu
+dri              i2c-0      loop3        mmcblk0p1     ptp0         sw_sync   tty15  tty25  tty35  tty45  tty55  tty8     uinput    vcs4     vcsu1
+fd               i2c-1      loop4        mmcblk0p2     pts          tee0      tty16  tty26  tty36  tty46  tty56  tty9     urandom   vcs5     vcsu2
+full             i2c-6      loop5        mmcblk0p3     ram0         teepriv0  tty17  tty27  tty37  tty47  tty57  ttyFIQ0  usbmon0   vcs6     vcsu3
+
+khadas@Khadas:~$ sudo systemctl start isp-goen220.service 
+khadas@Khadas:~$ ls /dev
+
+block            gpiochip3    loop3         mmcblk0p1    rfkill    tty12  tty26  tty4   tty53  ttyFIQ0   usbmon4      vcs3   vcsu4           video19  video32  zero
+bus              gpiochip4    loop4         mmcblk0p2    rga       tty13  tty27  tty40  tty54  ttyS0     v4l          vcs4   vcsu5           video2   video33  zram0
+char             gpiochip5    loop5         mmcblk0p3    shm       tty14  tty28  tty41  tty55  ttyS1     v4l-subdev0  vcs5   vcsu6           video20  video34
+console          hwrng        loop6         mmcblk0p4    snd       tty15  tty29  tty42  tty56  ttyS3     v4l-subdev1  vcs6   vendor_storage  video21  video35
+cpu_dma_latency  i2c-0        loop7         mmcblk0p5    stderr    tty16  tty3   tty43  tty57  ttyS7     v4l-subdev2  vcsa   video0          video22  video36
+crypto           i2c-1        loop-control  mmcblk0p6    stdin     tty17  tty30  tty44  tty58  ttyS8     v4l-subdev3  vcsa1  video1          video23  video37
+disk             i2c-6        mali0         mmcblk0p7    stdout    tty18  tty31  tty45  tty59  ttyS9     v4l-subdev4  vcsa2  video10         video24  video38
+dma_heap         iio:device0  media0        mmcblk0rpmb  sw_sync   tty19  tty32  tty46  tty6   ubi_ctrl  v4l-subdev5  vcsa3  video11         video25  video39
+dri              initctl      media1        mpp_service  tee0      tty2   tty33  tty47  tty60  uhid      v4l-subdev6  vcsa4  video12         video26  video4
+fd               input        media2        null         teepriv0  tty20  tty34  tty48  tty61  uinput    v4l-subdev7  vcsa5  video13         video27  video5
+full             kmsg         media3        ptmx         tty       tty21  tty35  tty49  tty62  urandom   v4l-subdev8  vcsa6  video14         video28  video6
+fuse             log          mem           ptp0         tty0      tty22  tty36  tty5   tty63  usbmon0   v4l-subdev9  vcsu   video15         video29  video7
+gpiochip0        loop0        mmcblk0       pts          tty1      tty23  tty37  tty50  tty7   usbmon1   vcs          vcsu1  video16         video3   video8
+gpiochip1        loop1        mmcblk0boot0  ram0         tty10     tty24  tty38  tty51  tty8   usbmon2   vcs1         vcsu2  video17         video30  video9
+gpiochip2        loop2        mmcblk0boot1  random       tty11     tty25  tty39  tty52  tty9   usbmon3   vcs2         vcsu3  video18         video31  wdt_ctl
+
+
+media0
+media1
+media2
+media3
+v4l
+v4l-subdev0
+v4l-subdev1
+v4l-subdev2
+v4l-subdev3
+v4l-subdev4
+v4l-subdev5
+v4l-subdev6
+v4l-subdev7
+v4l-subdev8
+v4l-subdev9
+video0
+video1
+video2
+video3
+video4
+video5
+video6
+video7
+video8
+video9
+video10
+video11
+video12
+video13
+video14
+video15
+video16
+video17
+video18
+video19
+video20
+video21
+video22
+video23
+video24
+video25
+video26
+video27
+video28
+video29
+video30
+video31
+video32
+video33
+video34
+video35
+video36
+video37
+video38
+video39
+
+
+
+
+
