@@ -257,70 +257,10 @@ Main_app::Main_app(QCoreApplication *app, QObject *parent)
     gst_wrp = new GST_Wrapper(sm);
 
     net_conn = new Network(sm, gst_wrp);
-
-    connect(&net_conn->cmd_parser, &CMD_Parser::sig_Switch_Channel, this,  &Main_app::proc_Switch_Channel, Qt::QueuedConnection);
-    connect(net_conn, &Network::sig_MPEG_TS_Telemetry, gst_wrp,  &GST_Wrapper::proc_MPEG_TS_Telemetry, Qt::QueuedConnection);
-    connect(&net_conn->cmd_parser, &CMD_Parser::sig_Switch_Channel, gst_wrp,  &GST_Wrapper::proc_Switch_Channel, Qt::QueuedConnection);
-
-    // ── Диагностические self-check (TRAP_SELFTEST 0x3E / MODE_SELFTEST 0x3F) ──
-    // Хендлер принадлежит другому модулю, поэтому сигналы подключаются напрямую
-    // к free-функциям из service_selftest.h. Проверки — чистые локальные
-    // вычисления: ни UART, ни ГСП, ни состояние контура не затрагиваются.
-    connect(&net_conn->cmd_parser, &CMD_Parser::sig_trapSelftest, this, []() {
-        goen220::runTrapezoidSelftest();
-    }, Qt::QueuedConnection);
-    connect(&net_conn->cmd_parser, &CMD_Parser::sig_modeSelftest, this, []() {
-        goen220::runModeSelftest();
-    }, Qt::QueuedConnection);
-
- //   net_conn->initSocket();
-
-    video_init_timer.start(sm->settings_store.tv_cam_timeout);
-
-    connect(&this->video_init_timer, &QTimer::timeout,
-            this, &Main_app::proc_video_init_timeout, Qt::QueuedConnection);
-
-    connect(gst_wrp, &GST_Wrapper::sig_STREAM_RDY,
-            this, &Main_app::proc_GST_RDY, Qt::QueuedConnection);
-
-
-   connect(&net_conn->cmd_parser, &CMD_Parser::sig_TrackingSetTargetObject,
-           gst_wrp, &GST_Wrapper::proc_setTargetObject, Qt::QueuedConnection);
-
-   connect(&net_conn->cmd_parser, &CMD_Parser::sig_TrackingSetStopTracking,
-          gst_wrp, &GST_Wrapper::proc_setStopTracking, Qt::QueuedConnection);
-   connect(&net_conn->cmd_parser, &CMD_Parser::sig_TrackerChannelChanged,
-           net_conn, &Network::procSetTrackerChannel, Qt::QueuedConnection);
-
-
+    setupCoreConnections();
 
     ldc_worker = new LDC20I_Worker(sm->settings_store.ldc_uart_port,sm->settings_store.ldc_uart_baudrate,this);
 
-
-   connect(gst_wrp, &GST_Wrapper::sig_STREAM_RDY, this, &Main_app::proc_GST_InitReady , Qt::QueuedConnection);
-   connect(gst_wrp, &GST_Wrapper::sig_rdyActiveLockTracking, net_conn, &Network::procUpdateActiveLockTracking , Qt::QueuedConnection);
-   connect(gst_wrp, &GST_Wrapper::sig_rdyOutObject, net_conn, &Network::procUpdateTrackerObject , Qt::QueuedConnection);
-
-   // Опрос рамки трекера вынесен из таймера телеметрии. Период берётся ТОЛЬКО
-   // из TrackerControl.Poll_Fast_MS (A3 клампит 2..100, default 10). Старая
-   // формула 1000/Tracker_FPS убрана: при Tracker_FPS=60 она давала 16 мс,
-   // т.е. опрос РЕЖЕ, чем 10 мс при 25 к/с — лишнее запаздывание контура.
-   // Defensive fallback 10 мс — на случай невалидного значения в памяти.
-   const int configuredPollMs = static_cast<int>(sm->settings_store.trackerCtl.pollFastMs);
-   const int trackerPollMs = (configuredPollMs >= 2 && configuredPollMs <= 100)
-                             ? configuredPollMs : 10;
-   m_trackerPollTimer.setInterval(trackerPollMs);
-   connect(&m_trackerPollTimer, &QTimer::timeout, this, [this]() {
-       if (!gst_wrp) return;
-       QMetaObject::invokeMethod(gst_wrp, &GST_Wrapper::proc_getOutObject,
-                                 Qt::QueuedConnection);
-       QMetaObject::invokeMethod(gst_wrp, &GST_Wrapper::proc_getActiveLockTracking,
-                                 Qt::QueuedConnection);
-   });
-   m_trackerPollTimer.start();
-   qInfo().noquote() << Q_FUNC_INFO
-       << "Tracker coordinate poll period:" << trackerPollMs << "ms"
-       << "(config: TrackerControl.Poll_Fast_MS =" << configuredPollMs << ")";
 
    // Стартуем GST только теперь, когда sig_STREAM_RDY уже имеет получателей.
    // Раньше worker стартовал в конструкторе GST_Wrapper и первый ready-сигнал
@@ -413,6 +353,61 @@ ldc_worker->proc_CtrlInitConnection();
 
 #endif
 
+}
+
+void Main_app::setupCoreConnections()
+{
+    connect(&net_conn->cmd_parser, &CMD_Parser::sig_Switch_Channel,
+            this, &Main_app::proc_Switch_Channel, Qt::QueuedConnection);
+    connect(net_conn, &Network::sig_MPEG_TS_Telemetry,
+            gst_wrp, &GST_Wrapper::proc_MPEG_TS_Telemetry, Qt::QueuedConnection);
+    connect(&net_conn->cmd_parser, &CMD_Parser::sig_Switch_Channel,
+            gst_wrp, &GST_Wrapper::proc_Switch_Channel, Qt::QueuedConnection);
+
+    // Диагностические self-check не затрагивают оборудование и состояние контура.
+    connect(&net_conn->cmd_parser, &CMD_Parser::sig_trapSelftest, this, []() {
+        goen220::runTrapezoidSelftest();
+    }, Qt::QueuedConnection);
+    connect(&net_conn->cmd_parser, &CMD_Parser::sig_modeSelftest, this, []() {
+        goen220::runModeSelftest();
+    }, Qt::QueuedConnection);
+
+    video_init_timer.start(sm->settings_store.tv_cam_timeout);
+    connect(&video_init_timer, &QTimer::timeout,
+            this, &Main_app::proc_video_init_timeout, Qt::QueuedConnection);
+    connect(gst_wrp, &GST_Wrapper::sig_STREAM_RDY,
+            this, &Main_app::proc_GST_RDY, Qt::QueuedConnection);
+    connect(gst_wrp, &GST_Wrapper::sig_STREAM_RDY,
+            this, &Main_app::proc_GST_InitReady, Qt::QueuedConnection);
+    connect(gst_wrp, &GST_Wrapper::sig_rdyActiveLockTracking,
+            net_conn, &Network::procUpdateActiveLockTracking, Qt::QueuedConnection);
+    connect(gst_wrp, &GST_Wrapper::sig_rdyOutObject,
+            net_conn, &Network::procUpdateTrackerObject, Qt::QueuedConnection);
+    connect(&net_conn->cmd_parser, &CMD_Parser::sig_TrackingSetTargetObject,
+            gst_wrp, &GST_Wrapper::proc_setTargetObject, Qt::QueuedConnection);
+    connect(&net_conn->cmd_parser, &CMD_Parser::sig_TrackingSetStopTracking,
+            gst_wrp, &GST_Wrapper::proc_setStopTracking, Qt::QueuedConnection);
+    connect(&net_conn->cmd_parser, &CMD_Parser::sig_TrackerChannelChanged,
+            net_conn, &Network::procSetTrackerChannel, Qt::QueuedConnection);
+
+    // Опрос рамки трекера отделён от таймера телеметрии. Частота берётся из
+    // TrackerControl.Poll_Fast_MS (2..100 мс, default 10), а не выводится из FPS:
+    // для Tracker_FPS=60 старый расчёт давал 16 мс и замедлял контур.
+    const int configuredPollMs = static_cast<int>(sm->settings_store.trackerCtl.pollFastMs);
+    const int trackerPollMs = (configuredPollMs >= 2 && configuredPollMs <= 100)
+                                  ? configuredPollMs : 10;
+    m_trackerPollTimer.setInterval(trackerPollMs);
+    connect(&m_trackerPollTimer, &QTimer::timeout, this, [this]() {
+        if (!gst_wrp) return;
+        QMetaObject::invokeMethod(gst_wrp, &GST_Wrapper::proc_getOutObject,
+                                  Qt::QueuedConnection);
+        QMetaObject::invokeMethod(gst_wrp, &GST_Wrapper::proc_getActiveLockTracking,
+                                  Qt::QueuedConnection);
+    });
+    m_trackerPollTimer.start();
+    qInfo().noquote() << Q_FUNC_INFO
+                      << "Tracker coordinate poll period:" << trackerPollMs << "ms"
+                      << "(config: TrackerControl.Poll_Fast_MS =" << configuredPollMs << ")";
 }
 
 void Main_app::initEv9500m()

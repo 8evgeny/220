@@ -51,6 +51,7 @@ public:
 private:
     void run_opencl();
     void initEv9500m();
+    void setupCoreConnections();
 
 
     QCoreApplication *m_QT_App;
