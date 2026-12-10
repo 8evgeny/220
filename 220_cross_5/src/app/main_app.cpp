@@ -289,11 +289,6 @@ Main_app::Main_app(QCoreApplication *app, QObject *parent)
 
    connect(&net_conn->cmd_parser, &CMD_Parser::sig_TrackingSetStopTracking,
           gst_wrp, &GST_Wrapper::proc_setStopTracking, Qt::QueuedConnection);
-   // Явный TRACKING_DIS снимает SETPOS-блокировку кадрового трекера.
-   connect(&net_conn->cmd_parser, &CMD_Parser::sig_TrackingSetStopTracking,
-           m_pGyroPlatformHandler, &GyroPlatformHandler::releaseTrackingInhibit,
-           Qt::QueuedConnection);
-
    connect(&net_conn->cmd_parser, &CMD_Parser::sig_TrackerChannelChanged,
            net_conn, &Network::procSetTrackerChannel, Qt::QueuedConnection);
 
@@ -662,6 +657,11 @@ int gspResponseTimeoutMs(const S &s)
 
         connect(&net_conn->cmd_parser, &CMD_Parser::sig_TrackerChannelChanged,
                 m_pGyroPlatformHandler, &GyroPlatformHandler::procSetTrackerChannel, Qt::QueuedConnection);
+
+        // Явный TRACKING_DIS снимает блокировку SETPOS.
+        connect(&net_conn->cmd_parser, &CMD_Parser::sig_TrackingSetStopTracking,
+                m_pGyroPlatformHandler, &GyroPlatformHandler::releaseTrackingInhibit,
+                Qt::QueuedConnection);
 
         // Калибровка дрейфа гироплатформы
         connect(&net_conn->cmd_parser, &CMD_Parser::sig_setGyroDriftCalibration,
