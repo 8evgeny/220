@@ -51,6 +51,9 @@ public:
 private:
     void run_opencl();
     void initEv9500m();
+    void initLdc20i();
+    void initMini640();
+    void initLensJ200();
     void setupCoreConnections();
 
 

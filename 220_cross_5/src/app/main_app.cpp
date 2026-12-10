@@ -259,7 +259,7 @@ Main_app::Main_app(QCoreApplication *app, QObject *parent)
     net_conn = new Network(sm, gst_wrp);
     setupCoreConnections();
 
-    ldc_worker = new LDC20I_Worker(sm->settings_store.ldc_uart_port,sm->settings_store.ldc_uart_baudrate,this);
+    initLdc20i();
 
 
    // Стартуем GST только теперь, когда sig_STREAM_RDY уже имеет получателей.
@@ -275,67 +275,13 @@ Main_app::Main_app(QCoreApplication *app, QObject *parent)
 
    isTvUartInit=false;
 
-   connect(ldc_worker, &LDC20I_Worker::send_LDC_State,
-           net_conn, &Network::procLDCstatus, Qt::QueuedConnection);
-
-   connect(&net_conn->cmd_parser, &CMD_Parser::sig_LDC_CMD,
-           ldc_worker, &LDC20I_Worker::proc_LDCSendCmd, Qt::QueuedConnection);
-
-   // Закрытие UART LDC при завершении: сигнал из Main_app -> слот воркера в ЕГО потоке.
-   // Раньше соединение было закомментировано и ссылалось на несуществующий slot_CloseConnection,
-   // из-за чего emit sig_LDC_CloseConnection() уходил в никуда и порт/lock не освобождались.
-   connect(this, &Main_app::sig_LDC_CloseConnection,
-           ldc_worker, &LDC20I_Worker::proc_CtrlCloseConnection, Qt::QueuedConnection);
-
-
-
-
-    mini640_worker = new MINI640_Worker (sm->settings_store.ir_cam_uart_port,9600,
-                                         sm->settings_store.ir_cam_period,
-                                         sm->settings_store.ir_cam_exp,
-                                         sm->settings_store.ir_cam_gpol, this   );
-   if(sm->settings_store.ir_cam_en)
-    {
-        connect(mini640_worker, &MINI640_Worker::recv_MINI640_State, net_conn, &Network::proc_MINI640_State , Qt::QueuedConnection);
-        connect(this, &Main_app::sig_MINI640_InitConnection, mini640_worker, &MINI640_Worker::proc_CtrlInitConnection , Qt::QueuedConnection);
-        connect(this, &Main_app::sig_MINI640_CloseConnection, mini640_worker, &MINI640_Worker::proc_CtrlCloseConnection , Qt::QueuedConnection);
-
-        connect(mini640_worker, &MINI640_Worker::sig_READY, this, &Main_app::proc_MINI640_InitReady, Qt::QueuedConnection);
-    }
-
-
-    lens_j200_wrapper = new LensJ200Wrapper(sm->settings_store.ir_lens_uart_port, sm->settings_store.ir_lens_uart_baudrate);
-
-    connect(lens_j200_wrapper, &LensJ200Wrapper::sig_ReportReady, net_conn , &Network::procJ200status, Qt::QueuedConnection);
-    connect(&(net_conn->cmd_parser),  &CMD_Parser::sig_J200_CMD, lens_j200_wrapper, &LensJ200Wrapper::proc_SendCMD, Qt::QueuedConnection);
-    connect(&(net_conn->cmd_parser), &CMD_Parser::sig_MINI640_CMD, mini640_worker, &MINI640_Worker::proc_MINI640_ExecCmd, Qt::QueuedConnection);
-
-    connect(this, &Main_app::sig_LensJ200_CloseConnection, lens_j200_wrapper, &LensJ200Wrapper::proc_CtrlCloseConnection, Qt::QueuedConnection);
-
-
-
-
-    //QTimer::singleShot(100, this, [&](){
-
-
-
-      //  connect(mini640_worker, &MINI640_Worker::recv_MINI640_State, net_conn, &Network::proc_MINI640_State , Qt::QueuedConnection);
-      //  connect(this, &Main_app::sig_MINI640_InitConnection, mini640_worker, &MINI640_Worker::proc_CtrlInitConnection , Qt::QueuedConnection);
-      //  connect(this, &Main_app::sig_MINI640_CloseConnection, mini640_worker, &MINI640_Worker::proc_CtrlCloseConnection , Qt::QueuedConnection);
-      //  connect(mini640_worker, &MINI640_Worker::sig_READY, this, &Main_app::proc_MINI640_InitReady, Qt::QueuedConnection);
-      // emit sig_MINI640_InitConnection();
-
-  // });
-
-
+    initMini640();
+    initLensJ200();
 
     QTimer::singleShot(1000, this, [this]() {
         qDebug() << "GST PIPE STARTED";
 
-        // Безопасная инициализация LDC через invokeMethod (worker может ещё не быть готов)
-        //ldc_worker->initConnection(sm->settings_store.ldc_uart_port,
-         //                         sm->settings_store.ldc_uart_baudrate);
-ldc_worker->proc_CtrlInitConnection();
+        ldc_worker->proc_CtrlInitConnection();
 
         if (sm->settings_store.ir_cam_en)
             emit sig_MINI640_InitConnection();
@@ -449,6 +395,61 @@ void Main_app::initEv9500m()
     // Слот GST выполнится в его worker-потоке.
     connect(this, &Main_app::sig_GST_RestartMpegTs,
             gst_wrp, &GST_Wrapper::restartMpegTsPipeline, Qt::QueuedConnection);
+}
+
+void Main_app::initLdc20i()
+{
+    ldc_worker = new LDC20I_Worker(
+        sm->settings_store.ldc_uart_port,
+        sm->settings_store.ldc_uart_baudrate,
+        this);
+
+    connect(ldc_worker, &LDC20I_Worker::send_LDC_State,
+            net_conn, &Network::procLDCstatus, Qt::QueuedConnection);
+    connect(&net_conn->cmd_parser, &CMD_Parser::sig_LDC_CMD,
+            ldc_worker, &LDC20I_Worker::proc_LDCSendCmd, Qt::QueuedConnection);
+    // Закрытие UART LDC при завершении освобождает порт и lock-файл.
+    connect(this, &Main_app::sig_LDC_CloseConnection,
+            ldc_worker, &LDC20I_Worker::proc_CtrlCloseConnection, Qt::QueuedConnection);
+}
+
+void Main_app::initMini640()
+{
+    mini640_worker = new MINI640_Worker(
+        sm->settings_store.ir_cam_uart_port,
+        9600,
+        sm->settings_store.ir_cam_period,
+        sm->settings_store.ir_cam_exp,
+        sm->settings_store.ir_cam_gpol,
+        this);
+
+    if (sm->settings_store.ir_cam_en) {
+        connect(mini640_worker, &MINI640_Worker::recv_MINI640_State,
+                net_conn, &Network::proc_MINI640_State, Qt::QueuedConnection);
+        connect(this, &Main_app::sig_MINI640_InitConnection,
+                mini640_worker, &MINI640_Worker::proc_CtrlInitConnection, Qt::QueuedConnection);
+        connect(this, &Main_app::sig_MINI640_CloseConnection,
+                mini640_worker, &MINI640_Worker::proc_CtrlCloseConnection, Qt::QueuedConnection);
+        connect(mini640_worker, &MINI640_Worker::sig_READY,
+                this, &Main_app::proc_MINI640_InitReady, Qt::QueuedConnection);
+    }
+
+    connect(&net_conn->cmd_parser, &CMD_Parser::sig_MINI640_CMD,
+            mini640_worker, &MINI640_Worker::proc_MINI640_ExecCmd, Qt::QueuedConnection);
+}
+
+void Main_app::initLensJ200()
+{
+    lens_j200_wrapper = new LensJ200Wrapper(
+        sm->settings_store.ir_lens_uart_port,
+        sm->settings_store.ir_lens_uart_baudrate);
+
+    connect(lens_j200_wrapper, &LensJ200Wrapper::sig_ReportReady,
+            net_conn, &Network::procJ200status, Qt::QueuedConnection);
+    connect(&net_conn->cmd_parser, &CMD_Parser::sig_J200_CMD,
+            lens_j200_wrapper, &LensJ200Wrapper::proc_SendCMD, Qt::QueuedConnection);
+    connect(this, &Main_app::sig_LensJ200_CloseConnection,
+            lens_j200_wrapper, &LensJ200Wrapper::proc_CtrlCloseConnection, Qt::QueuedConnection);
 }
 
 
