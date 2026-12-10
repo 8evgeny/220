@@ -1,0 +1,116 @@
+Ниже — схема активных межмодульных связей основного приложения. Сплошные стрелки — соединения connect; пунктирные — вызовы через invokeMethod или обычный вызов метода, то есть не сигнал–слот.
+
+flowchart LR
+    UDP[UDP сокет] -->|readyRead| RX[Network::processPendingDatagrams]
+    TCP[QTcpServer / клиент] -->|newConnection / readyRead| TCPH[Network::onTcpNewConnection / onTcpReadyRead]
+    RX -->|обработка пакета| NC[Network::handleIncomingCommand]
+    TCPH -->|обработка пакета| NC
+    NC -->|sig_checkCmd| CP[CMD_Parser::proc_checkCmd]
+
+    CP -->|sig_Switch_Channel| MA[Main_app::proc_Switch_Channel]
+    CP -->|sig_Switch_Channel| GST[GST_Wrapper]
+    CP -->|sig_TrackingSetTargetObject / sig_TrackingSetStopTracking| GST
+    CP -->|sig_TrackerChannelChanged| NET[Network]
+    CP -->|sig_VISCA_CMD| EV[Camera_EV9500M_Worker]
+    CP -->|sig_LDC_CMD| LDC[LDC20I_Worker]
+    CP -->|sig_MINI640_CMD| MINI[MINI640_Worker]
+    CP -->|sig_J200_CMD| J200[LensJ200Wrapper]
+    CP -->|sig_trapSelftest / sig_modeSelftest| ST[Self-test функции]
+
+    NET -->|sig_MPEG_TS_Telemetry| GST
+    GST -->|sig_STREAM_RDY| READY[Main_app::proc_GST_RDY]
+    GST -->|sig_STREAM_RDY| GSTREADY[Main_app::proc_GST_InitReady]
+    READY -.->|вызов onVideoReady| GPH[GyroPlatformHandler]
+    GST -->|sig_rdyActiveLockTracking| NET
+    GST -->|sig_rdyOutObject| NET
+    GST -->|sig_rdyActiveLockTracking| GPH
+    GST -->|sig_rdyOutObject| GPH
+
+    GST -->|sig_RealTvCameraUp| GATE[Main_app::proc_ev9500mGate]
+    GATE -->|sig_VISCA_CONNECT| EV
+    EV -->|sig_sendStatus| NET
+    EV -->|sig_connected| CONN[Main_app::proc_ev9500mConnected]
+    EV -->|sig_disconnected| DISC[Main_app::proc_ev9500mDisconnected]
+    CONN -->|неудача: запускает таймер восстановления| REC[m_ev9500mRecoveryTimer]
+    REC -->|timeout| RECOVER[Main_app::proc_ev9500mRecoveryTimeout]
+    RECOVER -->|sig_GST_RestartMpegTs| GST
+
+    LDC -->|send_LDC_State| NET
+    MINI -->|recv_MINI640_State| NET
+    MINI -->|sig_READY| MA
+    J200 -->|sig_ReportReady| NET
+
+    MA -->|sig_GST_StopCapture при завершении| GST
+    MA -->|sig_VISCA_DISCONNECT при завершении| EV
+    MA -->|sig_LDC_CloseConnection при завершении| LDC
+    MA -->|sig_MINI640_Init/CloseConnection| MINI
+    MA -->|sig_LensJ200_CloseConnection| J200
+
+    CP -->|команды управления платформой| GPH
+    NET -->|sig_autotrackParamsApply| GPH
+    NET -->|tvFieldChanged / sig_irFieldChanged| GPH
+    GST -.->|опрос через invokeMethod| POLL[proc_getOutObject / proc_getActiveLockTracking]
+
+    GPH -->|motorAngleChanged / motorSpeedChanged| NET
+    GPH -->|trackerDiag / positionModeChanged| NET
+    GPHOST[Goen220GyroPlatformHost] -->|stateConnectToRemoteDeviceChanged| NET
+    GPH -->|calibrationCompleted| SAVE[Main_app: сохранить калибровку]
+    CP -->|sig_setNewZeroAngleX / Z| NET
+
+Внутри основных компонентов связи продолжаются так:
+
+flowchart LR
+    subgraph Network
+        UDP[UDP readyRead] --> RX[processPendingDatagrams]
+        TCP[TCP newConnection / readyRead] --> TCPH[onTcpNewConnection / onTcpReadyRead]
+        RX --> PARSE[handleIncomingCommand]
+        TCPH --> PARSE
+        PARSE -->|sig_checkCmd| CMD[CMD_Parser::proc_checkCmd]
+        TIMER[telemetry_timer timeout] --> SEND[telemetry_timer_send]
+        SEND --> UDPOUT[отправка телеметрии по UDP]
+        UDPWRITE[QUdpSocket::bytesWritten] --> DEQUEUE[dequeuePacket]
+        CMD -->|autotrackParams Set/Get/Apply/Save| NPROC[Network::procAutotrackParams...]
+        TCPRESP[Network::sig_tcpResponse] --> TCPWRITE[запись в TCP-клиент]
+    end
+
+    subgraph "MINI640 и LDC20I: последовательные порты"
+        MW[MINI640_Worker] -->|сигналы команд| MC[MINI640_Controller]
+        MC -->|sendData / init / close| MQ[MINI640_QSerial]
+        MQ -->|QSerialPort readyRead / bytesWritten| MQS[serialReceived / serialBytesWritten]
+        MQ -->|dataParse| MC
+        MC -->|ответ / состояние| MW
+
+        LW[LDC20I_Worker] -->|send_LDC_CMD| LC[LDC20I_Controller]
+        LC -->|sendData / init / close| LQ[LDC20I_QSerial]
+        LQ -->|QSerialPort readyRead / bytesWritten| LQS[serialReceived / serialBytesWritten]
+        LQ -->|dataParse| LC
+        LC -->|ответ / состояние| LW
+    end
+
+    subgraph "LensJ200"
+        JW[LensJ200Wrapper] -->|создаёт и вызывает| JC[LensJ200Controller]
+        JC -->|lensConnect / lensSendRequest| JWORK[LensJ200Worker]
+        JWORK -->|команды| PORT[LensJ200 / QSerialPort]
+        PORT -->|sendResponse| JWORK
+        JWORK -->|connected| JC
+        JT[QTimer timeout] -->|onTimerTimeout| JWORK
+    end
+
+    subgraph "Гироплатформа: основной путь через UART"
+        HOST[Goen220GyroPlatformHost] --> PRIV[HostPrivate]
+        PRIV -->|connectToDevice| SERIAL[SerialPort]
+        SERIAL -->|receivedData| MP[MessageParser]
+        MP -->|messageParsed| FACTORY[CommandFactory]
+        FACTORY -->|commandCreated| COMM[DeviceCommunicator]
+        HOSTCMD[CommandExecutor::sendCmd] -->|setCmd| COMM
+        COMM -->|sendData| SERIAL
+        COMM -->|состояние устройства| PRIV
+        PRIV -->|публичные сигналы статуса| HOST
+    end
+
+Несколько важных уточнений к схеме:
+Подключение sig_STREAM_RDY ведёт к слотам Main_app, не напрямую к Network. Слот proc_GST_RDY() вызывает GyroPlatformHandler::onVideoReady().
+Связь sig_TrackingSetStopTracking → releaseTrackingInhibit в коде зарегистрирована до создания m_pGyroPlatformHandler, когда указатель ещё nullptr. Поэтому считать её рабочей связью нельзя.
+sig_GSP_CloseConnection → proc_deinitGyroPlatform зарегистрирован, но отправки этого сигнала в показанном пути завершения нет: deinitGyroPlatform() вызывается напрямую.
+EV9500M включается при tv_cam_en, MINI640 — при ir_cam_en, а связи с обработчиком гироплатформы компилируются при GYRO_PLATFORM_HOST.
+В репозитории есть legacy-код GyroPlatformVCD и mock-сервер. Они не создаются из Main_app, поэтому не включены в граф активного запуска приложения; это отдельные цепочки, а не продолжение основной схемы.
