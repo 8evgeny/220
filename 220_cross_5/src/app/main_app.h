@@ -50,6 +50,7 @@ public:
 
 private:
     void run_opencl();
+    void initEv9500m();
 
 
     QCoreApplication *m_QT_App;
@@ -95,6 +96,7 @@ private:
     QThread                      m_gspThread;
 
     void initGyroPlatform();
+    void connectGyroPlatformSignals();
 
 #endif
 

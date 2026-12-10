@@ -331,44 +331,7 @@ Main_app::Main_app(QCoreApplication *app, QObject *parent)
 
    connect(this, &Main_app::sig_GST_StopCapture , gst_wrp, &GST_Wrapper::proc_stopCapture);
 
-    // ─── EV9500M (UART-контроллер TV-камеры) ───────────────────────────────
-    // Подключение стартует ТОЛЬКО когда MPEG-TS пайп поднят с реальной TV-камерой
-    // (GST_Wrapper::sig_RealTvCameraUp). Регистрация — синхронно в конструкторе,
-    // чтобы не пропустить сигнал, если пайп поднимется быстро. В videotestsrc-fallback
-    // сигнал не приходит → UART не трогаем (реальной камеры нет).
-    if (sm->settings_store.tv_cam_en) {
-        cw = new Camera_EV9500M_Worker();
-        cw->setNrLevels(sm->settings_store.tv_cam_2dnr, sm->settings_store.tv_cam_3dnr);
-        cw->setWideDEnabled(sm->settings_store.tv_cam_wide_d_en);
-        connect(&net_conn->cmd_parser, &CMD_Parser::sig_VISCA_CMD, cw, &Camera_EV9500M_Worker::proc_VISCA_CMD, Qt::QueuedConnection);
-        connect(this, &Main_app::sig_VISCA_CMD, cw, &Camera_EV9500M_Worker::proc_VISCA_CMD, Qt::QueuedConnection);
-        connect(this, &Main_app::sig_VISCA_CONNECT, cw, &Camera_EV9500M_Worker::proc_VISCA_CONNECT, Qt::QueuedConnection);
-        connect(this, &Main_app::sig_VISCA_DISCONNECT, cw, &Camera_EV9500M_Worker::proc_VISCA_DISCONNECT, Qt::QueuedConnection);
-        connect(cw, &Camera_EV9500M_Worker::sig_sendStatus, net_conn, &Network::procVICAPstatus, Qt::QueuedConnection);
-        // Штатное отключение НЕ должно выглядеть как "10 неудач UART":
-        // recovery/restart пайпа имеет смысл только после реального connect fail.
-        connect(cw, &Camera_EV9500M_Worker::sig_disconnected,
-                this, &Main_app::proc_ev9500mDisconnected, Qt::QueuedConnection);
-        cw->cameraInit();
-
-        // Гейт: реальная TV-камера подняла пайп → разрешаем подключение EV9500M.
-        connect(gst_wrp, &GST_Wrapper::sig_RealTvCameraUp,
-                this, &Main_app::proc_ev9500mGate, Qt::QueuedConnection);
-
-        // 10 неудач UART в режиме реальной камеры → рестарт MPEG-TS пайпа через фикс. 5 с.
-        connect(cw, &Camera_EV9500M_Worker::sig_connected,
-                this, &Main_app::proc_ev9500mConnected, Qt::QueuedConnection);
-
-        m_ev9500mRecoveryTimer.setSingleShot(true);
-        connect(&m_ev9500mRecoveryTimer, &QTimer::timeout,
-                this, &Main_app::proc_ev9500mRecoveryTimeout, Qt::QueuedConnection);
-
-        // Рестарт MPEG-TS пайпа: QueuedConnection → слот исполнится в worker-потоке GST_Wrapper.
-        connect(this, &Main_app::sig_GST_RestartMpegTs,
-                gst_wrp, &GST_Wrapper::restartMpegTsPipeline, Qt::QueuedConnection);
-    }
-
-
+   initEv9500m();
 
    isTvUartInit=false;
 
@@ -451,6 +414,48 @@ ldc_worker->proc_CtrlInitConnection();
 #endif
 
 }
+
+void Main_app::initEv9500m()
+{
+    // Подключение стартует только когда MPEG-TS пайп поднят с реальной TV-камерой.
+    // При videotestsrc fallback сигнал не приходит, поэтому UART не открываем.
+    if (!sm->settings_store.tv_cam_en)
+        return;
+
+    cw = new Camera_EV9500M_Worker();
+    cw->setNrLevels(sm->settings_store.tv_cam_2dnr, sm->settings_store.tv_cam_3dnr);
+    cw->setWideDEnabled(sm->settings_store.tv_cam_wide_d_en);
+    connect(&net_conn->cmd_parser, &CMD_Parser::sig_VISCA_CMD,
+            cw, &Camera_EV9500M_Worker::proc_VISCA_CMD, Qt::QueuedConnection);
+    connect(this, &Main_app::sig_VISCA_CMD,
+            cw, &Camera_EV9500M_Worker::proc_VISCA_CMD, Qt::QueuedConnection);
+    connect(this, &Main_app::sig_VISCA_CONNECT,
+            cw, &Camera_EV9500M_Worker::proc_VISCA_CONNECT, Qt::QueuedConnection);
+    connect(this, &Main_app::sig_VISCA_DISCONNECT,
+            cw, &Camera_EV9500M_Worker::proc_VISCA_DISCONNECT, Qt::QueuedConnection);
+    connect(cw, &Camera_EV9500M_Worker::sig_sendStatus,
+            net_conn, &Network::procVICAPstatus, Qt::QueuedConnection);
+    // Штатное отключение не должно запускать recovery пайплайна.
+    connect(cw, &Camera_EV9500M_Worker::sig_disconnected,
+            this, &Main_app::proc_ev9500mDisconnected, Qt::QueuedConnection);
+
+    cw->cameraInit();
+
+    // Гейт: реальная TV-камера подняла пайп → разрешаем подключение EV9500M.
+    connect(gst_wrp, &GST_Wrapper::sig_RealTvCameraUp,
+            this, &Main_app::proc_ev9500mGate, Qt::QueuedConnection);
+    // Неудача подключения включает отложенный recovery пайплайна.
+    connect(cw, &Camera_EV9500M_Worker::sig_connected,
+            this, &Main_app::proc_ev9500mConnected, Qt::QueuedConnection);
+
+    m_ev9500mRecoveryTimer.setSingleShot(true);
+    connect(&m_ev9500mRecoveryTimer, &QTimer::timeout,
+            this, &Main_app::proc_ev9500mRecoveryTimeout, Qt::QueuedConnection);
+    // Слот GST выполнится в его worker-потоке.
+    connect(this, &Main_app::sig_GST_RestartMpegTs,
+            gst_wrp, &GST_Wrapper::restartMpegTsPipeline, Qt::QueuedConnection);
+}
+
 
 void Main_app::proc_GST_InitReady()
 {
@@ -584,126 +589,7 @@ int gspResponseTimeoutMs(const S &s)
             sm->settings_store.trackerCtl.useTwoDof,
             sm->settings_store.trackerCtl.eventDrivenStep);
 
-
-        connect( m_pGyroPlatform, &Goen220GyroPlatformHost::stateConnectToRemoteDeviceChanged, net_conn, &Network::procGspStatus, Qt::QueuedConnection);
-        connect( m_pGyroPlatformHandler, &GyroPlatformHandler::motorAngleChanged, net_conn, &Network::procGspMotorAngle, Qt::QueuedConnection);
-        connect( m_pGyroPlatformHandler, &GyroPlatformHandler::motorSpeedChanged, net_conn, &Network::procGspMotorSpeed, Qt::QueuedConnection);
-        // Диагностика контура в резервные поля телеметрии (RESERV3).
-        connect( m_pGyroPlatformHandler, &GyroPlatformHandler::trackerDiag,
-                 net_conn, &Network::procTrackerDiag, Qt::QueuedConnection);
-        // Применение параметров автомата сопровождения по TCP-команде 0x38.
-        connect( net_conn, &Network::sig_autotrackParamsApply,
-                 m_pGyroPlatformHandler, &GyroPlatformHandler::applyAutotrackParams,
-                 Qt::QueuedConnection);
-        connect( &net_conn->cmd_parser, &CMD_Parser::sig_autotuneStart,
-                 m_pGyroPlatformHandler, &GyroPlatformHandler::startAutoTune,
-                 Qt::QueuedConnection);
-        connect( &net_conn->cmd_parser, &CMD_Parser::sig_autotuneStop,
-                 m_pGyroPlatformHandler, &GyroPlatformHandler::stopAutoTune,
-                 Qt::QueuedConnection);
-        // AUTOTUNE_SET_PERIOD (0x41): 1 байт периода в PAYLOAD[0] запроса (516 байт).
-        // Действует со следующего AUTOTUNE_START; без команды и без ключа конфига
-        // период остаётся 20 мс.
-        connect( &net_conn->cmd_parser, &CMD_Parser::sig_autotuneSetPeriod,
-                 m_pGyroPlatformHandler, &GyroPlatformHandler::setAutotunePeriodMs,
-                 Qt::QueuedConnection);
-        // PLATFORM_ID_START/STOP/STATUS (0x42/0x43/0x44). Идентификация
-        // предшествует автотюну и взаимоисключает его на всё время цикла.
-        connect( &net_conn->cmd_parser, &CMD_Parser::sig_platformIdStart,
-                 m_pGyroPlatformHandler, &GyroPlatformHandler::startPlatformId,
-                 Qt::QueuedConnection);
-        connect( &net_conn->cmd_parser, &CMD_Parser::sig_platformIdStop,
-                 m_pGyroPlatformHandler, &GyroPlatformHandler::stopPlatformId,
-                 Qt::QueuedConnection);
-        connect( &net_conn->cmd_parser, &CMD_Parser::sig_platformIdStatus,
-                 m_pGyroPlatformHandler, [this]() {
-            qInfo().noquote() << "[PLATFORM_ID] STATUS active="
-                              << (m_pGyroPlatformHandler->platformIdActive() ? 1 : 0)
-                              << "progress=" << m_pGyroPlatformHandler->platformIdProgress()
-                              << "valid=" << m_pGyroPlatformHandler->platformIdResult().valid
-                              << "reason="
-                              << QString::fromStdString(
-                                     m_pGyroPlatformHandler->platformIdResult().reason);
-        }, Qt::QueuedConnection);
-        // SETPOS / HOLDPOS — внешние команды позиционирования (1.1 / 1.2).
-        connect( &net_conn->cmd_parser, &CMD_Parser::sig_setPosition,
-                 m_pGyroPlatformHandler, &GyroPlatformHandler::setPosition,
-                 Qt::QueuedConnection);
-        connect( &net_conn->cmd_parser, &CMD_Parser::sig_holdPosition,
-                 m_pGyroPlatformHandler, &GyroPlatformHandler::holdPosition,
-                 Qt::QueuedConnection);
-
-        connect( m_pGyroPlatformHandler, &GyroPlatformHandler::positionModeChanged, net_conn, &Network::procGspPositionMode, Qt::QueuedConnection);
-        connect( &net_conn->cmd_parser, &CMD_Parser::sig_setDrivePositionMode, m_pGyroPlatformHandler, &GyroPlatformHandler::setDrivePositionMode, Qt::QueuedConnection);
-
-        connect( &net_conn->cmd_parser, &CMD_Parser::sig_setControlSpeed, m_pGyroPlatformHandler, &GyroPlatformHandler::setControlSpeed, Qt::QueuedConnection);
-        connect( &net_conn->cmd_parser, &CMD_Parser::sig_setControlPositionRel, m_pGyroPlatformHandler, &GyroPlatformHandler::setControlPositionRel, Qt::QueuedConnection);
-        connect( &net_conn->cmd_parser, &CMD_Parser::sig_setControlPositionAbs, m_pGyroPlatformHandler, &GyroPlatformHandler::setControlPositionAbs, Qt::QueuedConnection);
-
-        connect( &net_conn->cmd_parser, &CMD_Parser::sig_setStabilization, m_pGyroPlatformHandler, &GyroPlatformHandler::setStabilization, Qt::QueuedConnection);
-
-       #ifdef GYRO_PLATFORM_HOST
-        connect(this, &Main_app::sig_GSP_CloseConnection, this,   &Main_app::proc_deinitGyroPlatform, Qt::QueuedConnection);
-        connect( &net_conn->cmd_parser, &CMD_Parser::sig_turnOffMotors, m_pGyroPlatformHandler, &GyroPlatformHandler::turnOffMotors, Qt::QueuedConnection);
-
-        //  Tracking:
-        connect( gst_wrp, &GST_Wrapper::sig_rdyActiveLockTracking, m_pGyroPlatformHandler, &GyroPlatformHandler::setActiveLockTracking, Qt::QueuedConnection);
-        connect( gst_wrp, &GST_Wrapper::sig_rdyOutObject, m_pGyroPlatformHandler, &GyroPlatformHandler::updateTrackerObject, Qt::QueuedConnection);
-
-        connect( net_conn, &Network::tvFieldChanged, m_pGyroPlatformHandler, &GyroPlatformHandler::setTvField, Qt::QueuedConnection);
-
-        connect(net_conn, &Network::sig_irFieldChanged,
-                m_pGyroPlatformHandler, &GyroPlatformHandler::setIrField, Qt::QueuedConnection);
-
-        connect(&net_conn->cmd_parser, &CMD_Parser::sig_TrackerChannelChanged,
-                m_pGyroPlatformHandler, &GyroPlatformHandler::procSetTrackerChannel, Qt::QueuedConnection);
-
-        // Явный TRACKING_DIS снимает блокировку SETPOS.
-        connect(&net_conn->cmd_parser, &CMD_Parser::sig_TrackingSetStopTracking,
-                m_pGyroPlatformHandler, &GyroPlatformHandler::releaseTrackingInhibit,
-                Qt::QueuedConnection);
-
-        // Калибровка дрейфа гироплатформы
-        connect(&net_conn->cmd_parser, &CMD_Parser::sig_setGyroDriftCalibration,
-                m_pGyroPlatformHandler, &GyroPlatformHandler::startGyroDriftCalibration,
-                Qt::QueuedConnection);
-
-        // Сигнал завершения калибровки → обновляем телеметрию / логируем
-        connect(m_pGyroPlatformHandler, &GyroPlatformHandler::calibrationCompleted, this,
-                [this](const float yawDrift, const float pitchDrift, const bool success) {
-                    if (success) {
-                        qDebug() << "GYRO CALIBRATION OK: yaw=" << yawDrift << "pitch=" << pitchDrift;
-                        // Сохраняем ДРЕЙФ + ВКЛЮЧАЕМ компенсацию в тот же конфиг, что читаем,
-                        // и синхронизируем settings_store. Handler пишет Yaw/Pitch, но НЕ флаг
-                        // Compensate — без этого после рестарта компенсация была бы выключена.
-                        sm->saveGyroDrift(yawDrift, pitchDrift, true);
-                    } else {
-                        qWarning() << "GYRO CALIBRATION FAILED";
-                    }
-                }, Qt::QueuedConnection);
-        connect(&net_conn->cmd_parser, &CMD_Parser::sig_setGyroDrift,
-               this, [this](const float yawDrift, const float pitchDrift) {
-                   qDebug() << "GYRO DRIFT MANUAL SET: yaw=" << yawDrift
-                            << "pitch=" << pitchDrift;
-
-                   // Хендлер в m_gspThread — применяем через его очередь.
-                   QMetaObject::invokeMethod(m_pGyroPlatformHandler,
-                       [this, yawDrift, pitchDrift]() {
-                           m_pGyroPlatformHandler->setGyroDrift(yawDrift, pitchDrift);
-                           m_pGyroPlatformHandler->enableCompensateGyroDrift(true);
-                       }, Qt::QueuedConnection);
-
-                   // Сохраняем в ТОТ ЖЕ конфиг, что читает SettingsManager (+ память).
-                   sm->saveGyroDrift(yawDrift, pitchDrift, true);
-               }, Qt::QueuedConnection);
-
-        // Установка нового нуля ГСП (сохранение offset в конфиг)
-        connect(&net_conn->cmd_parser, &CMD_Parser::sig_setNewZeroAngleX,
-                net_conn, &Network::procSetNewZeroAngleX, Qt::QueuedConnection);
-
-        connect(&net_conn->cmd_parser, &CMD_Parser::sig_setNewZeroAngleZ,
-                net_conn, &Network::procSetNewZeroAngleZ, Qt::QueuedConnection);
-
+        connectGyroPlatformSignals();
 
         // Тайминги ГСП: значения из конфига (GyroPlatform.Status_Poll_MS /
         // Response_Timeout_MS) вместо прежнего хардкода 10/10 мс.
@@ -733,22 +619,7 @@ int gspResponseTimeoutMs(const S &s)
 
             m_pGyroPlatform->setPrintTxRawDataSerialPort( true);
             m_pGyroPlatform->setPrintRxRawDataSerialPort( true);
-
-            connect( m_pGyroPlatform, &Goen220GyroPlatformHost::txRawDataSerialPortText, this,
-                [this]( const QString &text)
-                {
-                    qDebug() << "GSP " << text;
-                }
-            );
-
-            connect( m_pGyroPlatform, &Goen220GyroPlatformHost::rxRawDataSerialPortText, this,
-                    [this]( const QString &text)
-                    {
-                        qDebug() << "GSP " << text;
-                    }
-            );
         }
-        #endif
 
         // ★ Контур ГСП в отдельном потоке — как LDC20I/MINI640. Все сигналы
         // к хендлеру уже QueuedConnection, поэтому после moveToThread слоты
@@ -758,6 +629,144 @@ int gspResponseTimeoutMs(const S &s)
         m_pGyroPlatformHandler->moveToThread(&m_gspThread);
         m_gspThread.start();
         qInfo() << "GSP control loop moved to dedicated thread";
+    }
+
+    void Main_app::connectGyroPlatformSignals()
+    {
+        connect(m_pGyroPlatform, &Goen220GyroPlatformHost::stateConnectToRemoteDeviceChanged,
+                net_conn, &Network::procGspStatus, Qt::QueuedConnection);
+        connect(m_pGyroPlatformHandler, &GyroPlatformHandler::motorAngleChanged,
+                net_conn, &Network::procGspMotorAngle, Qt::QueuedConnection);
+        connect(m_pGyroPlatformHandler, &GyroPlatformHandler::motorSpeedChanged,
+                net_conn, &Network::procGspMotorSpeed, Qt::QueuedConnection);
+        connect(m_pGyroPlatformHandler, &GyroPlatformHandler::trackerDiag,
+                net_conn, &Network::procTrackerDiag, Qt::QueuedConnection);
+        connect(net_conn, &Network::sig_autotrackParamsApply,
+                m_pGyroPlatformHandler, &GyroPlatformHandler::applyAutotrackParams,
+                Qt::QueuedConnection);
+
+        connect(&net_conn->cmd_parser, &CMD_Parser::sig_autotuneStart,
+                m_pGyroPlatformHandler, &GyroPlatformHandler::startAutoTune,
+                Qt::QueuedConnection);
+        connect(&net_conn->cmd_parser, &CMD_Parser::sig_autotuneStop,
+                m_pGyroPlatformHandler, &GyroPlatformHandler::stopAutoTune,
+                Qt::QueuedConnection);
+        // AUTOTUNE_SET_PERIOD (0x41): 1 байт периода в PAYLOAD[0] запроса (516 байт).
+        // Действует со следующего AUTOTUNE_START; без команды и ключа конфига
+        // период остаётся 20 мс.
+        connect(&net_conn->cmd_parser, &CMD_Parser::sig_autotuneSetPeriod,
+                m_pGyroPlatformHandler, &GyroPlatformHandler::setAutotunePeriodMs,
+                Qt::QueuedConnection);
+        // PLATFORM_ID_START/STOP/STATUS (0x42/0x43/0x44). Идентификация
+        // предшествует автотюну и взаимоисключает его на всё время цикла.
+        connect(&net_conn->cmd_parser, &CMD_Parser::sig_platformIdStart,
+                m_pGyroPlatformHandler, &GyroPlatformHandler::startPlatformId,
+                Qt::QueuedConnection);
+        connect(&net_conn->cmd_parser, &CMD_Parser::sig_platformIdStop,
+                m_pGyroPlatformHandler, &GyroPlatformHandler::stopPlatformId,
+                Qt::QueuedConnection);
+        connect(&net_conn->cmd_parser, &CMD_Parser::sig_platformIdStatus,
+                m_pGyroPlatformHandler, [this]() {
+            qInfo().noquote() << "[PLATFORM_ID] STATUS active="
+                              << (m_pGyroPlatformHandler->platformIdActive() ? 1 : 0)
+                              << "progress=" << m_pGyroPlatformHandler->platformIdProgress()
+                              << "valid=" << m_pGyroPlatformHandler->platformIdResult().valid
+                              << "reason="
+                              << QString::fromStdString(
+                                     m_pGyroPlatformHandler->platformIdResult().reason);
+        }, Qt::QueuedConnection);
+        // SETPOS / HOLDPOS — внешние команды позиционирования (1.1 / 1.2).
+        connect(&net_conn->cmd_parser, &CMD_Parser::sig_setPosition,
+                m_pGyroPlatformHandler, &GyroPlatformHandler::setPosition,
+                Qt::QueuedConnection);
+        connect(&net_conn->cmd_parser, &CMD_Parser::sig_holdPosition,
+                m_pGyroPlatformHandler, &GyroPlatformHandler::holdPosition,
+                Qt::QueuedConnection);
+        connect(m_pGyroPlatformHandler, &GyroPlatformHandler::positionModeChanged,
+                net_conn, &Network::procGspPositionMode, Qt::QueuedConnection);
+        connect(&net_conn->cmd_parser, &CMD_Parser::sig_setDrivePositionMode,
+                m_pGyroPlatformHandler, &GyroPlatformHandler::setDrivePositionMode,
+                Qt::QueuedConnection);
+        connect(&net_conn->cmd_parser, &CMD_Parser::sig_setControlSpeed,
+                m_pGyroPlatformHandler, &GyroPlatformHandler::setControlSpeed,
+                Qt::QueuedConnection);
+        connect(&net_conn->cmd_parser, &CMD_Parser::sig_setControlPositionRel,
+                m_pGyroPlatformHandler, &GyroPlatformHandler::setControlPositionRel,
+                Qt::QueuedConnection);
+        connect(&net_conn->cmd_parser, &CMD_Parser::sig_setControlPositionAbs,
+                m_pGyroPlatformHandler, &GyroPlatformHandler::setControlPositionAbs,
+                Qt::QueuedConnection);
+        connect(&net_conn->cmd_parser, &CMD_Parser::sig_setStabilization,
+                m_pGyroPlatformHandler, &GyroPlatformHandler::setStabilization,
+                Qt::QueuedConnection);
+        connect(this, &Main_app::sig_GSP_CloseConnection,
+                this, &Main_app::proc_deinitGyroPlatform, Qt::QueuedConnection);
+        connect(&net_conn->cmd_parser, &CMD_Parser::sig_turnOffMotors,
+                m_pGyroPlatformHandler, &GyroPlatformHandler::turnOffMotors,
+                Qt::QueuedConnection);
+        connect(gst_wrp, &GST_Wrapper::sig_rdyActiveLockTracking,
+                m_pGyroPlatformHandler, &GyroPlatformHandler::setActiveLockTracking,
+                Qt::QueuedConnection);
+        connect(gst_wrp, &GST_Wrapper::sig_rdyOutObject,
+                m_pGyroPlatformHandler, &GyroPlatformHandler::updateTrackerObject,
+                Qt::QueuedConnection);
+        connect(net_conn, &Network::tvFieldChanged,
+                m_pGyroPlatformHandler, &GyroPlatformHandler::setTvField,
+                Qt::QueuedConnection);
+        connect(net_conn, &Network::sig_irFieldChanged,
+                m_pGyroPlatformHandler, &GyroPlatformHandler::setIrField,
+                Qt::QueuedConnection);
+        connect(&net_conn->cmd_parser, &CMD_Parser::sig_TrackerChannelChanged,
+                m_pGyroPlatformHandler, &GyroPlatformHandler::procSetTrackerChannel,
+                Qt::QueuedConnection);
+        connect(&net_conn->cmd_parser, &CMD_Parser::sig_TrackingSetStopTracking,
+                m_pGyroPlatformHandler, &GyroPlatformHandler::releaseTrackingInhibit,
+                Qt::QueuedConnection);
+        connect(&net_conn->cmd_parser, &CMD_Parser::sig_setGyroDriftCalibration,
+                m_pGyroPlatformHandler, &GyroPlatformHandler::startGyroDriftCalibration,
+                Qt::QueuedConnection);
+
+        // Сигнал завершения калибровки: сохраняем дрейф и включаем компенсацию
+        // в тот же конфиг, из которого загружается настройка гироплатформы.
+        connect(m_pGyroPlatformHandler, &GyroPlatformHandler::calibrationCompleted, this,
+                [this](const float yawDrift, const float pitchDrift, const bool success) {
+            if (success) {
+                qDebug() << "GYRO CALIBRATION OK: yaw=" << yawDrift << "pitch=" << pitchDrift;
+                sm->saveGyroDrift(yawDrift, pitchDrift, true);
+            } else {
+                qWarning() << "GYRO CALIBRATION FAILED";
+            }
+        }, Qt::QueuedConnection);
+        // Хендлер живёт в m_gspThread — настройки передаём через его очередь,
+        // а значения сохраняем в тот же конфиг, что читает SettingsManager.
+        connect(&net_conn->cmd_parser, &CMD_Parser::sig_setGyroDrift,
+                this, [this](const float yawDrift, const float pitchDrift) {
+            qDebug() << "GYRO DRIFT MANUAL SET: yaw=" << yawDrift
+                     << "pitch=" << pitchDrift;
+            QMetaObject::invokeMethod(m_pGyroPlatformHandler,
+                [this, yawDrift, pitchDrift]() {
+                    m_pGyroPlatformHandler->setGyroDrift(yawDrift, pitchDrift);
+                    m_pGyroPlatformHandler->enableCompensateGyroDrift(true);
+                }, Qt::QueuedConnection);
+            sm->saveGyroDrift(yawDrift, pitchDrift, true);
+        }, Qt::QueuedConnection);
+
+        // Установка нового нуля ГСП (сохранение offset в конфиг).
+        connect(&net_conn->cmd_parser, &CMD_Parser::sig_setNewZeroAngleX,
+                net_conn, &Network::procSetNewZeroAngleX, Qt::QueuedConnection);
+        connect(&net_conn->cmd_parser, &CMD_Parser::sig_setNewZeroAngleZ,
+                net_conn, &Network::procSetNewZeroAngleZ, Qt::QueuedConnection);
+
+        if (sm->settings_store.m_gyroPlatform_uartDebug) {
+            connect(m_pGyroPlatform, &Goen220GyroPlatformHost::txRawDataSerialPortText, this,
+                    [this](const QString &text) {
+                qDebug() << "GSP " << text;
+            });
+            connect(m_pGyroPlatform, &Goen220GyroPlatformHost::rxRawDataSerialPortText, this,
+                    [this](const QString &text) {
+                qDebug() << "GSP " << text;
+            });
+        }
     }
 
 
