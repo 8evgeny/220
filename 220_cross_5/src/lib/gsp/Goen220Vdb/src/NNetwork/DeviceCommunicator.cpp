@@ -198,10 +198,10 @@ void DeviceCommunicator::traceTx( const QByteArray &wire, const char *const sour
         return;
 
     const int func = wireFunction( wire);
-    qInfo().noquote().nospace() << "[PATH] UART TX source=" << source
-                                << " func=0x" << QString::number( func, 16)
-                                << "(" << wireFunctionName( func) << ")"
-                                << " " << wire.size() << " bytes: " << wire.toHex( ' ');
+    // qInfo().noquote().nospace() << "[PATH] UART TX source=" << source
+    //                             << " func=0x" << QString::number( func, 16)
+    //                             << "(" << wireFunctionName( func) << ")"
+    //                             << " " << wire.size() << " bytes: " << wire.toHex( ' ');
 }
 
 

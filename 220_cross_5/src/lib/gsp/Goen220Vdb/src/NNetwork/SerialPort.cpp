@@ -85,6 +85,9 @@ void SerialPort::sendData( const QByteArray data)
     // 10 мс на каждый кадр; теперь запись неблокирующая, а порядок кадров
     // сохраняется (каждый вызов write() добавляет в буфер целиком).
     const qint64 written = m_pSerialPort->write( data);
+
+    qDebug().noquote() << QByteArray("write - 0x") + data.toHex();
+
     if( written < 0)
     {
         emit errorOccurred( m_pSerialPort->errorString());
@@ -121,6 +124,9 @@ void SerialPort::initializationInNewThread()
 void SerialPort::readyRead()
 {
     const QByteArray data = m_pSerialPort->readAll();
+
+    qDebug().noquote() << QByteArray("read - 0x") + data.toHex();
+
     if( data.size() < 1)
         return;
 
