@@ -3,6 +3,7 @@
 #include "telemetry.h"
 #include "cmd_parser.h"
 #include "settingsmanager.h"
+#include "new_udp_protocol.h"
 #include <QScopedValueRollback>
 #include <QDateTime>
 
@@ -343,6 +344,17 @@ void Network::procAutotrackParamsSave()
 // ═══════════════════════════════════════════════════════════════════
 void Network::handleIncomingCommand(const QByteArray &packet, const QString &source)
 {
+    // Новые сообщения приходят по UDP и имеют переменную длину. Старый
+    // протокол (516 байт) оставляем на прежнем пути без изменений.
+    if (source.startsWith(QStringLiteral("UDP ")) && packet.size() != CMD_PACKET_SIZE) {
+        QByteArray legacyPacket;
+        if (NewUdpProtocol::processDatagram(packet, source, legacyPacket)
+            && !legacyPacket.isEmpty()) {
+            emit sig_checkCmd(legacyPacket);
+        }
+        return;
+    }
+
     // Контракт запроса: ровно CMD_PACKET_SIZE (516) байт, код команды — msg->CODE.
     // AUTOTUNE_SET_PERIOD (0x41) несёт период в мс в ПЕРВОМ байте msg->PAYLOAD[0];
     // размер/раскладка пакета при этом не меняются (PAYLOAD[12] + RESERVE[488]).
