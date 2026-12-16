@@ -1,13 +1,13 @@
-#include "new_udp_protocol.h"
+#include "new_udp_command_handler.h"
 
 #include <QDebug>
 #include <bit>
 
+#include "cmd_parser.h"
+
 namespace {
 
 constexpr qsizetype HEADER_SIZE = 12;
-constexpr qsizetype LEGACY_PACKET_SIZE = 516;
-constexpr qsizetype LEGACY_PAYLOAD_OFFSET = 16;
 
 quint16 readLe16(const char *data)
 {
@@ -22,32 +22,6 @@ quint32 readLe32(const char *data)
          | (static_cast<quint32>(static_cast<quint8>(data[1])) << 8)
          | (static_cast<quint32>(static_cast<quint8>(data[2])) << 16)
          | (static_cast<quint32>(static_cast<quint8>(data[3])) << 24);
-}
-
-void writeLe16(QByteArray &data, const qsizetype offset, const quint16 value)
-{
-    data[offset] = static_cast<char>(value & 0xFF);
-    data[offset + 1] = static_cast<char>((value >> 8) & 0xFF);
-}
-
-void writeLe32(QByteArray &data, const qsizetype offset, const quint32 value)
-{
-    for (qsizetype i = 0; i < 4; ++i)
-        data[offset + i] = static_cast<char>((value >> (i * 8)) & 0xFF);
-}
-
-void writeFloatLe(QByteArray &data, const qsizetype offset, const float value)
-{
-    writeLe32(data, offset, std::bit_cast<quint32>(value));
-}
-
-QByteArray makeLegacyPacket(const quint16 command, const quint16 destination = 0x0103)
-{
-    QByteArray packet(LEGACY_PACKET_SIZE, '\0');
-    writeLe16(packet, 2, 0x0100);
-    writeLe16(packet, 8, destination);
-    writeLe16(packet, 12, command);
-    return packet;
 }
 
 float angle32ToDegrees(const char *data)
@@ -174,145 +148,75 @@ const char *commandName(const quint16 descriptor, const qsizetype payloadSize)
     }
 }
 
-bool translateCommand(const quint16 descriptor, const QByteArray &payload,
-                      QByteArray &legacyPacket, QString &stubReason)
-{
-    qint32 ret = -1;
-    const char *data = payload.constData();
-    switch (descriptor)
-    {
-    case 7:
-    {
-        if (payload.size() == 0)
-        {
-            stubReason = QStringLiteral("node-state response is not implemented");
-            break;
-        }
-        if (readLe16(data) != 2)
-        {
-            stubReason = QStringLiteral("only the local coordinate system is supported");
-            break;
-        }
-        legacyPacket = makeLegacyPacket(LEGACY_SET_SPEED_DEG);
-        writeFloatLe(legacyPacket, LEGACY_PAYLOAD_OFFSET, angle32ToDegrees(data + 2));
-        writeFloatLe(legacyPacket, LEGACY_PAYLOAD_OFFSET + 4, angle32ToDegrees(data + 6));
-        ret = 0;
-        break;
-    }
-    case 8:
-    {
-        if (payload.size() == 0)
-        {
-            stubReason = QStringLiteral("node-information response is not implemented");
-            break;
-        }
-        if (readLe16(data) != 2)
-        {
-            stubReason = QStringLiteral("only the local coordinate system is supported");
-            break;
-        }
-        legacyPacket = makeLegacyPacket(LEGACY_SET_ABSOLUTE_ANGLE_DEG);
-        writeFloatLe(legacyPacket, LEGACY_PAYLOAD_OFFSET, angle32ToDegrees(data + 2));
-        writeFloatLe(legacyPacket, LEGACY_PAYLOAD_OFFSET + 4, angle32ToDegrees(data + 6));
-        ret = 0;
-        break;
-    }
-    case 17:
-        legacyPacket = makeLegacyPacket(LEGACY_PARK);
-        ret = 0;
-        break;
-    case 20:
-    case 21:
-        legacyPacket = makeLegacyPacket(descriptor == 20 ? 1 : 0, 0x090C);
-        ret = 0;
-        break;
-    case 24:
-    {
-        const quint16 channel = readLe16(data);
-        const quint16 value = readLe16(data + 2);
-        if (channel == 0)
-        {
-            if (value == 0)
-            {
-                legacyPacket = makeLegacyPacket(LEGACY_AUTOFOCUS);
-                legacyPacket[LEGACY_PAYLOAD_OFFSET] = 0;
-                ret = 0;
-                break;
-            }
-            if (value > 46000)
-            {
-                stubReason = QStringLiteral("TV focus value is outside the documented range");
-                break;
-            }
-            legacyPacket = makeLegacyPacket(LEGACY_MAN_FOCUS_POSITION);
-            legacyPacket[LEGACY_PAYLOAD_OFFSET] = 0;
-            writeLe16(legacyPacket, LEGACY_PAYLOAD_OFFSET + 1, value);
-            ret = 0;
-            break;
-        }
-        if (channel == 1)
-        {
-            if (value == 0)
-            {
-                ret = 0;
-                break;
-            }
-            if (value != 1 && value != 2)
-            {
-                stubReason = QStringLiteral("TPV focal-length value must be 0, 1, or 2");
-                break;
-            }
-            legacyPacket = makeLegacyPacket(
-                value == 1 ? LEGACY_MAN_ZOOM_IN : LEGACY_MAN_ZOOM_OUT);
-            legacyPacket[LEGACY_PAYLOAD_OFFSET] = 3;
-            legacyPacket[LEGACY_PAYLOAD_OFFSET + 1] = 7;
-            ret = 0;
-            break;
-        }
-        stubReason = QStringLiteral("unknown video channel");
-        break;
-    }
-    case 27:
-    {
-        const quint8 channel = static_cast<quint8>(data[0]);
-        const quint8 contrast = static_cast<quint8>(data[1]);
-        if (channel != 0 || contrast == 0 || contrast == 255)
-        {
-            stubReason = QStringLiteral("only manual TV contrast values 1..254 are supported");
-            break;
-        }
-        legacyPacket = makeLegacyPacket(LEGACY_PROCESSING_CONTRAST);
-        legacyPacket[LEGACY_PAYLOAD_OFFSET] = 0;
-        writeLe16(legacyPacket, LEGACY_PAYLOAD_OFFSET + 1,
-                  static_cast<quint16>(contrast) * 0xFF);
-        ret = 0;
-        break;
-    }
-    case 40:
-    case 41:
-        legacyPacket = makeLegacyPacket(LEGACY_STABILIZATION);
-        legacyPacket[LEGACY_PAYLOAD_OFFSET] = descriptor == 40 ? 1 : 0;
-        ret = 0;
-        break;
-    default:
-        stubReason = QStringLiteral("no safe mapping to an existing device command");
-        break;
-    }
-
-    return (ret == 0);
-}
-
 } // namespace
 
-bool NewUdpProtocol::processDatagram(const QByteArray &datagram, const QString &source,
-                                     QByteArray &legacyPacket)
+NewUdpCommandHandler::NewUdpCommandHandler(CMD_Parser *signalBus, QObject *parent)
+    : QObject(parent)
 {
-    legacyPacket.clear();
+    connect(this, &NewUdpCommandHandler::sig_setDrivePositionMode,
+            signalBus, &CMD_Parser::sig_setDrivePositionMode, Qt::QueuedConnection);
+    connect(this, &NewUdpCommandHandler::sig_setStabilization,
+            signalBus, &CMD_Parser::sig_setStabilization, Qt::QueuedConnection);
+    connect(this, &NewUdpCommandHandler::sig_setControlSpeed,
+            signalBus, &CMD_Parser::sig_setControlSpeed, Qt::QueuedConnection);
+    connect(this, &NewUdpCommandHandler::sig_setControlPositionAbs,
+            signalBus, &CMD_Parser::sig_setControlPositionAbs, Qt::QueuedConnection);
+    connect(this, &NewUdpCommandHandler::sig_VISCA_CMD,
+            signalBus, &CMD_Parser::sig_VISCA_CMD, Qt::QueuedConnection);
+    connect(this, &NewUdpCommandHandler::sig_J200_CMD,
+            signalBus, &CMD_Parser::sig_J200_CMD, Qt::QueuedConnection);
+    connect(this, &NewUdpCommandHandler::sig_MINI640_CMD,
+            signalBus, &CMD_Parser::sig_MINI640_CMD, Qt::QueuedConnection);
+}
+
+bool NewUdpCommandHandler::recognizesProtocol(const QByteArray &datagram)
+{
+    if (datagram.size() < 2)
+        return false;
+
+    const quint16 descriptor = readLe16(datagram.constData());
+    switch (descriptor)
+    {
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+    case 12:
+    case 15:
+    case 16:
+    case 17:
+    case 18:
+    case 19:
+    case 20:
+    case 21:
+    case 22:
+    case 23:
+    case 24:
+    case 25:
+    case 26:
+    case 27:
+    case 28:
+    case 40:
+    case 41:
+    case 42:
+        return true;
+    default:
+        return false;
+    }
+}
+
+void NewUdpCommandHandler::processDatagram(const QByteArray &datagram, const QString &source)
+{
     if (datagram.size() < HEADER_SIZE)
     {
         qWarning() << "[UDP protocol v2]" << source
                    << "datagram is shorter than the 12-byte header:" << datagram.size();
-        return false;
+        return;
     }
 
     const quint16 descriptor = readLe16(datagram.constData());
@@ -324,27 +228,177 @@ bool NewUdpProtocol::processDatagram(const QByteArray &datagram, const QString &
         qWarning() << "[UDP protocol v2]" << source
                    << "unknown descriptor or invalid payload size:"
                    << descriptor << payloadSize;
-        return false;
+        return;
     }
 
-    const QByteArray payload = datagram.mid(HEADER_SIZE);
+    const char *data = datagram.constData() + HEADER_SIZE;
     QString stubReason;
-    if (translateCommand(descriptor, payload, legacyPacket, stubReason))
+
+    switch (descriptor)
+    {
+    case 7:
+        if (payloadSize == 0)
+        {
+            stubReason = QStringLiteral("node-state response is not implemented");
+            break;
+        }
+        if (readLe16(data) != 2)
+        {
+            stubReason = QStringLiteral("only the local coordinate system is supported");
+            break;
+        }
+        emit sig_setControlSpeed(angle32ToDegrees(data + 2),
+                                 angle32ToDegrees(data + 6));
+        break;
+    case 8:
+        if (payloadSize == 0)
+        {
+            stubReason = QStringLiteral("node-information response is not implemented");
+            break;
+        }
+        if (readLe16(data) != 2)
+        {
+            stubReason = QStringLiteral("only the local coordinate system is supported");
+            break;
+        }
+        emit sig_setControlPositionAbs(angle32ToDegrees(data + 2),
+                                       angle32ToDegrees(data + 6));
+        break;
+    case 17:
+        emit sig_setDrivePositionMode(false, false, false, true);
+        break;
+    case 20:
+    case 21:
+        emit sig_MINI640_CMD(descriptor == 20 ? MINI640_COOLER_ON : MINI640_COOLER_OFF,
+                             0, 0.0f);
+        break;
+    case 24:
+    {
+        const quint16 channel = readLe16(data);
+        const quint16 value = readLe16(data + 2);
+        if (channel == 0)
+        {
+            if (value == 0)
+            {
+                emit sig_VISCA_CMD(TVCamera::FocusAutoOn, 0);
+                break;
+            }
+            if (value > 46000)
+            {
+                stubReason = QStringLiteral("TV focus value is outside the documented range");
+                break;
+            }
+            emit sig_VISCA_CMD(TVCamera::FocusPos, value);
+            break;
+        }
+        if (channel == 1)
+        {
+            if (value == 0)
+                break;
+            if (value != 1 && value != 2)
+            {
+                stubReason = QStringLiteral("TPV focal-length value must be 0, 1, or 2");
+                break;
+            }
+            emit sig_J200_CMD(J200_SET_SPEED, 127, 127);
+            emit sig_J200_CMD(value == 1 ? J200_ZOOM_OUT_CONT : J200_ZOOM_IN_CONT, 0, 0);
+            break;
+        }
+        stubReason = QStringLiteral("unknown video channel");
+        break;
+    }
+    case 25:
+    {
+        const quint16 channel = readLe16(data);
+        const quint16 value = readLe16(data + 2);
+        if (channel != 0)
+        {
+            stubReason = QStringLiteral("exposure control is available only for TV");
+            break;
+        }
+        if (value == 0)
+        {
+            emit sig_VISCA_CMD(TVCamera::AutoExpAuto, 0);
+            break;
+        }
+        if (value == 1)
+        {
+            stubReason = QStringLiteral("TV scan-auto exposure mode has no separate camera command");
+            break;
+        }
+        emit sig_VISCA_CMD(TVCamera::ShutterManual, value);
+        break;
+    }
+    case 26:
+    {
+        const quint8 channel = static_cast<quint8>(data[0]);
+        const quint8 gain = static_cast<quint8>(data[1]);
+        if (channel != 0)
+        {
+            stubReason = QStringLiteral("TPV gain control has no existing driver command");
+            break;
+        }
+        if (gain == 0)
+        {
+            stubReason = QStringLiteral("automatic TV gain has no existing camera command");
+            break;
+        }
+        if (gain > 8)
+        {
+            stubReason = QStringLiteral("manual TV gain must be in range 1..8");
+            break;
+        }
+        emit sig_VISCA_CMD(TVCamera::GainManual, gain);
+        break;
+    }
+    case 27:
+    {
+        const quint8 channel = static_cast<quint8>(data[0]);
+        const quint8 contrast = static_cast<quint8>(data[1]);
+        if (channel != 0 || contrast == 0 || contrast == 255)
+        {
+            stubReason = QStringLiteral("only manual TV contrast values 1..254 are supported");
+            break;
+        }
+        emit sig_VISCA_CMD(TVCamera::ContrastValue,
+                           static_cast<quint32>(contrast) * 0xFF);
+        break;
+    }
+    case 28:
+    {
+        const quint8 inversion = static_cast<quint8>(data[0]);
+        if (inversion > 1)
+        {
+            stubReason = QStringLiteral("video inversion must be 0 or 1");
+            break;
+        }
+        emit sig_MINI640_CMD(MINI640_SET_VIDEO_INV, inversion, 0.0f);
+        break;
+    }
+    case 40:
+    case 41:
+        emit sig_setStabilization(descriptor == 40);
+        break;
+    default:
+        stubReason = QStringLiteral("no safe mapping to an existing device command");
+        break;
+    }
+
+    if (stubReason.isEmpty())
     {
         qInfo() << "[UDP protocol v2]" << source << "message" << messageNumber
                 << commandName(descriptor, payloadSize)
-                << (legacyPacket.isEmpty() ? "no change requested" : "routed to legacy handler");
+                << "dispatched";
     }
     else
     {
         dispatchStub(descriptor, messageNumber, payloadSize, source, stubReason);
     }
-    return true;
 }
 
-void NewUdpProtocol::dispatchStub(const quint16 descriptor, const quint16 messageNumber,
-                                  const qsizetype payloadSize, const QString &source,
-                                  const QString &reason)
+void NewUdpCommandHandler::dispatchStub(const quint16 descriptor, const quint16 messageNumber,
+                                        const qsizetype payloadSize, const QString &source,
+                                        const QString &reason)
 {
     qWarning().noquote()
         << QStringLiteral("[UDP protocol v2] %1: descriptor %2 (%3), message %4, "

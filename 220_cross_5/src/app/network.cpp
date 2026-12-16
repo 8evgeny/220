@@ -3,7 +3,7 @@
 #include "telemetry.h"
 #include "cmd_parser.h"
 #include "settingsmanager.h"
-#include "new_udp_protocol.h"
+#include "new_udp_command_handler.h"
 #include <QScopedValueRollback>
 #include <QDateTime>
 
@@ -28,6 +28,7 @@ Network::Network(SettingsManager *sm, GST_Wrapper *gst_wrapper, QObject *parent)
     , m_gst_wrapper{gst_wrapper}
 {
     qDebug() << Q_FUNC_INFO << "Network";
+    m_newUdpCommandHandler = new NewUdpCommandHandler(&cmd_parser, this);
     initSocket();
 }
 
@@ -346,12 +347,9 @@ void Network::handleIncomingCommand(const QByteArray &packet, const QString &sou
 {
     // Новые сообщения приходят по UDP и имеют переменную длину. Старый
     // протокол (516 байт) оставляем на прежнем пути без изменений.
-    if (source.startsWith(QStringLiteral("UDP ")) && packet.size() != CMD_PACKET_SIZE) {
-        QByteArray legacyPacket;
-        if (NewUdpProtocol::processDatagram(packet, source, legacyPacket)
-            && !legacyPacket.isEmpty()) {
-            emit sig_checkCmd(legacyPacket);
-        }
+    if (source.startsWith(QStringLiteral("UDP "))
+        && NewUdpCommandHandler::recognizesProtocol(packet)) {
+        m_newUdpCommandHandler->processDatagram(packet, source);
         return;
     }
 

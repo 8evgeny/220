@@ -262,8 +262,8 @@ add_executable(qgst-goen220
     main.cpp
     cmd_parser.cpp
     cmd_parser.h
-    new_udp_protocol.cpp
-    new_udp_protocol.h
+    new_udp_command_handler.cpp
+    new_udp_command_handler.h
     main_app.cpp
     main_app.h
     network.cpp
