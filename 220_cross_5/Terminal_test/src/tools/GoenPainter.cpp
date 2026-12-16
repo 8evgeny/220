@@ -1,4 +1,4 @@
-#include "CorsairPainter.hpp"
+#include "GoenPainter.hpp"
 #include "videoregistrator.h"
 #include "tools/drawp.h"
 #include "tools/imgp.h"
@@ -10,7 +10,7 @@
 
 #include <QDebug>
 
-CorsairPainter::CorsairPainter(QObject *parent)
+GoenPainter::GoenPainter(QObject *parent)
     : QObject{parent}
     , m_disp_q_img(new QImage(CHANNEL_W, CHANNEL_H, QImage::Format_RGB888))
     , _video_record(false)
@@ -30,33 +30,33 @@ CorsairPainter::CorsairPainter(QObject *parent)
             [this]() {_alignmentCrossEn = VlxSettings::i().dispAlignmentCross();});
 }
 
-CorsairPainter::~CorsairPainter()
+GoenPainter::~GoenPainter()
 {
     delete m_disp_q_img;
     delete videoRegistrator;
 }
 
-void CorsairPainter::setFrameImage(cv::Mat img)
+void GoenPainter::setFrameImage(cv::Mat img)
 {
     m_image = img;
 }
 
-const QImage &CorsairPainter::outputQImage() const
+const QImage &GoenPainter::outputQImage() const
 {
     return *m_disp_q_img;
 }
 
-const QTransform &CorsairPainter::frameToDispTransform() const
+const QTransform &GoenPainter::frameToDispTransform() const
 {
     return m_frame_to_disp_tr;
 }
 
-const QSize &CorsairPainter::frameSize() const
+const QSize &GoenPainter::frameSize() const
 {
     return m_frame_size;
 }
 
-void CorsairPainter::video_record_switch()
+void GoenPainter::video_record_switch()
 {
     _video_record_mutex.lock();
     _video_record = !_video_record;
@@ -66,7 +66,7 @@ void CorsairPainter::video_record_switch()
     _video_record_mutex.unlock();
 }
 
-void CorsairPainter::video_record_off()
+void GoenPainter::video_record_off()
 {
     _video_record_mutex.lock();
     _video_record = false;
@@ -74,7 +74,7 @@ void CorsairPainter::video_record_off()
     _video_record_mutex.unlock();
 }
 
-void CorsairPainter::setTarget(bool en, int size, int id, bool fast)
+void GoenPainter::setTarget(bool en, int size, int id, bool fast)
 {
     target_en   = en;
     target_size = size;
@@ -82,41 +82,41 @@ void CorsairPainter::setTarget(bool en, int size, int id, bool fast)
     target_fast = fast;
 }
 
-void CorsairPainter::setGsp(const Controller::t_gsp &newGsp, double z_shift, bool GSPControlEnable)
+void GoenPainter::setGsp(const Controller::t_gsp &newGsp, double z_shift, bool GSPControlEnable)
 {
     _gsp = newGsp;
     z_shift_angle = z_shift;
     m_GSPControlEnable = GSPControlEnable;
 }
 
-void CorsairPainter::setCurrentChannelID(int32_t newCurrentChannelID, int32_t currIdChannelW, int32_t currIdChannelH)
+void GoenPainter::setCurrentChannelID(int32_t newCurrentChannelID, int32_t currIdChannelW, int32_t currIdChannelH)
 {
     m_currentChannelID = newCurrentChannelID;
     m_currIdChannelW = currIdChannelW;
     m_currIdChannelH = currIdChannelH;
 }
 
-void CorsairPainter::setShipPointer()
+void GoenPainter::setShipPointer()
 {
     drawp::draw_setShipPointer();
 }
-void CorsairPainter::setHelicopterPointer()
+void GoenPainter::setHelicopterPointer()
 {
     drawp::draw_setHelicopterPointer();
 }
 
-void CorsairPainter::writeVideoFrame(cv::Mat &frame)
+void GoenPainter::writeVideoFrame(cv::Mat &frame)
 {
     (*videoRegistrator) << frame;
 }
 
-void CorsairPainter::writeImage(cv::Mat &frame)
+void GoenPainter::writeImage(cv::Mat &frame)
 {
     videoRegistrator->save_image(frame);
     image_save_off();
 }
 
-void CorsairPainter::drawTracker(const AbstractChannel *channel, QPainter &p)
+void GoenPainter::drawTracker(const AbstractChannel *channel, QPainter &p)
 {
     drawp::draw_target(p, *m_disp_q_img, target_id, target_fast, target_en, target_size);
     // if(host_etld_en)
@@ -155,7 +155,7 @@ void CorsairPainter::drawTracker(const AbstractChannel *channel, QPainter &p)
     }
 }
 
-QTransform CorsairPainter::buildFrameToDispTransform(const cv::Mat &original, double digital_zoom, const QSize &dst_size, bool x_inv, bool y_inv)
+QTransform GoenPainter::buildFrameToDispTransform(const cv::Mat &original, double digital_zoom, const QSize &dst_size, bool x_inv, bool y_inv)
 {
     const int W0 = original.cols;
     const int H0 = original.rows;
@@ -205,7 +205,7 @@ QTransform CorsairPainter::buildFrameToDispTransform(const cv::Mat &original, do
     return inv * zoom * fit;
 }
 
-void CorsairPainter::sl_paint()
+void GoenPainter::sl_paint()
 {
     if(m_enable)
     {

@@ -1,7 +1,7 @@
 #include "vlx_settings.h"
 
 VlxSettings::VlxSettings()
-    : QSettings("VLX", "CorsairTerminal_")
+    : QSettings("VLX", "GoenTerminal_")
 {}
 
 

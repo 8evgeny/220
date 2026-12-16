@@ -1,5 +1,5 @@
-#ifndef CORSAIRSERVER_H
-#define CORSAIRSERVER_H
+#ifndef GOENSERVER_H
+#define GOENSERVER_H
 
 #include <mutex>
 
@@ -7,15 +7,15 @@ class UDPClient;
 
 #ifdef PCAP
 #include "socket/pcapserver.h"
-class CorsairServer : public PcapServer
+class GoenServer : public PcapServer
 #else
 #include "socket/udpserver.h"
-class CorsairServer : public UDPServer
+class GoenServer : public UDPServer
 #endif
 {
 public:
-    CorsairServer();
-    ~CorsairServer() override;
+    GoenServer();
+    ~GoenServer() override;
     uint8_t * rcv_cmd(int & data_length);
     uint8_t * rcv_frame(int & w, int & h, int & id, int & num);
     int get_frame_num() const {return frame_num;}
@@ -46,4 +46,4 @@ private:
     UDPClient *m_wslTransmetter{nullptr};
 };
 
-#endif // CORSAIRSERVER_H
+#endif // GOENSERVER_H

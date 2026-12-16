@@ -1,14 +1,14 @@
-#include "corsairtcpsocket.h"
+#include "goentcpsocket.h"
 
 #include <cstdint>
 #include <cstring>
 
-CorsairTcpSocket::CorsairTcpSocket()
+GoenTcpSocket::GoenTcpSocket()
 {
     memset(buffer, 0, UDP_CMD_LEN);
 }
 
-bool CorsairTcpSocket::send_cmd(const uint8_t * data, const int & data_length)
+bool GoenTcpSocket::send_cmd(const uint8_t * data, const int & data_length)
 {
     // TCP is a stream: the device splits it into UDP_CMD_LEN-byte frames,
     // so every command must occupy exactly 516 bytes with a zeroed tail.

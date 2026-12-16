@@ -17,7 +17,7 @@ class EthView;
 
 class Controller;
 
-class CorsairKeyFilter;
+class GoenKeyFilter;
 class Joystick;
 class Panel;
 
@@ -202,7 +202,7 @@ private:
     EthView *    _interfaceView{nullptr};
     Controller * _controller{nullptr};
 
-    CorsairKeyFilter* _keyfilter{nullptr};
+    GoenKeyFilter* _keyfilter{nullptr};
     Panel*            _panel{nullptr};
 
     TelemetryModel* _telemetryModel{nullptr};

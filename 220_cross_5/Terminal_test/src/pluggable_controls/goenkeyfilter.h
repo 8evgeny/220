@@ -1,13 +1,13 @@
-#ifndef CORSAIRKEYFILTER_H
-#define CORSAIRKEYFILTER_H
+#ifndef GOENKEYFILTER_H
+#define GOENKEYFILTER_H
 
 #include <QObject>
 
-class CorsairKeyFilter : public QObject
+class GoenKeyFilter : public QObject
 {
     Q_OBJECT
 public:
-    explicit CorsairKeyFilter(QObject * parent = nullptr);
+    explicit GoenKeyFilter(QObject * parent = nullptr);
 
 signals:
     void tvrgb_on();
@@ -98,4 +98,4 @@ private:
     double _z_inverted_koef;
 };
 
-#endif // CORSAIRKEYFILTER_H
+#endif // GOENKEYFILTER_H

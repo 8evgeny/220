@@ -1,5 +1,5 @@
-#ifndef CORSAIRPAINTER_HPP
-#define CORSAIRPAINTER_HPP
+#ifndef GOENPAINTER_HPP
+#define GOENPAINTER_HPP
 
 #include <opencv2/core/mat.hpp>
 
@@ -10,12 +10,12 @@
 class AbstractChannel;
 class VideoRegistrator;
 
-class CorsairPainter : public QObject
+class GoenPainter : public QObject
 {
     Q_OBJECT
 public:
-    explicit CorsairPainter(QObject *parent = nullptr);
-    ~CorsairPainter();
+    explicit GoenPainter(QObject *parent = nullptr);
+    ~GoenPainter();
     void setFrameImage(cv::Mat img);
     const QImage &outputQImage() const;
     const QTransform& frameToDispTransform() const;
@@ -106,7 +106,7 @@ private:
    // VideoRegistrator
    VideoRegistrator *videoRegistrator;
    const std::string PATH = "media";
-   const std::string FILE_NAME_PREFIX = "corsair";
+   const std::string FILE_NAME_PREFIX = "goen";
    const int VIDEO_REGISTRATOR_W     = 1920;
    const int VIDEO_REGISTRATOR_H     = 1080;
    const int VIDEO_REGISTRATOR_FPS   = 25;
@@ -135,4 +135,4 @@ private:
    bool m_zAngleRange180 { true };
 };
 
-#endif // CORSAIRPAINTER_HPP
+#endif // GOENPAINTER_HPP

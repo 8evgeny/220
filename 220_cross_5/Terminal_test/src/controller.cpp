@@ -19,7 +19,7 @@
 #include "device_parts/vlx/vlx_stream_channel.h"
 #include "device_parts/vlx/vlx_telemetry_channel.h"
 
-#include "tools/CorsairPainter.hpp"
+#include "tools/GoenPainter.hpp"
 #include "tools/imgp.h"
 #include "tools/drawp.h"
 
@@ -55,7 +55,7 @@ Controller::Controller(QObject *parent, DEV_TYPES dev_type)
     , _tracker_channel(0xFFu)
     , m_rdy_img{ new QImage(CHANNEL_W, CHANNEL_H, QImage::Format_RGB888)}
     , _img_ready(false)
-    , _painter{new CorsairPainter}
+    , _painter{new GoenPainter}
     // , m_painterThread{new QThread(this)}
 {
     // init gsp data
@@ -95,8 +95,8 @@ Controller::Controller(QObject *parent, DEV_TYPES dev_type)
     drawp::init_drawp();
 
     // m_painter->moveToThread(m_painterThread);
-    // connect(this, &Controller::sg_paint, m_painter, &CorsairPainter::sl_paint, /*Q*/t::ConnectionType(/*Qt::QueuedConnection |*/ Qt::UniqueConnection));
-    connect(_painter, &CorsairPainter::sg_ready, this, &Controller::sl_updateFrame, Qt::ConnectionType(/*Qt::QueuedConnection |*/ Qt::UniqueConnection));
+    // connect(this, &Controller::sg_paint, m_painter, &GoenPainter::sl_paint, /*Q*/t::ConnectionType(/*Qt::QueuedConnection |*/ Qt::UniqueConnection));
+    connect(_painter, &GoenPainter::sg_ready, this, &Controller::sl_updateFrame, Qt::ConnectionType(/*Qt::QueuedConnection |*/ Qt::UniqueConnection));
     // m_painterThread->start();
 }
 Controller::~Controller()

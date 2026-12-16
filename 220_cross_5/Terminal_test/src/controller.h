@@ -19,7 +19,7 @@ class ETLD;
 class CmdManager;
 class GSPController;
 class EthController;
-class CorsairPainter;
+class GoenPainter;
 
 class Controller : public QObject
 {
@@ -318,7 +318,7 @@ private:
     int32_t _mwirSensorStatus{1};
     // bool m_mwirDumpEn{false};
 
-    CorsairPainter *_painter{nullptr};
+    GoenPainter *_painter{nullptr};
     // QThread *m_painterThread{nullptr};
 };
 

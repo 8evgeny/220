@@ -14,13 +14,13 @@
 #include "tools/logger.h"
 Q_LOGGING_CATEGORY(logMWIRCtrl, "MWIRCtrl")
 
-#ifdef CORSAIR_SET_1
+#ifdef GOEN_SET_1
 #define AF_MODEL_CONFIG_NAME ("table/afmodel_swir_3.txt")
 #endif
-#ifdef CORSAIR_SET_2
+#ifdef GOEN_SET_2
 #define AF_MODEL_CONFIG_NAME ("table/afmodel_mwir_1.txt")
 #endif
-#ifdef CORSAIR_SET_3
+#ifdef GOEN_SET_3
 #define AF_MODEL_CONFIG_NAME ("table/afmodel_swir_2.txt")
 #endif
 

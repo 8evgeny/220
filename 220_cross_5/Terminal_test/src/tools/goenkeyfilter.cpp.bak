@@ -1,15 +1,15 @@
-#include "corsairkeyfilter.h"
+#include "goenkeyfilter.h"
 #include <QEvent>
 #include <QKeyEvent>
 
 #include "tools/logger.h"
 Q_LOGGING_CATEGORY(logKeyFilter, "KeyFilter")
 
-CorsairKeyFilter::CorsairKeyFilter(QObject * parent) :
+GoenKeyFilter::GoenKeyFilter(QObject * parent) :
     QObject(parent)
 {
 }
-bool CorsairKeyFilter::eventFilter(QObject *, QEvent * event)
+bool GoenKeyFilter::eventFilter(QObject *, QEvent * event)
 {
     if(event->type() == QEvent::KeyPress)
     {

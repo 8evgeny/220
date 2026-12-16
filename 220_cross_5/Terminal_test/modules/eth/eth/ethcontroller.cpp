@@ -1,8 +1,8 @@
 #include "ethcontroller.h"
 
-#include "corsairserver.h"
-#include "corsairclient.h"
-#include "corsairtcpsocket.h"
+#include "goenserver.h"
+#include "goenclient.h"
+#include "goentcpsocket.h"
 
 #include "tools/logger.h"
 Q_LOGGING_CATEGORY(logEthController, "EthController")
@@ -13,9 +13,9 @@ Q_LOGGING_CATEGORY(logEthController, "EthController")
 EthController::EthController()
 {
     Socket::init_sockets();
-    client = new CorsairClient();
-    tcpClient = new CorsairTcpSocket();
-    server = new CorsairServer();
+    client = new GoenClient();
+    tcpClient = new GoenTcpSocket();
+    server = new GoenServer();
     use_tcp = false;
 }
 EthController & EthController::inst()

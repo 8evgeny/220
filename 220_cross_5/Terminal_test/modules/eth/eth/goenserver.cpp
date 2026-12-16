@@ -1,18 +1,18 @@
-#include "corsairserver.h"
+#include "goenserver.h"
 
 #include "socket/udpclient.h"
 
 #include "tools/logger.h"
-Q_LOGGING_CATEGORY(logCorsairServer, "CorsairServer")
+Q_LOGGING_CATEGORY(logGoenServer, "GoenServer")
 
-#include "corsair_global.h"
+#include "goen_global.h"
 
 #define CMD_BUF_LEN     (1024)
 #define FRAME_BUF_W     (1920)
 #define FRAME_BUF_H     (1080)
 #define FRAME_BUF_LEN   (FRAME_BUF_W * FRAME_BUF_H)
 
-CorsairServer::CorsairServer():
+GoenServer::GoenServer():
 #ifdef PCAP
     PcapServer(),
 #else
@@ -40,7 +40,7 @@ CorsairServer::CorsairServer():
     // m_wslTransmetter->opn(SocketAddress(39379, src_ip), SocketAddress(dst_port, dst_ip));
 }
 
-CorsairServer::~CorsairServer()
+GoenServer::~GoenServer()
 {
     cls();
     m_wslTransmetter->cls();
@@ -54,7 +54,7 @@ CorsairServer::~CorsairServer()
     delete [] frame_buf;
     delete [] frame_rdy;
 }
-uint8_t * CorsairServer::rcv_cmd(int & data_length)
+uint8_t * GoenServer::rcv_cmd(int & data_length)
 {
     cmd_mutex.lock();
     if(!cmd_ready)
@@ -70,7 +70,7 @@ uint8_t * CorsairServer::rcv_cmd(int & data_length)
     cmd_mutex.unlock();
     return cmd_rdy;
 }
-uint8_t * CorsairServer::rcv_frame(int & w, int & h, int & id, int & num)
+uint8_t * GoenServer::rcv_frame(int & w, int & h, int & id, int & num)
 {
     frame_mutex.lock();
     if(!frame_ready)
@@ -90,7 +90,7 @@ uint8_t * CorsairServer::rcv_frame(int & w, int & h, int & id, int & num)
     return frame_rdy;
 }
 
-void CorsairServer::openMirror(const std::string src, const std::string dst)
+void GoenServer::openMirror(const std::string src, const std::string dst)
 {
     // std::string dst_ip = "172.27.251.53";
     // std::string src_ip = "172.27.240.1";
@@ -104,7 +104,7 @@ void CorsairServer::openMirror(const std::string src, const std::string dst)
     m_wslTransmetter->opn(SocketAddress(39379, src), SocketAddress(dst_port, dst));
 }
 
-void CorsairServer::handle(const SocketAddress &, const void * data, const int & data_length)
+void GoenServer::handle(const SocketAddress &, const void * data, const int & data_length)
 {
     static int num = 0;
     static int w = 0;

@@ -4,9 +4,9 @@
 #include <stdint.h>
 #include <string>
 
-class CorsairServer;
-class CorsairClient;
-class CorsairTcpSocket;
+class GoenServer;
+class GoenClient;
+class GoenTcpSocket;
 
 class EthController
 {
@@ -33,9 +33,9 @@ public:
     int get_frame_num() const;
 
 private:
-    CorsairServer * server;
-    CorsairClient * client;
-    CorsairTcpSocket * tcpClient;
+    GoenServer * server;
+    GoenClient * client;
+    GoenTcpSocket * tcpClient;
     bool use_tcp;
 };
 

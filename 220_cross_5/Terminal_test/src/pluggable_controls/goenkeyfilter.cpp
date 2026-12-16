@@ -1,11 +1,11 @@
-#include "corsairkeyfilter.h"
+#include "goenkeyfilter.h"
 #include <QEvent>
 #include <QKeyEvent>
 
 #include "tools/logger.h"
 Q_LOGGING_CATEGORY(logKeyFilter, "KeyFilter")
 
-CorsairKeyFilter::CorsairKeyFilter(QObject * parent) :
+GoenKeyFilter::GoenKeyFilter(QObject * parent) :
     QObject(parent),
     _write_dump{false},
     _x_inverted_koef{-1.},
@@ -13,7 +13,7 @@ CorsairKeyFilter::CorsairKeyFilter(QObject * parent) :
 {
 }
 
-bool CorsairKeyFilter::eventFilter(QObject *, QEvent * event)
+bool GoenKeyFilter::eventFilter(QObject *, QEvent * event)
 {
     if(event->type() == QEvent::KeyPress)
     {
@@ -266,12 +266,12 @@ bool CorsairKeyFilter::eventFilter(QObject *, QEvent * event)
     return false;
 }
 
-void CorsairKeyFilter::set_inverse_x(bool flag)
+void GoenKeyFilter::set_inverse_x(bool flag)
 {
     _x_inverted_koef = flag ? -1. : 1.;
 }
 
-void CorsairKeyFilter::set_inverse_z(bool flag)
+void GoenKeyFilter::set_inverse_z(bool flag)
 {
     _z_inverted_koef = flag ? -1. : 1.;
 }

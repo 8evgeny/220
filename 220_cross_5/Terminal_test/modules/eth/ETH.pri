@@ -18,9 +18,9 @@ INCLUDEPATH += $$PWD
 #--------------------------------------------------------------------------------------------------
 SOURCES += \
     $$PWD/eth/ethcontroller.cpp \
-    $$PWD/eth/corsairclient.cpp \
-    $$PWD/eth/corsairtcpsocket.cpp \
-    $$PWD/eth/corsairserver.cpp \
+    $$PWD/eth/goenclient.cpp \
+    $$PWD/eth/goentcpsocket.cpp \
+    $$PWD/eth/goenserver.cpp \
 #----- Socket
     $$PWD/eth/socket/socket.cpp \
     $$PWD/eth/socket/socketaddress.cpp \
@@ -33,10 +33,10 @@ SOURCES += \
 #--------------------------------------------------------------------------------------------------
 HEADERS += \
     $$PWD/eth/ethcontroller.h \
-    $$PWD/eth/corsairclient.h \
-    $$PWD/eth/corsairtcpsocket.h \
-    $$PWD/eth/corsairserver.h \
-    $$PWD/eth/corsair_global.h \
+    $$PWD/eth/goenclient.h \
+    $$PWD/eth/goentcpsocket.h \
+    $$PWD/eth/goenserver.h \
+    $$PWD/eth/goen_global.h \
 #----- Socket
     $$PWD/eth/socket/socket.h \
     $$PWD/eth/socket/socketaddress.h \

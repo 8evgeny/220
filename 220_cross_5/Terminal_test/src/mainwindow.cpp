@@ -22,7 +22,7 @@
 #include "controller.h"
 #include "device_parts/channel/abstractchannel.h"
 
-#include "pluggable_controls/corsairkeyfilter.h"
+#include "pluggable_controls/goenkeyfilter.h"
 #include "pluggable_controls/joystick.h"
 #include "pluggable_controls/panel.h"
 
@@ -575,7 +575,7 @@ void MainWindow::init_telemetry()
 }
 void MainWindow::init_keyfilter()
 {
-    _keyfilter = new CorsairKeyFilter(this);
+    _keyfilter = new GoenKeyFilter(this);
 
     installEventFilter(_keyfilter);
 

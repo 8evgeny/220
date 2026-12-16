@@ -5,9 +5,9 @@
 #include <map>
 #include <vector>
 
-//#define CORSAIR_SET_1
-#define CORSAIR_SET_2
-//#define CORSAIR_SET_3
+//#define GOEN_SET_1
+#define GOEN_SET_2
+//#define GOEN_SET_3
 
 class AutofocusModel
 {

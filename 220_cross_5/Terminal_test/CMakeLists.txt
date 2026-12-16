@@ -1,6 +1,20 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(CorsairTerminal VERSION 1.0 LANGUAGES CXX)
+project(GoenTerminal VERSION 1.0 LANGUAGES CXX)
+
+set(VLX_STREAM_TYPE "RTP" CACHE STRING "VLX transport for MPEG-TS streams")
+set_property(CACHE VLX_STREAM_TYPE PROPERTY STRINGS RTP SRT)
+string(TOUPPER "${VLX_STREAM_TYPE}" VLX_STREAM_TYPE_NORMALIZED)
+
+if(VLX_STREAM_TYPE_NORMALIZED STREQUAL "RTP")
+    set(VLX_STREAM_TYPE_DEFINITION VLX_STREAM_TYPE_RTP_MPEG_TS)
+elseif(VLX_STREAM_TYPE_NORMALIZED STREQUAL "SRT")
+    set(VLX_STREAM_TYPE_DEFINITION VLX_STREAM_TYPE_SRT_MPEG_TS)
+else()
+    message(FATAL_ERROR "VLX_STREAM_TYPE must be RTP or SRT (got '${VLX_STREAM_TYPE}').")
+endif()
+
+message(STATUS "VLX MPEG-TS transport: ${VLX_STREAM_TYPE_NORMALIZED}")
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -28,6 +42,15 @@ file(GLOB_RECURSE TERMINAL_SOURCES CONFIGURE_DEPENDS
     "${TERMINAL_ROOT}/modules/eth/eth/*.cpp"
 )
 list(FILTER TERMINAL_SOURCES EXCLUDE REGEX "/pcap[^/]*\\.cpp$")
+
+set(VLX_STREAM_SOURCES
+    "${TERMINAL_ROOT}/src/mainwindow.cpp"
+    "${TERMINAL_ROOT}/src/device_parts/vlx/vlx_stream_channel.cpp"
+    "${TERMINAL_ROOT}/src/device_parts/vlx/vlx_telemetry_channel.cpp"
+)
+set_source_files_properties(${VLX_STREAM_SOURCES} PROPERTIES
+    COMPILE_DEFINITIONS "${VLX_STREAM_TYPE_DEFINITION}"
+)
 
 set(QMV_SOURCES
     modules/QMV/qmv/qmvmodel.cpp
@@ -90,17 +113,17 @@ set(CMAKE_AUTOUIC_SEARCH_PATHS
     "${TERMINAL_ROOT}/modules/QMV"
 )
 
-add_executable(CorsairTerminalV
+add_executable(GoenTerminalV
     ${TERMINAL_SOURCES}
     ${TERMINAL_HEADERS}
     ${TERMINAL_FORMS}
     ${QMV_SOURCES}
     ${QMV_HEADERS}
-    resource/corsairterminal_resources.qrc
+    resource/goenterminal_resources.qrc
     modules/QMV/qmv_resources.qrc
 )
 
-target_include_directories(CorsairTerminalV PRIVATE
+target_include_directories(GoenTerminalV PRIVATE
     "${TERMINAL_ROOT}/src"
     "${TERMINAL_ROOT}/src/vlx_common"
     "${TERMINAL_ROOT}/modules/QMV"
@@ -109,14 +132,13 @@ target_include_directories(CorsairTerminalV PRIVATE
     ${OpenCV_INCLUDE_DIRS}
 )
 
-target_compile_definitions(CorsairTerminalV PRIVATE
+target_compile_definitions(GoenTerminalV PRIVATE
     QT_DEPRECATED_WARNINGS
     SUBJECT_PROJECT
     OMP_EN=1
     OMP_THR=8
     OPENCV4
     FFMPEG
-    VLX_STREAM_TYPE_RTP_MPEG_TS
 )
 
 if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 4)
@@ -142,7 +164,7 @@ set_target_properties(ETLD PROPERTIES
     MAP_IMPORTED_CONFIG_MINSIZEREL Release
 )
 
-target_link_libraries(CorsairTerminalV PRIVATE
+target_link_libraries(GoenTerminalV PRIVATE
     Qt6::Core
     Qt6::Gui
     Qt6::Widgets
@@ -161,4 +183,4 @@ file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/generated")
 file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/generated/version.h"
     "#ifndef VERSION_H\n#define VERSION_H\n#define BUILD_NUMBER \"${BUILD_NUMBER}\"\n#endif\n"
 )
-target_include_directories(CorsairTerminalV PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
+target_include_directories(GoenTerminalV PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")

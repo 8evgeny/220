@@ -1,5 +1,5 @@
-#ifndef CORSAIR_GLOBAL_H
-#define CORSAIR_GLOBAL_H
+#ifndef GOEN_GLOBAL_H
+#define GOEN_GLOBAL_H
 
 #include <cstdint>
 
@@ -40,4 +40,4 @@ typedef struct _vid_packet {
     uint8_t data[];
 } vid_packet;
 
-#endif // CORSAIR_GLOBAL_H
+#endif // GOEN_GLOBAL_H

@@ -1,12 +1,12 @@
-#include "corsairclient.h"
+#include "goenclient.h"
 
 #include <cstdint>
 #include <cstring>
-#include "corsair_global.h"
+#include "goen_global.h"
 
 #define UDP_BUFFER_LEN  (4096)
 
-CorsairClient::CorsairClient():
+GoenClient::GoenClient():
 #ifdef PCAP
     PcapClient(),
 #else
@@ -16,11 +16,11 @@ CorsairClient::CorsairClient():
 {
     memset(buffer, 0, UDP_BUFFER_LEN);
 }
-CorsairClient::~CorsairClient()
+GoenClient::~GoenClient()
 {
     delete [] buffer;
 }
-bool CorsairClient::send_cmd(const uint8_t * data, const int & data_length)
+bool GoenClient::send_cmd(const uint8_t * data, const int & data_length)
 {
     cmd_packet * packet = reinterpret_cast<cmd_packet *>(buffer);
     packet->preambule = 0;
