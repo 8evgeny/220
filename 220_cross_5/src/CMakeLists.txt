@@ -19,6 +19,7 @@ add_custom_target(copy_prebuild_dependencies ALL
 )
 
 option(GYRO_PLATFORM_HOST_ENABLE "Build with the host gyro platform" ON)
+option(newProtokol "Enable the new UDP command protocol" ON)
 
 find_package(Qt6 REQUIRED COMPONENTS Core SerialPort Network DBus)
 find_package(OpenCV REQUIRED)

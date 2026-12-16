@@ -16,7 +16,9 @@
 #include "settingsmanager.h"
 #include "autotrack_params.h"
 
+#ifdef NEW_PROTOCOL_ENABLED
 class NewUdpCommandHandler;
+#endif
 
 class Network : public QObject
 {
@@ -87,7 +89,9 @@ private:
     // ─── UDP ─────────────────────────────────────────────────────
     QUdpSocket  *socket        = nullptr;
     QUdpSocket  *udpSocketSend = nullptr;
+#ifdef NEW_PROTOCOL_ENABLED
     NewUdpCommandHandler *m_newUdpCommandHandler = nullptr;
+#endif
     QHostAddress dst_host;
     quint16      dst_port      = 0;
 

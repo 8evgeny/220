@@ -3,7 +3,9 @@
 #include "telemetry.h"
 #include "cmd_parser.h"
 #include "settingsmanager.h"
+#ifdef NEW_PROTOCOL_ENABLED
 #include "new_udp_command_handler.h"
+#endif
 #include <QScopedValueRollback>
 #include <QDateTime>
 
@@ -28,7 +30,9 @@ Network::Network(SettingsManager *sm, GST_Wrapper *gst_wrapper, QObject *parent)
     , m_gst_wrapper{gst_wrapper}
 {
     qDebug() << Q_FUNC_INFO << "Network";
+#ifdef NEW_PROTOCOL_ENABLED
     m_newUdpCommandHandler = new NewUdpCommandHandler(&cmd_parser, this);
+#endif
     initSocket();
 }
 
@@ -345,6 +349,7 @@ void Network::procAutotrackParamsSave()
 // ═══════════════════════════════════════════════════════════════════
 void Network::handleIncomingCommand(const QByteArray &packet, const QString &source)
 {
+#ifdef NEW_PROTOCOL_ENABLED
     // Новые сообщения приходят по UDP и имеют переменную длину. Старый
     // протокол (516 байт) оставляем на прежнем пути без изменений.
     if (source.startsWith(QStringLiteral("UDP "))
@@ -352,6 +357,7 @@ void Network::handleIncomingCommand(const QByteArray &packet, const QString &sou
         m_newUdpCommandHandler->processDatagram(packet, source);
         return;
     }
+#endif
 
     // Контракт запроса: ровно CMD_PACKET_SIZE (516) байт, код команды — msg->CODE.
     // AUTOTUNE_SET_PERIOD (0x41) несёт период в мс в ПЕРВОМ байте msg->PAYLOAD[0];

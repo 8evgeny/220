@@ -262,8 +262,6 @@ add_executable(qgst-goen220
     main.cpp
     cmd_parser.cpp
     cmd_parser.h
-    new_udp_command_handler.cpp
-    new_udp_command_handler.h
     main_app.cpp
     main_app.h
     network.cpp
@@ -286,6 +284,17 @@ add_executable(qgst-goen220
     ${J200_SOURCES}
     ${TRACK_SOURCES}
 )
+
+if(newProtokol)
+    target_sources(qgst-goen220 PRIVATE
+        new_udp_command_handler.cpp
+        new_udp_command_handler.h
+    )
+    target_compile_definitions(qgst-goen220 PRIVATE NEW_PROTOCOL_ENABLED)
+    message(STATUS "New UDP command protocol: enabled")
+else()
+    message(STATUS "New UDP command protocol: disabled (legacy only)")
+endif()
 
 target_include_directories(${PROJECT_NAME} PRIVATE
     ${GSTREAMER_INCLUDE_DIR}
