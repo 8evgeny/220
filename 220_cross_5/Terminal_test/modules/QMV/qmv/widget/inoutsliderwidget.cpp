@@ -47,7 +47,7 @@ bool InoutSliderWidget::eventFilter(QObject * watched, QEvent * event)
         if(event->type() == QEvent::Wheel)
         {
             QWheelEvent * we = static_cast<QWheelEvent *>(event);
-            if(we->delta() > 0) set_val(val->text().toInt() + small_step);
+            if(we->angleDelta().y() > 0) set_val(val->text().toInt() + small_step);
             else set_val(val->text().toInt() - small_step);
             set_clicked();
             return false;

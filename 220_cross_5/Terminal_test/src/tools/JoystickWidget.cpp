@@ -53,7 +53,7 @@ void JoystickWidget::mousePressEvent(QMouseEvent *event)
     switch (event->button()) {
         case Qt::LeftButton: {
             m_isLeftButtonPress = true;
-            QPointF point = event->localPos();
+            QPointF point = event->position();
 //            QPointF point = event->pos();
 //            QPointF point = event->position();
             m_x = point.x();
@@ -94,7 +94,7 @@ void JoystickWidget::mouseReleaseEvent(QMouseEvent *event)
 
 void JoystickWidget::mouseMoveEvent(QMouseEvent *event)
 {
-    QPointF point = event->localPos();
+    QPointF point = event->position();
 //    QPointF point = event->scenePosition();
     if(m_isLeftButtonPress) {
         m_x = point.x();

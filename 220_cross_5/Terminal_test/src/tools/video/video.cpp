@@ -246,7 +246,7 @@ bool Video::eventFilter(QObject *, QEvent * event)
     {
         QWheelEvent * we = dynamic_cast<QWheelEvent *>(event);
         Qt::KeyboardModifiers kbm = we->modifiers();
-        int d = we->delta();
+        int d = we->angleDelta().y();
         if(kbm & Qt::ControlModifier) // scale
         {
 //            if(d < 0)

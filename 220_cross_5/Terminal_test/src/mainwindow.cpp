@@ -63,9 +63,6 @@
 #include "tools/JoystickWidget.hpp"
 #include "tools/gsp_initialization.h"
 
-#include <QDesktopWidget>
-#include <QScreen>
-
 #include "tools/logger.h"
 Q_LOGGING_CATEGORY(logMainWindow, "MainWindow")
 
@@ -1205,7 +1202,7 @@ void MainWindow::full_screen()
 //            _ui->left->show();
         _ui->right->show();
         _ui->bot->show();
-        _ui->main_layout->setMargin(2);
+        _ui->main_layout->setContentsMargins(2, 2, 2, 2);
         _ui->main_layout->setSpacing(2);
         _ui->video_view->full_screen(false);
         qInfo(logMainWindow(), "full_screen: Off");
@@ -1220,7 +1217,7 @@ void MainWindow::full_screen()
         serviceCmdTurnOff();
         _ui->right->hide();
         _ui->bot->hide();
-        _ui->main_layout->setMargin(0);
+        _ui->main_layout->setContentsMargins(0, 0, 0, 0);
         _ui->main_layout->setSpacing(0);
         _ui->video_view->full_screen(true);
         qInfo(logMainWindow(), "full_screen: On");

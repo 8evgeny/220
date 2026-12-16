@@ -537,9 +537,9 @@ namespace drawp
                 {
                     // КРАСНЫЙ
                     if(is_valid_range) {
-                        s.sprintf(str_radiation, rangefinder_range_printed);
+                        s = QString::asprintf(str_radiation, rangefinder_range_printed);
                     } else {
-                        s.sprintf(str_radiation_faill);
+                        s = QString::fromUtf8(str_radiation_faill);
                     }
                     currentTextBrush = TEXT_BRUSH_RED;
                     uint32_t posX = disp_img.width() - img_laser_radiation.width() - PADDING_RIGHT;
@@ -552,9 +552,9 @@ namespace drawp
                     {
                         // ЗЕЛЕНЫЙ
                         if(is_valid_range) {
-                            s.sprintf(str_single, rangefinder_range_printed);
+                            s = QString::asprintf(str_single, rangefinder_range_printed);
                         } else {
-                            s.sprintf(str_single_faill);
+                            s = QString::fromUtf8(str_single_faill);
                         }
                         currentTextBrush = TEXT_BRUSH_GREEN;
                         uint32_t posX = disp_img.width() - img_laser_on.width() - PADDING_RIGHT;
@@ -564,9 +564,9 @@ namespace drawp
                     {
                         // ЗЕЛЕНЫЙ
                         if(is_valid_range) {
-                            s.sprintf(str_point, rangefinder_range_printed);
+                            s = QString::asprintf(str_point, rangefinder_range_printed);
                         } else {
-                            s.sprintf(str_point_faill);
+                            s = QString::fromUtf8(str_point_faill);
                         }
                         currentTextBrush = TEXT_BRUSH_GREEN;
                         uint32_t posX = disp_img.width() - img_laser_on.width() - PADDING_RIGHT;
@@ -578,7 +578,7 @@ namespace drawp
             {
                 // ЖЕЛТЫЙ
                 currentTextBrush = TEXT_BRUSH_YELLOW;
-                s.sprintf(str_power_on);
+                s = QString::fromUtf8(str_power_on);
                 uint32_t posX = disp_img.width() - img_laser_waiting.width() - PADDING_RIGHT;
                 p.drawImage(posX, posY_laser_img, img_laser_waiting);
             }
@@ -588,9 +588,9 @@ namespace drawp
             // СИНИЙ
             currentTextBrush = TEXT_BRUSH_YELLOW;
             if(is_valid_range) {
-                s.sprintf(str_cooling, rangefinder_range_printed);
+                s = QString::asprintf(str_cooling, rangefinder_range_printed);
             } else {
-                s.sprintf(str_cooling_faill);
+                s = QString::fromUtf8(str_cooling_faill);
             }
             uint32_t posX = disp_img.width() - img_laser_cooling.width() - PADDING_RIGHT;
             p.drawImage(posX, posY_laser_img, img_laser_cooling);
@@ -600,7 +600,7 @@ namespace drawp
             // СЕРЫЙ
             uint32_t posX = disp_img.width() - img_laser_off.width() - PADDING_RIGHT;
             p.drawImage(posX, posY_laser_img, img_laser_off);
-            s.sprintf("");
+            s.clear();
 //            p.setBrush(QBrush(Qt::yellow, Qt::SolidPattern));
 //            s.sprintf(str_power_off);
         }
@@ -762,7 +762,7 @@ namespace drawp
 
         /** BRIGHTNESS */
         QString s_b;
-        s_b.sprintf("%i", brightness);
+        s_b = QString::asprintf("%i", brightness);
         uint32_t posX_brightness = disp_img.width() - _brightness.width() - PADDING_RIGHT;
         p.drawImage(posX_brightness, posY_brightness, _brightness);
         pixelsWide = fm.horizontalAdvance(s_b);
@@ -772,7 +772,7 @@ namespace drawp
 
         /** CONTRAST */
         QString s_c;
-        s_c.sprintf("%.2f", contrast);
+        s_c = QString::asprintf("%.2f", contrast);
         uint32_t posX_contrast = disp_img.width() - _contrast.width() - PADDING_RIGHT;
         p.drawImage(posX_contrast, posY_contrast, _contrast);
         pixelsWide = fm.horizontalAdvance(s_c);
@@ -835,7 +835,7 @@ namespace drawp
         p.setBrush(Qt::NoBrush);
         p.setPen(Qt::NoPen);
         QString s;
-        s.sprintf("%.2f", field_angle);
+        s = QString::asprintf("%.2f", field_angle);
         s = QString("%1%2").arg(s).arg(QString::fromUtf8("\xC2\xB0"));
 
         p.setBrush(TEXT_BRUSH);

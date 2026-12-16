@@ -1,15 +1,26 @@
-Запускаем Docker контейнер   Docker/start.sh
+Актуальная сборка (CMake, Qt 6; Linux)
 
-внутри контейнера mkdir build && cd build
+Из папки Terminal_test:
+
+cmake -S . -B build -DCMAKE_PREFIX_PATH="$HOME/Qt/6.7.3/gcc_64"
+cmake --build build --parallel 4
+
+Для запуска: ./build/CorsairTerminalV
+
+Нужны Qt 6 (Core, Gui, Widgets, Network, SerialPort), OpenCV 4, FFmpeg,
+SDL2, OpenMP и поставляемые в проекте библиотеки ETLD.
+
+Старый Docker/qmake способ ниже оставлен как справочный; он не является
+актуальной конфигурацией Qt 6.
+
+Старый Docker/qmake способ
+
+Запускаем Docker контейнер Docker/start.sh
+
+Внутри контейнера:
+mkdir build && cd build
 qmake ..
-
-После этого в папке build создан Makefile
 make -j12
 
-далее копируем библиотеки необходимые для работы 
+Старый способ копирования библиотек:
 docker cp -L buildCorsair:/lib ./lib_for_start
-
-Удаляем несовместимую версию libc
-rm -rf lib_for_start/lib/x86_64-linux-gnu/libc.so.6
-
-Работает но падает - оставляю вариант Docker
