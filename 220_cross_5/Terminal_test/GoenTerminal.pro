@@ -260,11 +260,13 @@ include(modules/eth/ETH.pri)
 SOURCES += \
     src/device_parts/cmd/cmd.cpp \
     src/device_parts/cmd/cmdmanager.cpp \
+    src/device_parts/cmd/new_udp_command_encoder.cpp \
     src/device_parts/cmd/telemetry.cpp \
     src/device_parts/cmd/packet.cpp
 HEADERS += \
     src/device_parts/cmd/cmd.h \
     src/device_parts/cmd/cmdmanager.h \
+    src/device_parts/cmd/new_udp_command_encoder.h \
     src/device_parts/cmd/telemetry.h \
     src/device_parts/cmd/packet.h
 #---------------------------------------------------------------------------

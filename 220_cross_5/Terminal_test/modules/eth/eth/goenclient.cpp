@@ -28,3 +28,8 @@ bool GoenClient::send_cmd(const uint8_t * data, const int & data_length)
     memcpy(packet->data, data, size_t(data_length));
     return send(buffer, UDP_CMD_LEN);
 }
+
+bool GoenClient::send_datagram(const uint8_t * data, const int & data_length)
+{
+    return send(data, data_length);
+}

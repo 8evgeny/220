@@ -13,6 +13,7 @@ public:
     GoenClient();
     ~GoenClient() override;
     bool send_cmd(const uint8_t * data, const int & data_length);
+    bool send_datagram(const uint8_t * data, const int & data_length);
 private:
     uint8_t * buffer;
 };

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(GoenTerminal VERSION 1.0 LANGUAGES CXX)
+project(GoenTerminal_Legasy VERSION 1.0 LANGUAGES CXX)
 
 set(VLX_STREAM_TYPE "RTP" CACHE STRING "VLX transport for MPEG-TS streams")
 set_property(CACHE VLX_STREAM_TYPE PROPERTY STRINGS RTP SRT)

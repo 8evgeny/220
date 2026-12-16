@@ -27,6 +27,7 @@ public:
     bool is_started();
 
     bool send_cmd(const uint8_t * data, const int & data_length);
+    bool send_protocol_datagram(const uint8_t * data, const int & data_length);
 
     uint8_t * rcv_cmd(int & data_length);
     uint8_t * rcv_frame(int & w, int & h, int & id, int & num);

@@ -105,6 +105,11 @@ bool EthController::send_cmd(const uint8_t * data, const int & data_length)
     if(use_tcp) return tcpClient->send_cmd(data, data_length);
     return client->send_cmd(data, data_length);
 }
+bool EthController::send_protocol_datagram(const uint8_t * data, const int & data_length)
+{
+    if(use_tcp) return false;
+    return client->send_datagram(data, data_length);
+}
 uint8_t * EthController::rcv_cmd(int & len)
 {
     return server->rcv_cmd(len);

@@ -1,5 +1,6 @@
 #include "cmdmanager.h"
 #include "eth/ethcontroller.h"
+#include "new_udp_command_encoder.h"
 
 #include "tools/logger.h"
 
@@ -9,9 +10,6 @@
 #include <QDateTime>
 
 Q_LOGGING_CATEGORY(logCmdManager, "CmdManager")
-
-#define BUFFER_LEN (512)
-static uint8_t buffer[BUFFER_LEN];
 
 CmdManager::CmdManager(QObject * parent) :
     QObject(parent)
@@ -27,20 +25,24 @@ bool CmdManager::rcv_cmd(Packet & res)
 }
 void CmdManager::request(Packet & req)
 {
-    static uint32_t cnt = 0;
-//    QString s;
-//    s.sprintf("request[ %u ]: { ID[ 0x%x ]DATA_LEN[ %u ]DATA[ ", cnt, req.get_id(), req.get_data_len());
-//    uint32_t data_len;
-//    uint8_t * data = req.get_data(data_len);
-//    for(uint32_t i = 0; i < data_len; ++i)
-//    {
-//        s += QString("0x") + QString::number(data[i], 16) + QString(", ");
-//    }
-//    s += QString("] }");
-//    qInfo(logCmdManager(), s.toStdString().c_str());
-    uint32_t buffer_len = req.to_buffer(buffer);
-    ethController->send_cmd(buffer, buffer_len);
-    ++cnt;
+    const auto *command = dynamic_cast<const Cmd *>(&req);
+    if (command == nullptr) {
+        qWarning(logCmdManager()) << "Request is not supported by the new UDP protocol";
+        return;
+    }
+
+    QByteArray datagram;
+    QString error;
+    if (!NewUdpCommandEncoder::encode(*command, datagram, error)) {
+        qWarning(logCmdManager()) << "Command dropped:" << error;
+        return;
+    }
+
+    if (!ethController->send_protocol_datagram(
+            reinterpret_cast<const uint8_t *>(datagram.constData()), datagram.size())) {
+        qWarning(logCmdManager()) << "Failed to send new-protocol UDP datagram; "
+                                     "check that TCP transport is disabled";
+    }
 }
 void CmdManager::vdb_read_request(const uint8_t dst_board, const uint8_t dst_reg, const uint16_t length)
 {
