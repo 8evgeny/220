@@ -9,18 +9,6 @@ constexpr qsizetype HEADER_SIZE = 12;
 constexpr qsizetype LEGACY_PACKET_SIZE = 516;
 constexpr qsizetype LEGACY_PAYLOAD_OFFSET = 16;
 
-enum LegacyCommand : quint16 {
-    LEGACY_AUTOFOCUS = 0x02,
-    LEGACY_MAN_ZOOM_IN = 0x03,
-    LEGACY_MAN_ZOOM_OUT = 0x04,
-    LEGACY_MAN_FOCUS_POSITION = 0x1B,
-    LEGACY_PARK = 0x22,
-    LEGACY_STABILIZATION = 0x21,
-    LEGACY_SET_ABSOLUTE_ANGLE_DEG = 0xA2,
-    LEGACY_SET_SPEED_DEG = 0xA7,
-    LEGACY_PROCESSING_CONTRAST = 0x4B
-};
-
 quint16 readLe16(const char *data)
 {
     const auto low = static_cast<quint8>(data[0]);
@@ -70,22 +58,38 @@ float angle32ToDegrees(const char *data)
 
 bool hasValidPayloadSize(const quint16 descriptor, const qsizetype size)
 {
-    switch (descriptor) {
-    case 3:  return size == 2;
-    case 4:  return size == 0 || size == 2;  // Node ready / set operating mode
-    case 5:  return size == 0;
-    case 6:  return size == 18;
-    case 7:  return size == 0 || size == 10;  // Request state / angular rates
-    case 8:  return size == 0 || size == 10;  // Request node info / move to angles
-    case 9:  return size == 0;
-    case 10: return size == 2;
-    case 11: return size == 5;
-    case 12: return size == 4;
-    case 15: return size == 0;
-    case 16: return size == 0;
-    case 17: return size == 0;
-    case 18: return size == 8;
-    case 19: return size == 4;
+    switch (descriptor)
+    {
+    case 3:
+        return size == 2;
+    case 4:
+        return size == 0 || size == 2;
+    case 5:
+        return size == 0;
+    case 6:
+        return size == 18;
+    case 7:
+        return size == 0 || size == 10;
+    case 8:
+        return size == 0 || size == 10;
+    case 9:
+        return size == 0;
+    case 10:
+        return size == 2;
+    case 11:
+        return size == 5;
+    case 12:
+        return size == 4;
+    case 15:
+        return size == 0;
+    case 16:
+        return size == 0;
+    case 17:
+        return size == 0;
+    case 18:
+        return size == 8;
+    case 19:
+        return size == 4;
     case 20:
     case 21:
     case 22:
@@ -109,134 +113,193 @@ bool hasValidPayloadSize(const quint16 descriptor, const qsizetype size)
 
 const char *commandName(const quint16 descriptor, const qsizetype payloadSize)
 {
-    switch (descriptor) {
-    case 3:  return "set optical filter";
-    case 4:  return payloadSize == 0 ? "set node ready" : "set operating mode";
-    case 5:  return "ambiguous descriptor: start node / enter stabilization";
-    case 6:  return "track by angles and angular rates";
-    case 7:  return payloadSize == 0 ? "request node state" : "track by angular rates";
-    case 8:  return payloadSize == 0 ? "request node information" : "move to angles";
-    case 9:  return "request diagnostics";
-    case 10: return "change field of view";
-    case 11: return "measure distance";
-    case 12: return "window heater";
-    case 15: return "request device state";
-    case 16: return "calibrate thermal sensor";
-    case 17: return "transport position";
-    case 18: return "set parameter";
-    case 19: return "request parameter";
-    case 20: return "enable thermal sensor";
-    case 21: return "disable thermal sensor";
-    case 22: return "UAS control";
-    case 23: return "request boresight coordinates";
-    case 24: return "set focal length";
-    case 25: return "set exposure";
-    case 26: return "set sensor gain";
-    case 27: return "set contrast";
-    case 28: return "invert thermal video";
-    case 40: return "enable stabilization";
-    case 41: return "disable stabilization";
-    case 42: return "request stabilization state";
-    default: return "unknown";
+    switch (descriptor)
+    {
+    case 3:
+        return "set optical filter";
+    case 4:
+        return (payloadSize == 0) ? "set node ready" : "set operating mode";
+    case 5:
+        return "ambiguous descriptor: start node / enter stabilization";
+    case 6:
+        return "track by angles and angular rates";
+    case 7:
+        return (payloadSize == 0) ? "request node state" : "track by angular rates";
+    case 8:
+        return (payloadSize == 0) ? "request node information" : "move to angles";
+    case 9:
+        return "request diagnostics";
+    case 10:
+        return "change field of view";
+    case 11:
+        return "measure distance";
+    case 12:
+        return "window heater";
+    case 15:
+        return "request device state";
+    case 16:
+        return "calibrate thermal sensor";
+    case 17:
+        return "transport position";
+    case 18:
+        return "set parameter";
+    case 19:
+        return "request parameter";
+    case 20:
+        return "enable thermal sensor";
+    case 21:
+        return "disable thermal sensor";
+    case 22:
+        return "UAS control";
+    case 23:
+        return "request boresight coordinates";
+    case 24:
+        return "set focal length";
+    case 25:
+        return "set exposure";
+    case 26:
+        return "set sensor gain";
+    case 27:
+        return "set contrast";
+    case 28:
+        return "invert thermal video";
+    case 40:
+        return "enable stabilization";
+    case 41:
+        return "disable stabilization";
+    case 42:
+        return "request stabilization state";
+    default:
+        return "unknown";
     }
 }
 
 bool translateCommand(const quint16 descriptor, const QByteArray &payload,
                       QByteArray &legacyPacket, QString &stubReason)
 {
+    qint32 ret = -1;
     const char *data = payload.constData();
-    switch (descriptor) {
-    case 7: {
-        if (payload.size() == 0) {
+    switch (descriptor)
+    {
+    case 7:
+    {
+        if (payload.size() == 0)
+        {
             stubReason = QStringLiteral("node-state response is not implemented");
-            return false;
+            break;
         }
-        if (readLe16(data) != 2) {
+        if (readLe16(data) != 2)
+        {
             stubReason = QStringLiteral("only the local coordinate system is supported");
-            return false;
+            break;
         }
         legacyPacket = makeLegacyPacket(LEGACY_SET_SPEED_DEG);
         writeFloatLe(legacyPacket, LEGACY_PAYLOAD_OFFSET, angle32ToDegrees(data + 2));
         writeFloatLe(legacyPacket, LEGACY_PAYLOAD_OFFSET + 4, angle32ToDegrees(data + 6));
-        return true;
+        ret = 0;
+        break;
     }
-    case 8: {
-        if (payload.size() == 0) {
+    case 8:
+    {
+        if (payload.size() == 0)
+        {
             stubReason = QStringLiteral("node-information response is not implemented");
-            return false;
+            break;
         }
-        if (readLe16(data) != 2) {
+        if (readLe16(data) != 2)
+        {
             stubReason = QStringLiteral("only the local coordinate system is supported");
-            return false;
+            break;
         }
         legacyPacket = makeLegacyPacket(LEGACY_SET_ABSOLUTE_ANGLE_DEG);
         writeFloatLe(legacyPacket, LEGACY_PAYLOAD_OFFSET, angle32ToDegrees(data + 2));
         writeFloatLe(legacyPacket, LEGACY_PAYLOAD_OFFSET + 4, angle32ToDegrees(data + 6));
-        return true;
+        ret = 0;
+        break;
     }
     case 17:
         legacyPacket = makeLegacyPacket(LEGACY_PARK);
-        return true;
+        ret = 0;
+        break;
     case 20:
     case 21:
         legacyPacket = makeLegacyPacket(descriptor == 20 ? 1 : 0, 0x090C);
-        return true;
-    case 24: {
+        ret = 0;
+        break;
+    case 24:
+    {
         const quint16 channel = readLe16(data);
         const quint16 value = readLe16(data + 2);
-        if (channel == 0) {
-            if (value == 0) {
+        if (channel == 0)
+        {
+            if (value == 0)
+            {
                 legacyPacket = makeLegacyPacket(LEGACY_AUTOFOCUS);
                 legacyPacket[LEGACY_PAYLOAD_OFFSET] = 0;
-                return true;
+                ret = 0;
+                break;
             }
-            if (value > 46000) {
+            if (value > 46000)
+            {
                 stubReason = QStringLiteral("TV focus value is outside the documented range");
-                return false;
+                break;
             }
             legacyPacket = makeLegacyPacket(LEGACY_MAN_FOCUS_POSITION);
             legacyPacket[LEGACY_PAYLOAD_OFFSET] = 0;
             writeLe16(legacyPacket, LEGACY_PAYLOAD_OFFSET + 1, value);
-            return true;
+            ret = 0;
+            break;
         }
-        if (channel == 1) {
+        if (channel == 1)
+        {
             if (value == 0)
-                return true;
-            if (value != 1 && value != 2) {
+            {
+                ret = 0;
+                break;
+            }
+            if (value != 1 && value != 2)
+            {
                 stubReason = QStringLiteral("TPV focal-length value must be 0, 1, or 2");
-                return false;
+                break;
             }
             legacyPacket = makeLegacyPacket(
                 value == 1 ? LEGACY_MAN_ZOOM_IN : LEGACY_MAN_ZOOM_OUT);
             legacyPacket[LEGACY_PAYLOAD_OFFSET] = 3;
             legacyPacket[LEGACY_PAYLOAD_OFFSET + 1] = 7;
-            return true;
+            ret = 0;
+            break;
         }
         stubReason = QStringLiteral("unknown video channel");
-        return false;
+        break;
     }
-    case 27: {
+    case 27:
+    {
         const quint8 channel = static_cast<quint8>(data[0]);
         const quint8 contrast = static_cast<quint8>(data[1]);
-        if (channel != 0 || contrast == 0 || contrast == 255) {
+        if (channel != 0 || contrast == 0 || contrast == 255)
+        {
             stubReason = QStringLiteral("only manual TV contrast values 1..254 are supported");
-            return false;
+            break;
         }
         legacyPacket = makeLegacyPacket(LEGACY_PROCESSING_CONTRAST);
         legacyPacket[LEGACY_PAYLOAD_OFFSET] = 0;
         writeLe16(legacyPacket, LEGACY_PAYLOAD_OFFSET + 1,
                   static_cast<quint16>(contrast) * 0xFF);
-        return true;
+        ret = 0;
+        break;
     }
     case 40:
     case 41:
         legacyPacket = makeLegacyPacket(LEGACY_STABILIZATION);
         legacyPacket[LEGACY_PAYLOAD_OFFSET] = descriptor == 40 ? 1 : 0;
-        return true;
+        ret = 0;
+        break;
     default:
         stubReason = QStringLiteral("no safe mapping to an existing device command");
-        return false;
+        break;
     }
+
+    return (ret == 0);
 }
 
 } // namespace
@@ -245,7 +308,8 @@ bool NewUdpProtocol::processDatagram(const QByteArray &datagram, const QString &
                                      QByteArray &legacyPacket)
 {
     legacyPacket.clear();
-    if (datagram.size() < HEADER_SIZE) {
+    if (datagram.size() < HEADER_SIZE)
+    {
         qWarning() << "[UDP protocol v2]" << source
                    << "datagram is shorter than the 12-byte header:" << datagram.size();
         return false;
@@ -255,7 +319,8 @@ bool NewUdpProtocol::processDatagram(const QByteArray &datagram, const QString &
     const quint16 messageNumber = readLe16(datagram.constData() + 2);
     const qsizetype payloadSize = datagram.size() - HEADER_SIZE;
 
-    if (!hasValidPayloadSize(descriptor, payloadSize)) {
+    if (!hasValidPayloadSize(descriptor, payloadSize))
+    {
         qWarning() << "[UDP protocol v2]" << source
                    << "unknown descriptor or invalid payload size:"
                    << descriptor << payloadSize;
@@ -264,11 +329,14 @@ bool NewUdpProtocol::processDatagram(const QByteArray &datagram, const QString &
 
     const QByteArray payload = datagram.mid(HEADER_SIZE);
     QString stubReason;
-    if (translateCommand(descriptor, payload, legacyPacket, stubReason)) {
+    if (translateCommand(descriptor, payload, legacyPacket, stubReason))
+    {
         qInfo() << "[UDP protocol v2]" << source << "message" << messageNumber
                 << commandName(descriptor, payloadSize)
                 << (legacyPacket.isEmpty() ? "no change requested" : "routed to legacy handler");
-    } else {
+    }
+    else
+    {
         dispatchStub(descriptor, messageNumber, payloadSize, source, stubReason);
     }
     return true;

@@ -86,7 +86,7 @@ void SerialPort::sendData( const QByteArray data)
     // сохраняется (каждый вызов write() добавляет в буфер целиком).
     const qint64 written = m_pSerialPort->write( data);
 
-    qDebug().noquote() << QByteArray("write - 0x") + data.toHex();
+    // qDebug().noquote() << QByteArray("write - 0x") + data.toHex();
 
     if( written < 0)
     {
@@ -125,7 +125,7 @@ void SerialPort::readyRead()
 {
     const QByteArray data = m_pSerialPort->readAll();
 
-    qDebug().noquote() << QByteArray("read - 0x") + data.toHex();
+    // qDebug().noquote() << QByteArray("read - 0x") + data.toHex();
 
     if( data.size() < 1)
         return;
