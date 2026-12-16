@@ -12,6 +12,12 @@
 #include <QPointer>
 #include <QThread>
 
+#ifndef VLX_RAW_TV_WIDTH
+#define VLX_RAW_TV_WIDTH 1920
+#define VLX_RAW_TV_HEIGHT 1080
+#define VLX_RAW_IR_WIDTH 640
+#define VLX_RAW_IR_HEIGHT 512
+#endif
 
 //==========================================
 
@@ -108,18 +114,32 @@ void VlxStreamChannel::parse_raw_img(cv::Mat_<uint8_t> raw_img)
 
 Vlx::Av::InputDemuxerPtr VlxStreamChannel::demuxer()
 {
-
-#if defined(VLX_STREAM_TYPE_RTP_MPEG_TS)
+#if defined(VLX_STREAM_TYPE_RTP_RAW)
+    return demuxer(VlxSettings::i().networkPort(),
+                   VLX_RAW_TV_WIDTH, VLX_RAW_TV_HEIGHT);
+#elif defined(VLX_STREAM_TYPE_RTP_MPEG_TS)
     return Vlx::Av::inputDemuxer(Vlx::Av::StreamType::RtpMpegTs, VlxSettings::i().networkPort());
 #elif defined(VLX_STREAM_TYPE_SRT_MPEG_TS)
     return Vlx::Av::inputDemuxer(Vlx::Av::StreamType::SrtMpegTs, VlxSettings::i().networkPort());
 #endif
+}
 
+Vlx::Av::InputDemuxerPtr VlxStreamChannel::demuxer(quint16 port, int width, int height)
+{
+    return Vlx::Av::inputRawRtpDemuxer(port, width, height);
 }
 
 void VlxStreamChannel::initialization()
 {
+#if defined(VLX_STREAM_TYPE_RTP_RAW)
+    const bool isIrStream = (name() == CHANNEL_NAME_VLX_STREAM_2);
+    const quint16 port = VlxSettings::i().networkPort() + (isIrStream ? 2 : 0);
+    m_i->idmx = demuxer(port,
+                        isIrStream ? VLX_RAW_IR_WIDTH : VLX_RAW_TV_WIDTH,
+                        isIrStream ? VLX_RAW_IR_HEIGHT : VLX_RAW_TV_HEIGHT);
+#else
     m_i->idmx = demuxer();
+#endif
     auto idmx = m_i->idmx.toStrongRef();
     if (idmx == nullptr) {
         qWarning() << "Unable to get an Vlx::Av::inputDemuxer";
@@ -202,11 +222,15 @@ void VlxStreamChannel::onInputDemuxerStateChanged()
     if (idmx->state() == Vlx::Av::InputDemuxer::State::Receiving) {
         qDebug() << show_name() << "Streams available:" << idmx->streamsAvailable();
 
+#if defined(VLX_STREAM_TYPE_RTP_RAW)
+        m_i->stream = idmx->getStreamByIdx(0);
+#else
         if (name() == CHANNEL_NAME_VLX_STREAM_1) {
             m_i->stream = idmx->getStreamByPid(VlxSettings::i().vstream1Pid());
         } else {
             m_i->stream = idmx->getStreamByPid(VlxSettings::i().vstream2Pid());
         }
+#endif
 
         if (auto s = m_i->stream.toStrongRef(); s != nullptr) {
             m_i->pid = s->pid();

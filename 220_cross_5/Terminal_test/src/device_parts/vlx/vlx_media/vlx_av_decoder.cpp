@@ -287,6 +287,10 @@ bool Decoder::openDecoder(AVStream *stream, const Params &params)
 
 bool Decoder::createSwsUnit()
 {
+    if (m_codecCtx->codec_id == AV_CODEC_ID_RAWVIDEO
+        && m_codecCtx->pix_fmt == AV_PIX_FMT_BGR24)
+        return true;
+
     m_swsYuvToBgrCtx = sws_getContext(
         m_codecCtx->width, m_codecCtx->height, AV_PIX_FMT_YUV420P, // Исходный формат
         m_codecCtx->width, m_codecCtx->height, AV_PIX_FMT_BGR24,   // Целевой формат
@@ -357,6 +361,12 @@ void Decoder::postProcess()
 
 cv::Mat Decoder::convertAvToOpenCv(AVFrame *frame)
 {
+    if (frame->format == AV_PIX_FMT_BGR24) {
+        cv::Mat bgr(frame->height, frame->width, CV_8UC3,
+                    frame->data[0], frame->linesize[0]);
+        return bgr.clone();
+    }
+
     if (frame->format == AV_PIX_FMT_CUDA
         || frame->format == AV_PIX_FMT_VULKAN
         || frame->format == AV_PIX_FMT_DXVA2_VLD

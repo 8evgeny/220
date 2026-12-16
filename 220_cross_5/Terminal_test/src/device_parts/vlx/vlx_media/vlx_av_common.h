@@ -35,7 +35,8 @@ enum class StreamType
     Rtp,
     MpegTs,
     RtpMpegTs,
-    SrtMpegTs
+    SrtMpegTs,
+    RtpRaw
 };
 
 Q_ENUM_NS(StreamType)

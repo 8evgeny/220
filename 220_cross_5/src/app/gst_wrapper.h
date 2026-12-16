@@ -12,7 +12,9 @@
 #include <mutex>
 
 #include "settingsmanager.h"
+#ifndef NEW_PROTOCOL_ENABLED
 #include "track/tracker_thread.h"
+#endif
 #include "ts_ring_buffer.h"
 
 class GST_Wrapper : public QObject
@@ -96,9 +98,11 @@ private:
     QThread *thread = nullptr;
 
     // ─── Tracker ─────────────────────────────────────────────────
+#ifndef NEW_PROTOCOL_ENABLED
     FrameSlot      m_frameSlot;
     TrackerThread *m_trackerThread = nullptr;
     std::string    m_iniPath = "tracking.ini";
+#endif
 
     // Режим завершения процесса: укороченные таймауты остановки конвейеров,
     // запрет любых рестартов и выход из event loop worker'а после очистки.
@@ -219,9 +223,11 @@ private:
     static constexpr quint32 CH_TRACKER_TV = 128;
     static constexpr quint32 CH_TRACKER_IR = 129;
 
+#ifndef NEW_PROTOCOL_ENABLED
     enum TrackerChan { TV_CH = 0, IR_CH = 1 };
     bool m_chanEnabled[2] = {false, false};
     int  m_activeTrackerChannel = -1;
+#endif
 
     // ─── Watchdog counters (non-MPEGTS) ──────────────────────────
     int m_tv_wd = 0;
@@ -271,11 +277,15 @@ private:
     void  requestKeyframes();
     static void onSrtCallerAdded(GstElement*, gint, gpointer, gpointer ud);
     bool pushTelemetry(const void *data, gsize len, GstClockTime);
+#ifndef NEW_PROTOCOL_ENABLED
     void enableChan(int ch);
     void disableChan(int ch);
+#endif
 
     // ─── Pad probes ──────────────────────────────────────────────
+#ifndef NEW_PROTOCOL_ENABLED
     static GstPadProbeReturn trackerFrameProbe(GstPad*, GstPadProbeInfo*, gpointer);
+#endif
     static GstPadProbeReturn tvFrameProbe(GstPad*, GstPadProbeInfo*, gpointer);
     static GstPadProbeReturn irFrameProbe(GstPad*, GstPadProbeInfo*, gpointer);
     // Encode→bridge: копирует каждый TS-буфер mpegtsmux в кольцо без блокировки.
@@ -283,6 +293,7 @@ private:
     // Диагностика: считает буферы на выходе mpegtsmux (src-pad), чтобы различать
     // «mux молчит» vs «probe на fakesink не срабатывает».
     static GstPadProbeReturn muxOutProbe(GstPad*, GstPadProbeInfo*, gpointer);
+    static GstPadProbeReturn rawRtpOutProbe(GstPad*, GstPadProbeInfo*, gpointer);
     // Считает входящие буферы на sink-pad'ах mpegtsmux (user_data = std::atomic<long long>*).
     static GstPadProbeReturn muxSinkCountProbe(GstPad*, GstPadProbeInfo*, gpointer);
     // Диагностика encode-пайплайна: состояние + caps/active каждого sink-pad mpegtsmux.

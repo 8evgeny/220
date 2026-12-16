@@ -36,6 +36,7 @@ public:
     void parse_raw_img(cv::Mat_<uint8_t> raw_img);
 
     static Vlx::Av::InputDemuxerPtr demuxer();
+    static Vlx::Av::InputDemuxerPtr demuxer(quint16 port, int width, int height);
 
 private slots:
 

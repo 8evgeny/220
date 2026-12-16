@@ -524,6 +524,65 @@ protected:
 
 //=========================================================
 
+class RtpRawObject : public InputDemuxer
+{
+public:
+    RtpRawObject(quint16 port, int width, int height)
+        : InputDemuxer {new InternalImpl{StreamType::RtpRaw, port, this}}
+        , m_width{width}
+        , m_height{height}
+    {}
+
+protected:
+    bool openInput() override
+    {
+        const QString sdp = QStringLiteral(
+            "v=0\n"
+            "c=IN IP4 0.0.0.0\n"
+            "m=video %1 RTP/AVP 96\n"
+            "a=rtpmap:96 RAW/90000\n"
+            "a=fmtp:96 sampling=YCbCr-4:2:0; width=%2; height=%3; depth=8\n")
+            .arg(port())
+            .arg(m_width)
+            .arg(m_height);
+        const QString fileName = QDir::tempPath() + QDir::separator()
+                               + QStringLiteral("av_sdp_raw_%1_%2x%3.sdp")
+                                     .arg(port())
+                                     .arg(m_width)
+                                     .arg(m_height);
+        QFile file(fileName);
+        if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+            m_i->setError("Unable to create raw RTP SDP file: " + fileName
+                          + " due to error: " + file.errorString());
+            return false;
+        }
+        file.write(sdp.toLatin1());
+        file.close();
+
+        AVDictionary *opts = nullptr;
+        QScopeGuard cleanup([&opts] { av_dict_free(&opts); });
+        av_dict_set(&opts, "protocol_whitelist", "file,rtp,udp", 0);
+        av_dict_set(&opts, "overrun_nonfatal", "1", 0);
+        av_dict_set(&opts, "payload_type", "96", 0);
+        av_dict_set(&opts, "buffer_size", "8000000", 0);
+        av_dict_set(&opts, "probesize", "10000000", 0);
+        av_dict_set(&opts, "analyzeduration", "5000000", 0);
+
+        if (const int ret = avformat_open_input(m_i->_avCtx(), fileName.toLatin1(),
+                                                nullptr, &opts); ret != 0) {
+            m_i->setError("avformat_open_input failed: " + avErrStr(ret));
+            return false;
+        }
+        return true;
+    }
+
+private:
+    int m_width;
+    int m_height;
+};
+
+//=========================================================
+
 class MpegTsObject : public InputDemuxer
 {
 public:
@@ -808,6 +867,19 @@ InputDemuxerPtr inputDemuxer(StreamType tr, quint16 port)
         st.map[port] = out;
 
     return out;
+}
+
+InputDemuxerPtr inputRawRtpDemuxer(quint16 port, int width, int height)
+{
+    using Ptr = QSharedPointer<InputDemuxer>;
+    static QHash<QString, Ptr> storage;
+    const QString key = QStringLiteral("%1:%2x%3").arg(port).arg(width).arg(height);
+    if (storage.contains(key))
+        return storage.value(key);
+
+    Ptr demuxer = QSharedPointer<RtpRawObject>::create(port, width, height);
+    storage.insert(key, demuxer);
+    return demuxer;
 }
 
 } // namespace Av

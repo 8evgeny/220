@@ -19,11 +19,7 @@ find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Core LinguistTools)
 find_package(Qt6 REQUIRED COMPONENTS Network)
 find_package(Qt6 REQUIRED COMPONENTS DBus)
 
-# Найти OpenCL
-#find_package(OpenCL REQUIRED )
 find_package(OpenMP REQUIRED   )
-
-include_directories(${OpenCL_INCLUDE_DIRS})
 
 set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
 set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
@@ -118,12 +114,12 @@ set(USE_YOLO_VERSION trt)
 set(TKDNN_DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/../../tkDNN)
 #################################################################################################
 
-if(${USE_GPU} EQUAL 0)
+if(${USE_GPU} EQUAL 0 AND NOT newProtokol)
     set(GPU_PREFIX cpu)
     message(STATUS "--------------------------- USE_CPU")
 endif() # END if(${USE_GPU} EQUAL 0)
 
-if(${USE_GPU} EQUAL 1)
+if(${USE_GPU} EQUAL 1 AND NOT newProtokol)
     if(${USE_CORR_TYPE} EQUAL 10)
         set(GPU_PREFIX gpu)
         if(${USE_YOLO_VERSION} STREQUAL trt)
@@ -135,12 +131,14 @@ if(${USE_GPU} EQUAL 1)
     endif() # END if(${USE_CORR_TYPE} EQUAL 10)
 endif() # END if(${USE_GPU} EQUAL 1)
 
-if(${USE_GPU} EQUAL 2)
+if(${USE_GPU} EQUAL 2 AND NOT newProtokol)
     include_directories({$CMAKE_SOURCE_DIR})
     find_package(OpenCL REQUIRED)
     include_directories (${OpenCL_INCLUDE_DIRS})
     set(GPU_LIB ${OpenCL_LIBRARY})
-endif() # END if(${USE_GPU} EQUAL 2)
+elseif(newProtokol)
+    message(STATUS "Tracker disabled: OpenCL dependency skipped")
+endif()
 
 set(CMAKE_MAKE_PROGRAM "make -j${nproc}") # Число потоков компиляции.
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
@@ -184,7 +182,7 @@ if(${USE_GPU} EQUAL 1)
     message(STATUS "--------------------------- USE_CUDA")
 endif() # END if(${USE_GPU} EQUAL 1)
 
-if(${USE_GPU} EQUAL 2)
+if(${USE_GPU} EQUAL 2 AND NOT newProtokol)
     set(trac_lib_name -l_trac_tmml_${USE_CORR_TYPE}_CL) # Название подключаемой библиотеки CL
     if(NOT ${USE_CORR_TYPE} EQUAL 10)
         add_definitions(-DUSE_CL)
@@ -257,6 +255,9 @@ file(GLOB TRACK_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_LIST_DIR}/track/*.h"
     "${CMAKE_CURRENT_LIST_DIR}/track/tracshats/*.hpp"
 )
+if(newProtokol)
+    set(TRACK_SOURCES)
+endif()
 
 add_executable(qgst-goen220
     main.cpp
@@ -270,7 +271,6 @@ add_executable(qgst-goen220
     settingsmanager.h
     telemetry.cpp
     telemetry.h
-    lib/lib_trac_tmml_8_CL.so
     gst_wrapper.cpp
     gst_wrapper.h
     #gpf/gpf_controller.cpp gpf/gpf_controller.h gpf/gpf_qserial.cpp gpf/gpf_qserial.h gpf/gpf_worker.cpp gpf/gpf_worker.h
@@ -282,8 +282,14 @@ add_executable(qgst-goen220
     ${MINI640_SOURCES}
     ${EV9500M_SOURCES}
     ${J200_SOURCES}
-    ${TRACK_SOURCES}
 )
+
+if(NOT newProtokol)
+    target_sources(qgst-goen220 PRIVATE
+        lib/lib_trac_tmml_8_CL.so
+        ${TRACK_SOURCES}
+    )
+endif()
 
 if(newProtokol)
     target_sources(qgst-goen220 PRIVATE
@@ -310,9 +316,7 @@ link_directories(${CMAKE_CURRENT_LIST_DIR}/lib)
 target_link_libraries(qgst-goen220 Qt${QT_VERSION_MAJOR}::Core
     OpenMP::OpenMP_CXX
     Qt6::Network Qt6::DBus
-    OpenCL::OpenCL
     Qt6::SerialPort
-    ${OpenCL_LIBRARIES}
     ${OpenCV_LIBS}
     ${GSTAPP_LIBRARY}
     ${GSTVIDEO_LIBRARY}
@@ -320,11 +324,18 @@ target_link_libraries(qgst-goen220 Qt${QT_VERSION_MAJOR}::Core
     ${GLIB_LIBRARY}
     ${LIBDBUS_LIBRARY}
     ${LIBGOBJECT_LIBRARY}
-    -L"${GOEN220_PREBUILD_DIR}"  ${trac_lib_name}
     # -L"${CMAKE_BINARY_DIR}/gst"  -lfpsmonitor
     # -L"${CMAKE_BINARY_DIR}/gst"  -lgoentrack
     ${GYRO_PLATFORM_HOST_LIB_NAME}
 )
+
+if(NOT newProtokol)
+    target_link_libraries(qgst-goen220 PRIVATE
+        OpenCL::OpenCL
+        ${OpenCL_LIBRARIES}
+        -L"${GOEN220_PREBUILD_DIR}" ${trac_lib_name}
+    )
+endif()
 
 function(copy_qt_libraries target)
     # Get linked Qt libraries

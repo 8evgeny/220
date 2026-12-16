@@ -294,6 +294,7 @@ void GST_Wrapper::startWorker()
 // останавливался, а delete работающего QThread давал qFatal/SIGABRT на выходе).
 void GST_Wrapper::stopTrackerThread()
 {
+#ifndef NEW_PROTOCOL_ENABLED
     if (!m_trackerThread) return;
 
     const int budget = m_shutdownMode.load(std::memory_order_relaxed) ? 1500 : 3000;
@@ -304,6 +305,7 @@ void GST_Wrapper::stopTrackerThread()
                    << "ms — leaking it instead of destroying a running QThread";
     }
     m_trackerThread = nullptr;
+#endif
 }
 
 GST_Wrapper::~GST_Wrapper()
@@ -384,6 +386,7 @@ bool GST_Wrapper::shutdownGracefully(int timeoutMs)
 // ═══════════════════════════════════════════════════════════════════
 //  PAD PROBES
 // ═══════════════════════════════════════════════════════════════════
+#ifndef NEW_PROTOCOL_ENABLED
 GstPadProbeReturn GST_Wrapper::trackerFrameProbe(
     GstPad *pad, GstPadProbeInfo *info, gpointer userData)
 {
@@ -428,6 +431,7 @@ GstPadProbeReturn GST_Wrapper::trackerFrameProbe(
     gst_buffer_unmap(buf, &map);
     return GST_PAD_PROBE_OK;
 }
+#endif
 
 GstPadProbeReturn GST_Wrapper::tvFrameProbe(GstPad*, GstPadProbeInfo*, gpointer userData)
 {
@@ -617,6 +621,24 @@ GstPadProbeReturn GST_Wrapper::muxOutProbe(GstPad *, GstPadProbeInfo *info, gpoi
 
     if (pkts > 0)
         self->m_muxOutPkts.fetch_add(pkts, std::memory_order_relaxed);
+    return GST_PAD_PROBE_OK;
+}
+
+GstPadProbeReturn GST_Wrapper::rawRtpOutProbe(GstPad *, GstPadProbeInfo *info, gpointer userData)
+{
+    auto *self = static_cast<GST_Wrapper *>(userData);
+    const GstPadProbeType type = GST_PAD_PROBE_INFO_TYPE(info);
+    long long packets = 0;
+
+    if (type & GST_PAD_PROBE_TYPE_BUFFER) {
+        packets = 1;
+    } else if (type & GST_PAD_PROBE_TYPE_BUFFER_LIST) {
+        GstBufferList *list = GST_PAD_PROBE_INFO_BUFFER_LIST(info);
+        packets = gst_buffer_list_length(list);
+    }
+
+    if (packets > 0)
+        self->m_muxOutPkts.fetch_add(packets, std::memory_order_relaxed);
     return GST_PAD_PROBE_OK;
 }
 
@@ -855,6 +877,9 @@ void GST_Wrapper::restartTransportPipeline()
 {
     if (m_shutdownMode.load(std::memory_order_relaxed)) return;   // не рестартуем на выходе
     // В RTP-режиме отдельного транспорта нет — сеть идёт прямо из encode.
+#ifdef NEW_PROTOCOL_ENABLED
+    return;
+#else
     if (!sm->settings_store.mpeg_ts_use_srt) return;
     stopTransportPipeline();
 
@@ -868,11 +893,13 @@ void GST_Wrapper::restartTransportPipeline()
     QTimer::singleShot(delay, this, [this]() {
         if (m_IsActive_MPEG_TS) startTransportPipeline();
     });
+#endif
 }
 
 // ═══════════════════════════════════════════════════════════════════
 //  Tracker / Channel management
 // ═══════════════════════════════════════════════════════════════════
+#ifndef NEW_PROTOCOL_ENABLED
 void GST_Wrapper::enableChan(int ch)
 {
     if (ch < 0 || ch > 1 || !m_trackerThread) return;
@@ -1003,6 +1030,28 @@ void GST_Wrapper::proc_setRoiExt(double ext)
     cmd.roiExt = roiExt;
     m_trackerThread->submitCmd(cmd);
 }
+#else
+void GST_Wrapper::proc_Switch_Channel(quint32, quint8) {}
+
+void GST_Wrapper::proc_getOutObject()
+{
+    emit sig_rdyOutObject(0, 0, 0, 0);
+}
+
+void GST_Wrapper::proc_getOutRoi()
+{
+    emit sig_rdyOutRoi(0, 0, 0, 0);
+}
+
+void GST_Wrapper::proc_getActiveLockTracking()
+{
+    emit sig_rdyActiveLockTracking(false, false);
+}
+
+void GST_Wrapper::proc_setTargetObject(uint, uint, uint, uint) {}
+void GST_Wrapper::proc_setStopTracking() {}
+void GST_Wrapper::proc_setRoiExt(double) {}
+#endif
 
 // ═══════════════════════════════════════════════════════════════════
 //  FPS handlers (non-MPEGTS mode)
@@ -1517,12 +1566,16 @@ void GST_Wrapper::gst_Start_MPEG_TS_Pipeline()
     // SRT-only: pump переливает кольцо←encode в appsrc транспорта.
     // В RTP-режиме mux идёт сразу в udpsink внутри encode-пайплайна —
     // ни кольца, ни pump, ни отдельного транспорта нет.
+#ifdef NEW_PROTOCOL_ENABLED
+    qInfo() << "[Video] raw RTP enabled; SRT/MPEG-TS transport is bypassed";
+#else
     if (sm->settings_store.mpeg_ts_use_srt) {
         startPumpThread();
         startTransportPipeline();
     } else {
         qInfo() << "[MPEG-TS] RTP/UDP direct (no ring/pump, minimal latency)";
     }
+#endif
 
     // Пайп поднят с РЕАЛЬНОЙ TV-камерой → разрешаем Main_app подключить EV9500M.
     // В videotestsrc-fallback (m_tvUseTestSrc) сигнал не идёт: реальной камеры нет.
@@ -1596,17 +1649,21 @@ void GST_Wrapper::stopMpegTsPipeline()
     if (m_busPollTimer) m_busPollTimer->stop();
     if (m_mpegTsWatchdog) m_mpegTsWatchdog->stop();
 
+#ifndef NEW_PROTOCOL_ENABLED
     if (m_trackerThread) {
         TrackerCmd cmd; cmd.type = TrackerCmd::STOP;
         m_trackerThread->submitCmd(cmd);
         m_trackerThread->setActiveChannel(-1);
     }
+#endif
 
     m_telemSrc = nullptr;
     m_tvEnInPipeline = false;  m_irEnInPipeline = false;
     m_tvUseTestSrc   = false;  m_irUseTestSrc   = false;
+#ifndef NEW_PROTOCOL_ENABLED
     m_activeTrackerChannel = -1;
     m_chanEnabled[TV_CH] = false; m_chanEnabled[IR_CH] = false;
+#endif
 
     stopTransportPipeline();   // гасит appsrc → освобождает возможный блокированный push
     stopPumpThread();          // join pump только после нейтрализации downstream
@@ -1672,17 +1729,21 @@ void GST_Wrapper::restartMpegTsPipeline()
     // Stop encode ONLY — pipe + transport pipeline stay alive
     if (m_mpegTsWatchdog) m_mpegTsWatchdog->stop();
 
+#ifndef NEW_PROTOCOL_ENABLED
     if (m_trackerThread) {
         TrackerCmd cmd; cmd.type = TrackerCmd::STOP;
         m_trackerThread->submitCmd(cmd);
         m_trackerThread->setActiveChannel(-1);
     }
+#endif
 
     m_telemSrc = nullptr;
     m_tvEnInPipeline = false;  m_irEnInPipeline = false;
     m_tvUseTestSrc   = false;  m_irUseTestSrc   = false;
+#ifndef NEW_PROTOCOL_ENABLED
     m_activeTrackerChannel = -1;
     m_chanEnabled[TV_CH] = false; m_chanEnabled[IR_CH] = false;
+#endif
 
     // Перед повторной сборкой пайплайна явный сброс всех удерживаемых буферов
     // (кольцо, appsrc, pad-очереди encode). serviceIspCtrl("stop") здесь
@@ -1854,7 +1915,11 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
 
     const bool tvFlip = cfg.tv_cam_flip_180;
     const bool irFlip = cfg.ir_cam_flip_180;
+    #ifdef NEW_PROTOCOL_ENABLED
+    const bool useSrt = false;
+    #else
     const bool useSrt = cfg.mpeg_ts_use_srt;
+    #endif
     const int srtTsAlignment = cfg.mpeg_ts_srt_ts_packet_count;
 
     const int muxAlignment = useSrt ? srtTsAlignment : 7;
@@ -1867,10 +1932,12 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
     //   0  — нет videorate, кадры идут с нативной частоты камеры (TV до 60 к/с,
     //        ИК до 60 Гц по даташитам);
     //   >0 — отдельный videorate с заданной частотой.
+#ifndef NEW_PROTOCOL_ENABLED
     const int trackerFps = cfg.trackerCtl.trackerFps;
     const QString trackerRate = (trackerFps > 0)
         ? QString(" videorate ! video/x-raw,framerate=%1/1 !").arg(trackerFps)
         : QString();
+#endif
 
     // TV branch
     if (tvEn) {
@@ -1882,6 +1949,22 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
                                          "video/x-raw,format=BGR,width=%2,height=%3")
                                      .arg(tvBA.data()).arg(cfg.tv_cam_width).arg(cfg.tv_cam_height);
 
+        #ifdef NEW_PROTOCOL_ENABLED
+        const QString tvHead = QString(
+                                  " ! queue name=tv_raw_queue leaky=2 max-size-buffers=2 max-size-bytes=0 max-size-time=0 !"
+                                  " videoconvert ! video/x-raw,format=I420,width=%1,height=%2 !"
+                                  " videorate ! video/x-raw,framerate=%3/1 !"
+                                  " videoflip name=tv_flip method=%4 !"
+                                  " rtpvrawpay name=tv_raw_pay pt=96 mtu=1400 !"
+                                  " udpsink host=%5 port=%6 sync=false async=false")
+                                  .arg(cfg.tv_cam_width)
+                                  .arg(cfg.tv_cam_height)
+                                  .arg(cfg.tv_cam_target_fps)
+                                  .arg(tvFlip ? "rotate-180" : "none")
+                                  .arg(clientIP)
+                                  .arg(portUDP);
+        appendPipe(tvSource + tvHead);
+        #else
         const QString tvHead = QString(
                                   " ! queue leaky=2 max-size-buffers=2 max-size-bytes=0 max-size-time=0 ! tee name=tv_tee"
                                   // Encoder branch → mux.sink_256
@@ -1907,6 +1990,7 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
                                   " fakesink name=tv_trk_sink sync=false")
                                   .arg(cfg.tv_cam_width).arg(cfg.tv_cam_height)
                                   .arg(tvFlip ? "rotate-180" : "none"));
+        #endif
     }
 
     // IR branch
@@ -1923,6 +2007,22 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
                                          "video/x-raw,width=%2,height=%3")
                                      .arg(irBA.data()).arg(cfg.ir_cam_width).arg(cfg.ir_cam_height);
 
+        #ifdef NEW_PROTOCOL_ENABLED
+        const QString irHead = QString(
+                                  " ! queue name=ir_raw_queue leaky=2 max-size-buffers=2 max-size-bytes=0 max-size-time=0 !"
+                                  " videoconvert ! video/x-raw,format=I420,width=%1,height=%2 !"
+                                  " videorate ! video/x-raw,framerate=%3/1 !"
+                                  " videoflip name=ir_flip method=%4 !"
+                                  " rtpvrawpay name=ir_raw_pay pt=96 mtu=1400 !"
+                                  " udpsink host=%5 port=%6 sync=false async=false")
+                                  .arg(cfg.ir_cam_width)
+                                  .arg(cfg.ir_cam_height)
+                                  .arg(cfg.ir_cam_target_fps)
+                                  .arg(irFlip ? "rotate-180" : "none")
+                                  .arg(clientIP)
+                                  .arg(portUDP + 2);
+        appendPipe(irSource + irHead);
+        #else
         const QString irHead = QString(
                                   " ! queue leaky=2 max-size-buffers=2 max-size-bytes=0 max-size-time=0 ! tee name=ir_tee"
                                   // Encoder branch → mux.sink_257 (частота кодировщика)
@@ -1956,9 +2056,11 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
                                   " fakesink name=ir_trk_sink sync=false")
                                   .arg(cfg.ir_cam_width).arg(cfg.ir_cam_height)
                                   .arg(irFlip ? "rotate-180" : "none"));
+        #endif
     }
 
     // Telemetry
+    #ifndef NEW_PROTOCOL_ENABLED
     if (telEn) {
         appendPipe(
             "appsrc name=telem_src is-live=true format=time do-timestamp=true "
@@ -1966,7 +2068,27 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
             " queue leaky=2 max-size-buffers=4 max-size-bytes=0 max-size-time=0 !"  // ← LEAKY! protects appsrc
             " mux.sink_512");
     }
+    #endif
 
+#ifdef NEW_PROTOCOL_ENABLED
+    // Raw video uses separate RFC 4175 RTP ports; KLV remains available in a
+    // small MPEG-TS/RTP stream on the next port.
+    if (telEn) {
+        appendPipe(QString(
+            "appsrc name=telem_src is-live=true format=time do-timestamp=true "
+            "caps=\"meta/x-klv,parsed=true\" !"
+            " queue leaky=2 max-size-buffers=4 max-size-bytes=0 max-size-time=0 !"
+            " telem_mux.sink_512"
+            " mpegtsmux name=telem_mux alignment=7 pcr-interval=40000 "
+            "pat-interval=40000 pmt-interval=40000 !"
+            " rtpmp2tpay pt=33 mtu=1328 !"
+            " udpsink host=%1 port=%2 sync=false async=false")
+            .arg(clientIP)
+            .arg(portUDP + 4));
+    }
+#endif
+
+#ifndef NEW_PROTOCOL_ENABLED
     // Mux → сеть:
     //  • SRT: mux → fakesink → pad-probe → TsRingBuffer → pump → appsrc → srtsink
     //         (надёжно, но буферы дают ~0.5 с задержки; оставляем как есть)
@@ -1987,10 +2109,15 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
                        .arg(clientIP)
                        .arg(portUDP));
     }
+#endif
 
     g_printerr("\n============================================================\n");
-    g_printerr("MPEG-TS: %s | TV:%s%s IR:%s%s Tel:%s\n",
-               useSrt ? "SRT" : "RTP/UDP",
+    g_printerr("%s | TV:%s%s IR:%s%s Tel:%s\n",
+#ifdef NEW_PROTOCOL_ENABLED
+               "Raw RTP/I420",
+#else
+               useSrt ? "MPEG-TS/SRT" : "MPEG-TS/RTP/UDP",
+#endif
                tvEn ? "Y" : "N", m_tvUseTestSrc ? "(test)" : "",
                irEn ? "Y" : "N", m_irUseTestSrc ? "(test)" : "",
                telEn ? "Y" : "N");
@@ -2011,6 +2138,7 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
     //   x265enc     — bitrate (кбит/с), key-int-max (кадры);
     //   openh264enc — bitrate (бит/с), gop-size (кадры).
     // tv_enc / ir_enc ищутся по тем же именам, что и в строке пайплайна.
+#ifndef NEW_PROTOCOL_ENABLED
     auto configureEncoder = [&encPlugin](GstElement *enc, qint32 targetBps, qint32 fps) {
         if (!enc) return;
         if (encPlugin == "x265enc") {
@@ -2037,6 +2165,7 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
         configureEncoder(enc, cfg.ir_cam_enc_target_bps, cfg.ir_cam_target_fps);
         if (enc) gst_object_unref(enc);
     }
+#endif
 
     // Telemetry appsrc
     if (telEn) {
@@ -2045,6 +2174,7 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
     }
 
     // Tracker + probes
+#ifndef NEW_PROTOCOL_ENABLED
     if (!m_trackerThread) {
         m_trackerThread = new TrackerThread(&m_frameSlot, this);
         m_trackerThread->start();
@@ -2071,26 +2201,51 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
     TrackerCmd tcmd; tcmd.type = TrackerCmd::REINIT; tcmd.iniPath = m_iniPath;
     m_trackerThread->submitCmd(tcmd);
     enableChan(tvEn ? TV_CH : IR_CH);
+#endif
 
     // Camera watchdog probes (on encoder queues BEFORE mux — always see frames)
     m_tvLastFrameMs.store(QDateTime::currentMSecsSinceEpoch());
     m_irLastFrameMs.store(QDateTime::currentMSecsSinceEpoch());
 
     if (tvEn) {
+        #ifdef NEW_PROTOCOL_ENABLED
+        GstElement *q = gst_bin_get_by_name(GST_BIN(pipeline), "tv_raw_queue");
+        #else
         GstElement *q = gst_bin_get_by_name(GST_BIN(pipeline), "tv_enc_queue");
+        #endif
         if (q) { GstPad *p = gst_element_get_static_pad(q, "src");
             if (p) { gst_pad_add_probe(p, GST_PAD_PROBE_TYPE_BUFFER, &tvFrameProbe, this, nullptr); gst_object_unref(p); }
             gst_object_unref(q); }
     }
     if (irEn) {
+        #ifdef NEW_PROTOCOL_ENABLED
+        GstElement *q = gst_bin_get_by_name(GST_BIN(pipeline), "ir_raw_queue");
+        #else
         GstElement *q = gst_bin_get_by_name(GST_BIN(pipeline), "ir_enc_queue");
+        #endif
         if (q) { GstPad *p = gst_element_get_static_pad(q, "src");
             if (p) { gst_pad_add_probe(p, GST_PAD_PROBE_TYPE_BUFFER, &irFrameProbe, this, nullptr); gst_object_unref(p); }
             gst_object_unref(q); }
     }
 
+    #ifdef NEW_PROTOCOL_ENABLED
+    for (const char *name : {"tv_raw_pay", "ir_raw_pay"}) {
+        GstElement *pay = gst_bin_get_by_name(GST_BIN(pipeline), name);
+        if (!pay) continue;
+        GstPad *src = gst_element_get_static_pad(pay, "src");
+        if (src) {
+            gst_pad_add_probe(src,
+                              (GstPadProbeType)(GST_PAD_PROBE_TYPE_BUFFER | GST_PAD_PROBE_TYPE_BUFFER_LIST),
+                              &GST_Wrapper::rawRtpOutProbe, this, nullptr);
+            gst_object_unref(src);
+        }
+        gst_object_unref(pay);
+    }
+    #endif
+
     // ─── SRT-only: кольцо TS + pad-probe на sink-pad fakesink ────────
     // В RTP-режиме mux идёт сразу в udpsink — кольцо и probe не нужны.
+#ifndef NEW_PROTOCOL_ENABLED
     if (useSrt) {
         initTsBridge();
         GstElement *bridge_sink = gst_bin_get_by_name(GST_BIN(pipeline), "mpeg_ts_bridge_sink");
@@ -2147,6 +2302,7 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
             g_printerr("[Encode] mux element not found for diag probe\n");
         }
     }
+#endif
 
     // Watchdog timer
     m_mpegTsPipeline = pipeline;
@@ -2272,16 +2428,20 @@ GstElement *GST_Wrapper::run_GST_TVStream(QString videoDevice, QString clientIP,
     if (!gst_element_link(queue2, trk_sink)) { gst_object_unref(ts); gst_object_unref(pipeline); return nullptr; }
     gst_object_unref(ts);
 
+#ifndef NEW_PROTOCOL_ENABLED
     GstPad *sp = gst_element_get_static_pad(trk_sink, "sink");
     if (sp) { gst_pad_add_probe(sp, GST_PAD_PROBE_TYPE_BUFFER, &trackerFrameProbe, this, nullptr); gst_object_unref(sp); }
+#endif
 
     GstPad *qp = gst_element_get_static_pad(queue, "src");
     if (qp) { gst_pad_add_probe(qp, GST_PAD_PROBE_TYPE_BUFFER, &tvFrameProbe, this, nullptr); gst_object_unref(qp); }
 
+#ifndef NEW_PROTOCOL_ENABLED
     if (!m_trackerThread) { m_trackerThread = new TrackerThread(&m_frameSlot, this); m_trackerThread->start(); }
     m_iniPath = (QCoreApplication::applicationDirPath() + "/tracking.ini").toStdString();
     TrackerCmd tc; tc.type = TrackerCmd::REINIT; tc.iniPath = m_iniPath; m_trackerThread->submitCmd(tc);
     m_activeTrackerChannel = TV_CH; m_trackerThread->setActiveChannel(TV_CH);
+#endif
 
     return pipeline;
 }
@@ -2352,8 +2512,10 @@ GstElement *GST_Wrapper::run_GST_IRStreamISP(QString videoDevice, QString client
     if (!gst_element_link_many(queue2,trk_convert,trk_caps,trk_sink,nullptr)) { gst_object_unref(ts); gst_object_unref(pipeline); return nullptr; }
     gst_object_unref(ts);
 
+#ifndef NEW_PROTOCOL_ENABLED
     GstPad *sp = gst_element_get_static_pad(trk_sink,"sink");
     if (sp) { gst_pad_add_probe(sp, (GstPadProbeType)(GST_PAD_PROBE_TYPE_BUFFER | GST_PAD_PROBE_TYPE_BUFFER_LIST),&trackerFrameProbe,this,nullptr); gst_object_unref(sp); }
+#endif
 
     GstPad *qp = gst_element_get_static_pad(queue,"src");
     if (qp) { gst_pad_add_probe(qp, (GstPadProbeType)(GST_PAD_PROBE_TYPE_BUFFER | GST_PAD_PROBE_TYPE_BUFFER_LIST),&irFrameProbe,this,nullptr); gst_object_unref(qp); }

@@ -59,6 +59,7 @@ protected:
 };
 
 InputDemuxerPtr inputDemuxer(StreamType tr, quint16 port = 0);
+InputDemuxerPtr inputRawRtpDemuxer(quint16 port, int width, int height);
 
 
 } // namespace Av

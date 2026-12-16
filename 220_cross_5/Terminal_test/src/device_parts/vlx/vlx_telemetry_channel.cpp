@@ -53,7 +53,10 @@ bool VlxTelemetryChannel::getNext(Telemetry &tm)
 void VlxTelemetryChannel::init()
 {
 
-#if defined(VLX_STREAM_TYPE_RTP_MPEG_TS)
+#if defined(VLX_STREAM_TYPE_RTP_RAW)
+    m_i->idmx = Vlx::Av::inputDemuxer(
+        Vlx::Av::StreamType::RtpMpegTs, VlxSettings::i().networkPort() + 4);
+#elif defined(VLX_STREAM_TYPE_RTP_MPEG_TS)
     m_i->idmx = Vlx::Av::inputDemuxer(Vlx::Av::StreamType::RtpMpegTs, VlxSettings::i().networkPort());
 #elif defined(VLX_STREAM_TYPE_SRT_MPEG_TS)
     m_i->idmx = Vlx::Av::inputDemuxer(Vlx::Av::StreamType::SrtMpegTs, VlxSettings::i().networkPort());
