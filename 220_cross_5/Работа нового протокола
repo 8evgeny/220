@@ -1,0 +1,27 @@
+Новый протокол не вызывает SerialPort напрямую. Команда проходит через декодер, старый парсер и драйвер устройства, а уже драйвер 
+формирует последовательный кадр.
+Например, для дескриптора 7 «Сопровождение по скоростям» цепочка такая:
+
+UDP
+→ Network::processPendingDatagrams()
+→ Network::handleIncomingCommand()
+→ NewUdpProtocol::processDatagram()
+→ translateCommand()
+→ Network::sig_checkCmd
+→ CMD_Parser::proc_checkCmd()
+→ CMD_Parser::processCmd()
+→ proc_SET_SPEED_DEG()
+→ GyroPlatformHandler::setControlSpeed()
+→ Goen220GyroPlatformHost::setControlSpeed()
+→ DeviceCommunicator::sendData
+→ SerialPort::sendData()
+→ QSerialPort::write()
+
+Декодер переводит дескриптор нового протокола в пакет старого формата длиной 516 байт. Затем старый CMD_Parser обрабатывает 
+его как обычную команду и передаёт управление гироплатформой. DeviceCommunicator сериализует команду в кадр, а сигнал sendData 
+подключён к SerialPort::sendData с Qt::QueuedConnection. В самом SerialPort::sendData() данные записываются через m_pSerialPort->write(data).
+Так же через последовательный порт гироплатформы идут команды нового протокола для абсолютного угла (8), парковки (17) и стабилизации (40/41). 
+Но другие команды используют свои драйверы и порты: включение охлаждения ТПВ (20/21) идёт через драйвер MINI640/Gowin, 
+а команды камеры — через её драйвер. Команды-заглушки только записываются в лог и до последовательного порта не доходят.
+Новый декодер выбирается для UDP-пакетов, отличных по размеру от старых 516 байт; поэтому новый пакет ровно в 516 байт 
+сейчас попадёт в обработчик старого протокола.
