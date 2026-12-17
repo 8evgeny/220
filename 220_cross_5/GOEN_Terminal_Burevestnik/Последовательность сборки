@@ -1,6 +1,6 @@
 Актуальная сборка (CMake, Qt 6; Linux)
 
-Из папки Terminal_test:
+Из папки GOEN_Terminal_Burevestnik:
 
 cmake -S . -B build -DCMAKE_PREFIX_PATH="$HOME/Qt/6.7.3/gcc_64"
 cmake --build build --parallel 4
