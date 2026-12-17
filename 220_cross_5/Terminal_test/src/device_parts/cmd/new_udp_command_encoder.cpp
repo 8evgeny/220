@@ -14,6 +14,7 @@ constexpr quint16 HEADER_SIZE = 12;
 constexpr double ANGLE32_SCALE = 4294967296.0 / 360.0;
 constexpr float LEGACY_SPEED_UNITS_PER_DEGREE_PER_SECOND = 58100.0f;
 std::atomic<quint16> messageNumber{0};
+std::atomic<quint8> currentTvFieldOfView{3};
 
 quint16 readLe16(const std::vector<uint8_t> &data, size_t offset)
 {
@@ -110,6 +111,28 @@ bool appendAnglePair(const std::vector<uint8_t> &data, QByteArray &payload,
     return appendAnglePairValues(z, x, payload, error);
 }
 
+quint8 tvFieldOfViewForZoomPosition(quint16 position)
+{
+    if (position <= 16384)
+        return 3;
+    if (position <= 49151)
+        return 2;
+    return 1;
+}
+
+quint8 stepTvFieldOfView(bool zoomIn)
+{
+    quint8 current = currentTvFieldOfView.load(std::memory_order_relaxed);
+    while (true) {
+        const quint8 next = zoomIn
+            ? static_cast<quint8>(current > 1 ? current - 1 : current)
+            : static_cast<quint8>(current < 3 ? current + 1 : current);
+        if (currentTvFieldOfView.compare_exchange_weak(
+                current, next, std::memory_order_relaxed))
+            return next;
+    }
+}
+
 } // namespace
 
 bool NewUdpCommandEncoder::encode(const Cmd &command, QByteArray &datagram, QString &error)
@@ -156,6 +179,44 @@ bool NewUdpCommandEncoder::encode(const Cmd &command, QByteArray &datagram, QStr
             appendLe32(payload, static_cast<quint32>(signedAngle * 65536));
         }
         descriptor = 8;
+        break;
+    case MAN_ZOOM_POSITION: {
+        if (!requireSize(data, 3, error))
+            return false;
+        if (data[0] != 0 && data[0] != 0x80) {
+            error = QStringLiteral("field-of-view control is supported only for the TV camera");
+            return false;
+        }
+        const quint8 fieldOfView = tvFieldOfViewForZoomPosition(readLe16(data, 1));
+        currentTvFieldOfView.store(fieldOfView, std::memory_order_relaxed);
+        payload.append(static_cast<char>(fieldOfView));
+        payload.append(static_cast<char>(4));
+        descriptor = 10;
+        break;
+    }
+    case MAN_ZOOM_IN:
+    case MAN_ZOOM_OUT:
+        if (!requireSize(data, 2, error))
+            return false;
+        if (data[0] != 0 && data[0] != 0x80) {
+            error = QStringLiteral("field-of-view control is supported only for the TV camera");
+            return false;
+        }
+        payload.append(static_cast<char>(
+            stepTvFieldOfView(command.cmd_cmd() == MAN_ZOOM_IN)));
+        payload.append(static_cast<char>(4));
+        descriptor = 10;
+        break;
+    case MAN_ZOOM_STOP:
+        if (!requireSize(data, 1, error))
+            return false;
+        if (data[0] != 0 && data[0] != 0x80) {
+            error = QStringLiteral("field-of-view control is supported only for the TV camera");
+            return false;
+        }
+        payload.append(static_cast<char>(4));
+        payload.append(static_cast<char>(4));
+        descriptor = 10;
         break;
     case STAB_EN:
         if (!requireSize(data, 1, error))

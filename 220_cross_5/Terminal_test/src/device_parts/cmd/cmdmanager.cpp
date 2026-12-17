@@ -188,7 +188,7 @@ void CmdManager::zoom_pos(const uint32_t & channel_id, const uint32_t & pos)
 {
     Cmd cmd(MAN_ZOOM_POSITION);
     cmd.append_data(uint8_t(channel_id));
-    cmd.append_data(uint16_t(pos));
+    cmd.append_data(uint16_t(pos > 0xFFFF ? 0xFFFF : pos));
     request(cmd);
 }
 void CmdManager::focus_near(const uint32_t & channel_id, const uint8_t & speed)

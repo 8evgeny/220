@@ -264,6 +264,31 @@ void NewUdpCommandHandler::processDatagram(const QByteArray &datagram, const QSt
         emit sig_setControlPositionAbs(angle32ToDegrees(data + 2),
                                        angle32ToDegrees(data + 6));
         break;
+    case 10:
+    {
+        const quint8 tvFieldOfView = static_cast<quint8>(data[0]);
+        const quint8 tpvFieldOfView = static_cast<quint8>(data[1]);
+        if (tvFieldOfView < 1 || tvFieldOfView > 4
+            || tpvFieldOfView < 1 || tpvFieldOfView > 4)
+        {
+            stubReason = QStringLiteral("field-of-view values must be in range 1..4");
+            break;
+        }
+        if (tvFieldOfView != 4)
+        {
+            // 0..31424 range.
+            constexpr quint16 TV_FIELD_1_POSITION = 6000;
+            constexpr quint16 TV_FIELD_2_POSITION = 15000;
+            constexpr quint16 TV_FIELD_3_POSITION = 28000;
+            const quint16 zoomPosition = tvFieldOfView == 1 ? TV_FIELD_1_POSITION
+                                       : tvFieldOfView == 2 ? TV_FIELD_2_POSITION
+                                                            : TV_FIELD_3_POSITION;
+            emit sig_VISCA_CMD(TVCamera::ZoomPos, zoomPosition);
+        }
+        if (tpvFieldOfView != 4)
+            stubReason = QStringLiteral("TPV field-of-view control is not implemented");
+        break;
+    }
     case 17:
         emit sig_setDrivePositionMode(false, false, false, true);
         break;
