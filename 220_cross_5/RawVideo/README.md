@@ -31,6 +31,9 @@ ID 4 for the TV stream (PID 256) and 3 for the thermal stream (PID 257). To
 match the existing Terminal receiver, each decoded frame must fit in its
 1920x1080 buffer and its pixel count must be divisible by 5120.
 
+For the detailed packet path and routing rules, see
+[Путь пакетов](Путь_пакетов.md).
+
 Build on Linux with Qt 6 and FFmpeg development packages installed:
 
 ```sh
