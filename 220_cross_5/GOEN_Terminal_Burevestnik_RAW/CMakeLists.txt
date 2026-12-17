@@ -189,6 +189,23 @@ if(BUILD_TESTING)
     target_include_directories(new_udp_command_encoder_test PRIVATE "${TERMINAL_ROOT}/src")
     target_link_libraries(new_udp_command_encoder_test PRIVATE Qt6::Core)
     add_test(NAME new_udp_command_encoder_test COMMAND new_udp_command_encoder_test)
+
+    add_executable(goen_raw_video_receiver_test
+        tests/goen_raw_video_receiver_test.cpp
+        modules/eth/eth/goenserver.cpp
+        modules/eth/eth/socket/socket.cpp
+        modules/eth/eth/socket/socketaddress.cpp
+        modules/eth/eth/socket/udpclient.cpp
+        modules/eth/eth/socket/udpserver.cpp
+        modules/eth/eth/socket/udpsocket.cpp
+    )
+    target_include_directories(goen_raw_video_receiver_test PRIVATE
+        "${TERMINAL_ROOT}/src"
+        "${TERMINAL_ROOT}/modules/eth"
+        "${TERMINAL_ROOT}/modules/eth/eth"
+    )
+    target_link_libraries(goen_raw_video_receiver_test PRIVATE Qt6::Core Qt6::Network)
+    add_test(NAME goen_raw_video_receiver_test COMMAND goen_raw_video_receiver_test)
 endif()
 
 file(READ "${TERMINAL_ROOT}/build_number.txt" BUILD_NUMBER)

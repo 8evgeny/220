@@ -449,7 +449,7 @@
           <enum>Qt::NoFocus</enum>
          </property>
          <property name="text">
-          <string>ТВ (ЦВ.)</string>
+          <string>ТВ RAW</string>
          </property>
         </widget>
        </item>
@@ -754,7 +754,7 @@
           <enum>Qt::NoFocus</enum>
          </property>
          <property name="text">
-          <string>ТПВ-СВИК</string>
+          <string>ТПВ-С RAW</string>
          </property>
         </widget>
        </item>

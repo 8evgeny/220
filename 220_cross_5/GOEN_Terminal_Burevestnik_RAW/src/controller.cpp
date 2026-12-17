@@ -1555,6 +1555,8 @@ void Controller::rcv_frame()
         FrameGenerator::inst().tmr_timedout();
     }
     img_data = FrameGenerator::inst().get_frame(img_w, img_h);
+    img_id = _channel ? static_cast<int>(_channel->id()) : CHANNEL_ID_NONE;
+    img_num = 0;
 #else
 
     if (_channel && (_channel->id() == CHANNEL_ID_VLX_STREAM_1  || _channel->id() == CHANNEL_ID_VLX_STREAM_2)) {
@@ -1568,46 +1570,32 @@ void Controller::rcv_frame()
 #endif
     if(img_data)
     {
-        if(_channel)
-        {
-        /*    if (channel->id() != img_id)
-            {
-                if(channels.find(img_id) == channels.end())
-                {
-                    qWarning(logController(), "select_channel: Channel Unknown[ %i ]", img_id);
-                }
-                else
-                {
-                    channel = channels[img_id];
-                    if(channel)
-                    {
-                        qInfo(logController(), "select_channel: Sellect channel %s[ %i ]", channel->name().toStdString().c_str(), channel->id());
-//                        cmdManager->select_channel(channel->id());
-                    }
-//            #ifdef TEST_FRAME
-//                    FrameGenerator::inst().set_frame_size(channel->w(), channel->h());
-//            #endif
-                }
-            } */
-
-            _currentFrameSize.height = img_h;
-            _currentFrameSize.width  = img_w;
-            _channel->parse_raw_img(img_data, img_w, img_h);
-            host_etld_procedure();
-
-            _painter->setCurrentChannelID(img_id, img_w, img_h);
-            _painter->setCurrentChannel(_channel);
-            _painter->mwirSensorStatus(_mwirSensorStatus);
-            _painter->mwirSensorStatus(_mwirSensorStatus);
-            _painter->setTarget(_target_en, _target_size, _target_id, _target_fast);
-            _painter->setRangefinder(_rangefinder);
-            _painter->setGsp(_gsp, _gspController->get_z_shift_angle(), _GSPControlEnable);
-            _painter->setTracker(_tracker_state, _tracker_channel);
-            _painter->setTrackerObject(_objects);
-            _painter->setFrameImage(_channel->origin_img());
-
-            _painter->sl_paint();
+        AbstractChannel *frameChannel = channel(static_cast<uint32_t>(img_id));
+        if (!frameChannel) {
+            qWarning(logController(), "rcv_frame: Unknown channel ID[%i]", img_id);
+            return;
         }
+
+        frameChannel->parse_raw_img(img_data, img_w, img_h);
+        if (frameChannel != _channel)
+            return;
+
+        _currentFrameSize.height = img_h;
+        _currentFrameSize.width  = img_w;
+        host_etld_procedure();
+
+        _painter->setCurrentChannelID(img_id, img_w, img_h);
+        _painter->setCurrentChannel(_channel);
+        _painter->mwirSensorStatus(_mwirSensorStatus);
+        _painter->mwirSensorStatus(_mwirSensorStatus);
+        _painter->setTarget(_target_en, _target_size, _target_id, _target_fast);
+        _painter->setRangefinder(_rangefinder);
+        _painter->setGsp(_gsp, _gspController->get_z_shift_angle(), _GSPControlEnable);
+        _painter->setTracker(_tracker_state, _tracker_channel);
+        _painter->setTrackerObject(_objects);
+        _painter->setFrameImage(_channel->origin_img());
+
+        _painter->sl_paint();
     }
 }
 

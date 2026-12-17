@@ -41,6 +41,13 @@ private:
     int frame_id;
     int frame_num;
     bool frame_ready;
+    bool m_frameActive = false;
+    int m_pendingFrameWidth = 0;
+    int m_pendingFrameHeight = 0;
+    int m_pendingFrameId = 0;
+    int m_pendingFrameNumber = 0;
+    int m_expectedFragments = 0;
+    int m_nextFragment = 0;
     std::mutex frame_mutex;
 
     UDPClient *m_wslTransmetter{nullptr};

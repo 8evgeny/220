@@ -23,7 +23,7 @@ EthModel::EthModel(QObject * parent, uint32_t id, QString name) :
     connect(new CmdProperty(this, CONNECT, "connect")),
     dev(new ComboBoxProperty(this, DEV, "dev", "lo")),
     src_mac(new StringValueProperty(this, SRC_MAC, "src_mac", "ff-ff-ff-ff-ff-ff")),
-    src_ip(new StringValueProperty(this, SRC_IP, "src_ip", "169.254.0.2")),
+    src_ip(new StringValueProperty(this, SRC_IP, "src_ip", "0.0.0.0")),
     src_port(new IntValueProperty(this, SRC_PORT, "src_port", 52515, 0, 65535)),
     dst_mac(new StringValueProperty(this, DST_MAC, "dst_mac", "00-40-d0-21-33-c7")),
     dst_ip(new StringValueProperty(this, DST_IP, "dst_ip", "169.254.0.1")),

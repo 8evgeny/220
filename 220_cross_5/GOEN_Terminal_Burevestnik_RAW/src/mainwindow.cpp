@@ -734,8 +734,8 @@ void MainWindow::init_joystick()
     m_vlxJoystick->bindAction(Vlx::Input::Cmd::Action_LrfStart,     [this]{_controller->lrf_start_5Hz();});
     m_vlxJoystick->bindAction(Vlx::Input::Cmd::Action_LrfStop,  [this]{_controller->lrf_stop();});
     m_vlxJoystick->bindAction(Vlx::Input::Cmd::Action_ChannelToggle,    [this]{switch_channel();});
-    m_vlxJoystick->bindAction(Vlx::Input::Cmd::Action_ChannelTv,    [this]{select_channel(CHANNEL_ID_VLX_STREAM_1);});
-    m_vlxJoystick->bindAction(Vlx::Input::Cmd::Action_ChannelIr,    [this]{select_channel(CHANNEL_ID_VLX_STREAM_2);});
+    m_vlxJoystick->bindAction(Vlx::Input::Cmd::Action_ChannelTv,    [this]{select_channel(CHANNEL_ID_TVGRAY);});
+    m_vlxJoystick->bindAction(Vlx::Input::Cmd::Action_ChannelIr,    [this]{select_channel(CHANNEL_ID_MWIR);});
     m_vlxJoystick->bindAction(Vlx::Input::Cmd::Action_GspToggleStabilization,   [this]{_controller->gsp_stabilization_switch();});
     m_vlxJoystick->bindAction(Vlx::Input::Cmd::Action_GspStabilizationOn,   [this]{_controller->gsp_stabilization_on();});
     m_vlxJoystick->bindAction(Vlx::Input::Cmd::Action_GspStabilizationOff,  [this]{_controller->gsp_stabilization_off();});
@@ -1062,9 +1062,8 @@ void MainWindow::on_terminal_settings_triggered()
 }
 void MainWindow::on_channel_tvrgb_clicked()
 {
-    // _controller->select_channel(CHANNEL_ID_TVRGB);
-    qDebug() << "*** select: CHANNEL_ID_VLX_STREAM_1 (RGB)";
-    _controller->select_channel(CHANNEL_ID_VLX_STREAM_1);
+    qDebug() << "*** select: CHANNEL_ID_TVGRAY (RawVideo)";
+    _controller->select_channel(CHANNEL_ID_TVGRAY);
 }
 
 void MainWindow::on_channel_rtp_clicked()
@@ -1087,9 +1086,8 @@ void MainWindow::on_channel_swir_clicked()
 }
 void MainWindow::on_channel_mwir_clicked()
 {
-    // _controller->select_channel(CHANNEL_ID_MWIR);
-    qDebug() << "*** select: CHANNEL_ID_VLX_STREAM_2 (MWIR)";
-    _controller->select_channel(CHANNEL_ID_VLX_STREAM_2);
+    qDebug() << "*** select: CHANNEL_ID_MWIR (RawVideo)";
+    _controller->select_channel(CHANNEL_ID_MWIR);
 }
 void MainWindow::on_channel_fusion_clicked()
 {
@@ -1291,7 +1289,7 @@ void MainWindow::prev_channel()
 void MainWindow::switch_channel()
 {
     uint32_t channel_id = _controller->channelId();
-    auto new_chan = (channel_id == CHANNEL_ID_VLX_STREAM_1) ? CHANNEL_ID_VLX_STREAM_2 : CHANNEL_ID_VLX_STREAM_1;
+    auto new_chan = (channel_id == CHANNEL_ID_TVGRAY) ? CHANNEL_ID_MWIR : CHANNEL_ID_TVGRAY;
     select_channel(new_chan);
 }
 
