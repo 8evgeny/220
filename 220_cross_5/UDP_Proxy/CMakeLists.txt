@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(RawVideo LANGUAGES CXX)
+project(UDP_Proxy LANGUAGES CXX)
 
 include(CTest)
 
@@ -10,7 +10,7 @@ set(CMAKE_AUTOMOC ON)
 
 find_package(Qt6 6.2 REQUIRED COMPONENTS Core Network)
 
-add_executable(RawVideo
+add_executable(UDP_Proxy
     src/main.cpp
     src/raw_video_config.cpp
     src/raw_video_config.h
@@ -18,7 +18,7 @@ add_executable(RawVideo
     src/udp_packet_router.h
 )
 
-target_link_libraries(RawVideo PRIVATE
+target_link_libraries(UDP_Proxy PRIVATE
     Qt6::Core
     Qt6::Network
 )

@@ -23,7 +23,7 @@ void handleSignal(int)
 int main(int argc, char *argv[])
 {
     QCoreApplication app(argc, argv);
-    QCoreApplication::setApplicationName(QStringLiteral("RawVideo"));
+    QCoreApplication::setApplicationName(QStringLiteral("UDP_Proxy"));
 
     std::signal(SIGINT, handleSignal);
     std::signal(SIGTERM, handleSignal);

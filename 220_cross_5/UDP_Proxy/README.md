@@ -1,6 +1,6 @@
-# RawVideo
+# UDP_Proxy
 
-RawVideo is a transparent UDP forwarder. It receives datagrams on the input
+UDP_Proxy is a transparent UDP forwarder. It receives datagrams on the input
 port and sends every datagram unchanged to `169.254.0.3`. No source filtering,
 RTP classification, decoding, or application-level parsing is performed.
 
@@ -13,7 +13,7 @@ Video_Relay_Port=5017
 
 [Output]
 Address=169.254.0.3
-UDP_Port=52515
+UDP_Port=5016
 ```
 
 `Output.UDP_Port` is the destination port. `Output.Address` is retained for
