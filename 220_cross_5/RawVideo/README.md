@@ -6,7 +6,9 @@ raw-video packet format. SRT is not used.
 
 The input receives UDP datagrams on port `5016`. RTP payload type 33
 (`MP2T/90000`) is relayed locally for decoding; every other datagram is forwarded
-unchanged to the configured output address and port.
+unchanged to the configured output address and port. Datagrams received from
+`169.254.0.51` are forwarded unchanged to `169.254.0.3` instead; they bypass
+RTP/video classification and use the configured output port.
 
 Configure `config.ini` next to the executable:
 

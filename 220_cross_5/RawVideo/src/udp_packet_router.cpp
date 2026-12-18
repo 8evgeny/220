@@ -3,6 +3,13 @@
 #include <QDebug>
 #include <QVariant>
 
+namespace {
+
+const QHostAddress kRawPassthroughSource(QStringLiteral("169.254.0.51"));
+const QHostAddress kRawPassthroughDestination(QStringLiteral("169.254.0.3"));
+
+} // namespace
+
 UdpPacketRouter::UdpPacketRouter(const quint16 inputPort, const quint16 videoRelayPort,
                                  const QHostAddress &outputAddress, const quint16 outputPort,
                                  std::atomic_bool &stopRequested)
@@ -49,13 +56,15 @@ int UdpPacketRouter::run()
             }
 
             QByteArray datagram(datagramSize, Qt::Uninitialized);
-            if (m_socket.readDatagram(datagram.data(), datagram.size()) != datagram.size()) {
+            QHostAddress sourceAddress;
+            if (m_socket.readDatagram(datagram.data(), datagram.size(),
+                                      &sourceAddress) != datagram.size()) {
                 qWarning() << "Could not read complete UDP datagram:"
                            << m_socket.errorString();
                 continue;
             }
 
-            routeDatagram(datagram);
+            routeDatagram(datagram, sourceAddress);
         }
     }
 
@@ -104,10 +113,19 @@ bool UdpPacketRouter::isRtpMpegTsDatagram(const QByteArray &datagram)
     return payloadEnd - payloadOffset >= 188 && data[payloadOffset] == 0x47;
 }
 
-bool UdpPacketRouter::routeDatagram(const QByteArray &datagram)
+bool UdpPacketRouter::isRawPassthroughSource(const QHostAddress &address)
 {
-    const bool isVideo = isRtpMpegTsDatagram(datagram);
-    const QHostAddress destination = isVideo ? QHostAddress::LocalHost : m_outputAddress;
+    return address == kRawPassthroughSource;
+}
+
+bool UdpPacketRouter::routeDatagram(const QByteArray &datagram,
+                                    const QHostAddress &sourceAddress)
+{
+    const bool rawPassthrough = isRawPassthroughSource(sourceAddress);
+    const bool isVideo = !rawPassthrough && isRtpMpegTsDatagram(datagram);
+    const QHostAddress destination = rawPassthrough
+        ? kRawPassthroughDestination
+        : (isVideo ? QHostAddress::LocalHost : m_outputAddress);
     const quint16 port = isVideo ? m_videoRelayPort : m_outputPort;
 
     if (m_socket.writeDatagram(datagram, destination, port) != datagram.size()) {

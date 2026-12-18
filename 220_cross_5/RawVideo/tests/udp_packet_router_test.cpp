@@ -33,6 +33,13 @@ int main(int argc, char *argv[])
 {
     QCoreApplication app(argc, argv);
 
+    if (!check(UdpPacketRouter::isRawPassthroughSource(
+                   QHostAddress(QStringLiteral("169.254.0.51"))),
+               "configured raw passthrough source should be recognized")
+        || !check(!UdpPacketRouter::isRawPassthroughSource(QHostAddress::LocalHost),
+                   "other sources should not use raw passthrough"))
+        return 1;
+
     QUdpSocket outputReceiver;
     QUdpSocket videoReceiver;
     if (!check(outputReceiver.bind(QHostAddress::LocalHost, 0), "Cannot bind output test socket")

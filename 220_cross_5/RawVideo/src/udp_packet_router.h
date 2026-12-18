@@ -20,9 +20,10 @@ public:
     quint16 inputPort() const;
 
     static bool isRtpMpegTsDatagram(const QByteArray &datagram);
+    static bool isRawPassthroughSource(const QHostAddress &address);
 
 private:
-    bool routeDatagram(const QByteArray &datagram);
+    bool routeDatagram(const QByteArray &datagram, const QHostAddress &sourceAddress);
 
     quint16 m_inputPort;
     quint16 m_videoRelayPort;
