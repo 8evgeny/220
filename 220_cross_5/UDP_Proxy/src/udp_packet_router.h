@@ -11,8 +11,7 @@
 class UdpPacketRouter
 {
 public:
-    UdpPacketRouter(quint16 inputPort, quint16 videoRelayPort,
-                    const QHostAddress &outputAddress, quint16 outputPort,
+    UdpPacketRouter(quint16 inputPort, const QHostAddress &outputAddress, quint16 outputPort,
                     std::atomic_bool &stopRequested);
 
     bool start();

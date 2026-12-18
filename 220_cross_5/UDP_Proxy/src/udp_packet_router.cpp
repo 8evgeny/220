@@ -3,7 +3,7 @@
 #include <QDebug>
 #include <QVariant>
 
-UdpPacketRouter::UdpPacketRouter(const quint16 inputPort, const quint16 videoRelayPort,
+UdpPacketRouter::UdpPacketRouter(const quint16 inputPort,
                                  const QHostAddress &outputAddress, const quint16 outputPort,
                                  std::atomic_bool &stopRequested)
     : m_inputPort(inputPort),
@@ -11,7 +11,6 @@ UdpPacketRouter::UdpPacketRouter(const quint16 inputPort, const quint16 videoRel
       m_outputPort(outputPort),
       m_stopRequested(stopRequested)
 {
-    Q_UNUSED(videoRelayPort);
 }
 
 bool UdpPacketRouter::start()

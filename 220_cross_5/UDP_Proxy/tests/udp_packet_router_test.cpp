@@ -38,7 +38,7 @@ int main(int argc, char *argv[])
         return 1;
 
     std::atomic_bool stopRequested{false};
-    UdpPacketRouter router(0, 0, QHostAddress::LocalHost, outputReceiver.localPort(),
+    UdpPacketRouter router(0, QHostAddress::LocalHost, outputReceiver.localPort(),
                            stopRequested);
     if (!check(router.start(), "Cannot start UDP packet router"))
         return 1;

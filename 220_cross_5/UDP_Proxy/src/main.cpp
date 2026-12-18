@@ -37,9 +37,8 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    UdpPacketRouter router(config.inputPort, config.videoRelayPort,
-                           QHostAddress(QStringLiteral("169.254.0.3")),
-                           config.outputPort, stopRequested);
+    UdpPacketRouter router(config.inputPort, config.outputAddress, config.outputPort,
+                           stopRequested);
     if (!router.start())
         return 1;
 

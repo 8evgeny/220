@@ -8,7 +8,6 @@
 struct RawVideoConfig
 {
     quint16 inputPort = 5016;
-    quint16 videoRelayPort = 5017;
     QHostAddress outputAddress;
     quint16 outputPort = 5016;
 

@@ -30,15 +30,8 @@ bool RawVideoConfig::load(const QString &path, RawVideoConfig &config, QString &
 
     QSettings settings(path, QSettings::IniFormat);
     if (!readPort(settings, QStringLiteral("Input/UDP_Port"), config.inputPort, error)
-        || !readPort(settings, QStringLiteral("Input/Video_Relay_Port"),
-                     config.videoRelayPort, error)
         || !readPort(settings, QStringLiteral("Output/UDP_Port"), config.outputPort, error))
         return false;
-
-    if (config.inputPort == config.videoRelayPort) {
-        error = QStringLiteral("Input/UDP_Port and Input/Video_Relay_Port must be different");
-        return false;
-    }
 
     const QString address = settings.value(QStringLiteral("Output/Address")).toString().trimmed();
     if (!config.outputAddress.setAddress(address)) {
