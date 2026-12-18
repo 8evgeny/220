@@ -19,14 +19,10 @@ public:
     int run();
     quint16 inputPort() const;
 
-    static bool isRtpMpegTsDatagram(const QByteArray &datagram);
-    static bool isRawPassthroughSource(const QHostAddress &address);
-
 private:
-    bool routeDatagram(const QByteArray &datagram, const QHostAddress &sourceAddress);
+    bool routeDatagram(const QByteArray &datagram);
 
     quint16 m_inputPort;
-    quint16 m_videoRelayPort;
     QHostAddress m_outputAddress;
     quint16 m_outputPort;
     std::atomic_bool &m_stopRequested;

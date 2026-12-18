@@ -1,6 +1,4 @@
 #include "raw_video_config.h"
-#include "raw_video_sender.h"
-#include "rtp_mpegts_receiver.h"
 #include "udp_packet_router.h"
 
 #include <QCoreApplication>
@@ -9,7 +7,6 @@
 
 #include <atomic>
 #include <csignal>
-#include <thread>
 
 namespace {
 
@@ -41,21 +38,12 @@ int main(int argc, char *argv[])
     }
 
     UdpPacketRouter router(config.inputPort, config.videoRelayPort,
-                           config.outputAddress, config.outputPort, stopRequested);
+                           QHostAddress(QStringLiteral("169.254.0.3")),
+                           config.outputPort, stopRequested);
     if (!router.start())
         return 1;
 
-    int receiverResult = 1;
-    std::thread receiverThread([&] {
-        RawVideoSender sender(config.outputAddress, config.outputPort);
-        RtpMpegTsReceiver receiver(config.videoRelayPort, sender, &stopRequested);
-        receiverResult = receiver.run();
-        if (receiverResult != 0)
-            stopRequested.store(true, std::memory_order_relaxed);
-    });
-
     const int routerResult = router.run();
     stopRequested.store(true, std::memory_order_relaxed);
-    receiverThread.join();
-    return routerResult != 0 ? routerResult : receiverResult;
+    return routerResult;
 }

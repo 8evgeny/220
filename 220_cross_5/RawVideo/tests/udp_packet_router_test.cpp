@@ -33,38 +33,26 @@ int main(int argc, char *argv[])
 {
     QCoreApplication app(argc, argv);
 
-    if (!check(UdpPacketRouter::isRawPassthroughSource(
-                   QHostAddress(QStringLiteral("169.254.0.51"))),
-               "configured raw passthrough source should be recognized")
-        || !check(!UdpPacketRouter::isRawPassthroughSource(QHostAddress::LocalHost),
-                   "other sources should not use raw passthrough"))
-        return 1;
-
     QUdpSocket outputReceiver;
-    QUdpSocket videoReceiver;
-    if (!check(outputReceiver.bind(QHostAddress::LocalHost, 0), "Cannot bind output test socket")
-        || !check(videoReceiver.bind(QHostAddress::LocalHost, 0), "Cannot bind video test socket"))
+    if (!check(outputReceiver.bind(QHostAddress::LocalHost, 0), "Cannot bind output test socket"))
         return 1;
 
     std::atomic_bool stopRequested{false};
-    UdpPacketRouter router(0, videoReceiver.localPort(), QHostAddress::LocalHost,
-                           outputReceiver.localPort(), stopRequested);
+    UdpPacketRouter router(0, 0, QHostAddress::LocalHost, outputReceiver.localPort(),
+                           stopRequested);
     if (!check(router.start(), "Cannot start UDP packet router"))
         return 1;
 
     const QByteArray firstOtherPacket = QByteArray::fromHex("0a00120000000000000000000102");
     const QByteArray secondOtherPacket = QByteArray::fromHex("010203040506");
-    QByteArray videoPacket(12 + 188, '\0');
-    videoPacket[0] = static_cast<char>(0x80);
-    videoPacket[1] = static_cast<char>(33);
-    videoPacket[12] = static_cast<char>(0x47);
+    const QByteArray thirdPacket = QByteArray::fromHex("80012147000000000000000047000000");
 
     std::thread source([&] {
         QUdpSocket sender;
         std::this_thread::sleep_for(std::chrono::milliseconds(20));
         sender.writeDatagram(firstOtherPacket, QHostAddress::LocalHost, router.inputPort());
-        sender.writeDatagram(videoPacket, QHostAddress::LocalHost, router.inputPort());
         sender.writeDatagram(secondOtherPacket, QHostAddress::LocalHost, router.inputPort());
+        sender.writeDatagram(thirdPacket, QHostAddress::LocalHost, router.inputPort());
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
         stopRequested.store(true, std::memory_order_relaxed);
     });
@@ -76,19 +64,13 @@ int main(int argc, char *argv[])
 
     QByteArray received;
     if (!check(readDatagram(outputReceiver, received) && received == firstOtherPacket,
-               "first non-video datagram should be forwarded unchanged"))
+               "first datagram should be forwarded unchanged"))
         return 1;
     if (!check(readDatagram(outputReceiver, received) && received == secondOtherPacket,
-               "second non-video datagram should be forwarded unchanged"))
+               "second datagram should be forwarded unchanged"))
         return 1;
-    if (!check(!outputReceiver.hasPendingDatagrams(),
-               "video datagram should not be sent to the configured output"))
-        return 1;
-    if (!check(readDatagram(videoReceiver, received) && received == videoPacket,
-               "RTP/MPEG-TS datagram should be relayed unchanged to the decoder"))
-        return 1;
-    if (!check(!videoReceiver.hasPendingDatagrams(),
-               "non-video datagrams should not be sent to the video decoder"))
+    if (!check(readDatagram(outputReceiver, received) && received == thirdPacket,
+               "third datagram should be forwarded unchanged"))
         return 1;
 
     return 0;

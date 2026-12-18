@@ -9,22 +9,11 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 
 find_package(Qt6 6.2 REQUIRED COMPONENTS Core Network)
-find_package(PkgConfig REQUIRED)
-pkg_check_modules(FFMPEG REQUIRED IMPORTED_TARGET
-    libavformat
-    libavcodec
-    libavutil
-    libswscale
-)
 
 add_executable(RawVideo
     src/main.cpp
     src/raw_video_config.cpp
     src/raw_video_config.h
-    src/raw_video_sender.cpp
-    src/raw_video_sender.h
-    src/rtp_mpegts_receiver.cpp
-    src/rtp_mpegts_receiver.h
     src/udp_packet_router.cpp
     src/udp_packet_router.h
 )
@@ -32,7 +21,6 @@ add_executable(RawVideo
 target_link_libraries(RawVideo PRIVATE
     Qt6::Core
     Qt6::Network
-    PkgConfig::FFMPEG
 )
 
 configure_file(config.ini "${CMAKE_CURRENT_BINARY_DIR}/config.ini" COPYONLY)
