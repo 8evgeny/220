@@ -1886,6 +1886,8 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
                                   " tv_tee. ! queue leaky=2 max-size-buffers=4 max-size-bytes=0 max-size-time=0 !");
 #ifdef NEW_PROTOCOL_ENABLED
         tvEncoderInput += QStringLiteral(
+                                  " videoscale ! video/x-raw,width=1280,height=1024 !"
+                                  // Протокол_.odt: ТВ-поток — 1280x1024, GRAYSCALE, 8 бит.
                                   " videoconvert ! video/x-raw,format=GRAY8 !");
 #endif
         tvEncoderInput += QStringLiteral(

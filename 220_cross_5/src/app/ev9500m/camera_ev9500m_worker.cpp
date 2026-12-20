@@ -63,6 +63,8 @@ void Camera_EV9500M_Worker::cameraInit()
 void Camera_EV9500M_Worker::proc_VISCA_CONNECT(QString portName, quint32 baudrate)
 {
     qDebug() << Q_FUNC_INFO << portName << baudrate;
+    m_uartPortName = portName;
+    m_uartBaudrate = baudrate;
 
     // Ровно ОДНО полное закрытие перед каждым открытием. Раньше проверяли
     // m_isConnected, который сбрасывается в proc_VISCA_DISCONNECT() ДО
@@ -251,14 +253,25 @@ void Camera_EV9500M_Worker::proc_VISCA_CMD(TVCamera::Command cmd, quint32 value)
 void Camera_EV9500M_Worker::timeout()
 {
     if (m_reconnectPending) {
-        if (m_cam.reconnect()) {
+        m_cam.disconnect();
+        if (m_cam.connect(m_uartPortName, m_uartBaudrate) == VISCA_SUCCESS) {
             m_isConnected = true;
             m_reconnectPending = false;
             m_statusQueryIdx = 0;
             m_statusCycleOk = true;
             if (m_timer)
                 m_timer->start(60);
-            qInfo() << "[EV9500M] camera reconnected without closing UART";
+            ++m_nrGeneration;
+            qInfo() << "[EV9500M] UART and camera reconnected";
+
+            const int gen = m_nrGeneration;
+            QTimer::singleShot(1000, this, [this, gen]() {
+                if (!m_isConnected || m_reconnectPending || gen != m_nrGeneration)
+                    return;
+                applyWideD();
+                if (m_nr2d >= 0 || m_nr3d >= 0)
+                    applyNrLevels(0);
+            });
         }
         return;
     }
@@ -288,16 +301,16 @@ void Camera_EV9500M_Worker::timeout()
     m_statusCycleOk &= ok;
 
     if (m_statusQueryIdx % 9 == 8) {
+        // Ошибка отдельного inquiry не означает отключение камеры: UART и
+        // VISCA-состояние сохраняются, следующий цикл продолжает опрос.
+        // После полного неуспешного цикла переподключаем UART и камеру.
         if (!m_statusCycleOk) {
             m_isConnected = false;
             m_reconnectPending = true;
             m_statusQueryIdx = 0;
             if (m_timer)
                 m_timer->start(1000);
-            qWarning() << "[EV9500M] camera status unavailable; retrying camera handshake"
-                       << "without closing UART";
-            m_statusCycleOk = true;
-            return;
+            qWarning() << "[EV9500M] diagnostics failed; reconnecting UART";
         }
         m_statusCycleOk = true;
     }
