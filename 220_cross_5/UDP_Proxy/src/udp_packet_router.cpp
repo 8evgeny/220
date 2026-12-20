@@ -22,49 +22,6 @@ bool isVideoPacket(const QByteArray &datagram)
            && (secondByte & RTP_PAYLOAD_TYPE_MASK) == MPEG_TS_PAYLOAD_TYPE;
 }
 
-bool isNewControlPacket(const QByteArray &datagram)
-{
-    if (datagram.size() < 2)
-        return false;
-
-    const auto low = static_cast<quint8>(datagram.at(0));
-    const auto high = static_cast<quint8>(datagram.at(1));
-    const quint16 descriptor = static_cast<quint16>(low | (high << 8));
-
-    switch (descriptor) {
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-    case 7:
-    case 8:
-    case 9:
-    case 10:
-    case 11:
-    case 12:
-    case 15:
-    case 16:
-    case 17:
-    case 18:
-    case 19:
-    case 20:
-    case 21:
-    case 22:
-    case 23:
-    case 24:
-    case 25:
-    case 26:
-    case 27:
-    case 28:
-    case 40:
-    case 41:
-    case 42:
-        return true;
-    default:
-        return false;
-    }
-}
-
 } // namespace
 
 UdpPacketRouter::UdpPacketRouter(const quint16 inputPort,
@@ -118,7 +75,6 @@ int UdpPacketRouter::run()
     }
 
     qInfo() << "Forwarded video packets:" << m_forwardedVideoPackets
-            << "control packets:" << m_forwardedControlPackets
             << "other packets:" << m_forwardedOtherPackets;
     return 0;
 }
@@ -131,11 +87,6 @@ quint16 UdpPacketRouter::inputPort() const
 quint64 UdpPacketRouter::forwardedVideoPackets() const
 {
     return m_forwardedVideoPackets;
-}
-
-quint64 UdpPacketRouter::forwardedControlPackets() const
-{
-    return m_forwardedControlPackets;
 }
 
 quint64 UdpPacketRouter::forwardedOtherPackets() const
@@ -155,13 +106,10 @@ bool UdpPacketRouter::routeDatagram(const QByteArray &datagram)
 
     if (isVideoPacket(datagram))
         ++m_forwardedVideoPackets;
-    else if (isNewControlPacket(datagram))
-        ++m_forwardedControlPackets;
     else
         ++m_forwardedOtherPackets;
 
     qInfo() << "Forwarded video packets:" << m_forwardedVideoPackets
-            << "control packets:" << m_forwardedControlPackets
             << "other packets:" << m_forwardedOtherPackets;
 
     return true;

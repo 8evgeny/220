@@ -18,7 +18,6 @@ public:
     int run();
     quint16 inputPort() const;
     quint64 forwardedVideoPackets() const;
-    quint64 forwardedControlPackets() const;
     quint64 forwardedOtherPackets() const;
 
 private:
@@ -30,7 +29,6 @@ private:
     std::atomic_bool &m_stopRequested;
     QUdpSocket m_socket;
     quint64 m_forwardedVideoPackets = 0;
-    quint64 m_forwardedControlPackets = 0;
     quint64 m_forwardedOtherPackets = 0;
 };
 
