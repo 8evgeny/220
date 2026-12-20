@@ -1,12 +1,16 @@
 #include "raw_video_config.h"
+#include "raw_video_sender.h"
+#include "rtp_mpegts_receiver.h"
 #include "udp_packet_router.h"
 
 #include <QCoreApplication>
 #include <QDebug>
 #include <QDir>
+#include <QUdpSocket>
 
 #include <atomic>
 #include <csignal>
+#include <thread>
 
 namespace {
 
@@ -37,12 +41,32 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    UdpPacketRouter router(config.inputPort, config.outputAddress, config.outputPort,
-                           stopRequested);
-    if (!router.start())
+    QUdpSocket videoPortProbe;
+    if (!videoPortProbe.bind(QHostAddress::LocalHost, 0)) {
+        qCritical() << "Cannot reserve local RTP/MPEG-TS port:"
+                    << videoPortProbe.errorString();
         return 1;
+    }
+    const quint16 videoPort = videoPortProbe.localPort();
+    videoPortProbe.close();
 
-    const int routerResult = router.run();
+    RawVideoSender sender(config.outputAddress, config.outputPort);
+    RtpMpegTsReceiver receiver(videoPort, sender, &stopRequested);
+    int receiverResult = 0;
+    std::thread receiverThread([&receiver, &receiverResult] {
+        receiverResult = receiver.run();
+        stopRequested.store(true, std::memory_order_relaxed);
+    });
+
+    UdpPacketRouter router(config.inputPort, config.outputAddress, config.outputPort,
+                           QHostAddress::LocalHost, videoPort, stopRequested);
+    if (!router.start()) {
+        stopRequested.store(true, std::memory_order_relaxed);
+        receiverThread.join();
+        return 1;
+    }
+    router.run();
     stopRequested.store(true, std::memory_order_relaxed);
-    return routerResult;
+    receiverThread.join();
+    return receiverResult;
 }

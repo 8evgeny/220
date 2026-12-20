@@ -19,6 +19,11 @@ extern "C" {
 
 namespace {
 
+constexpr int TV_RAW_WIDTH = 1280;
+constexpr int TV_RAW_HEIGHT = 1024;
+constexpr int IR_RAW_WIDTH = 640;
+constexpr int IR_RAW_HEIGHT = 480;
+
 QString avErrorString(const int error)
 {
     char buffer[AV_ERROR_MAX_STRING_SIZE] = {};
@@ -306,26 +311,31 @@ void RtpMpegTsReceiver::sendFrame(Decoder &decoder, const AVFrame *frame)
     decoder.swsContext = sws_getCachedContext(
         decoder.swsContext,
         frame->width, frame->height, static_cast<AVPixelFormat>(frame->format),
-        frame->width, frame->height, AV_PIX_FMT_GRAY8,
+        decoder.channelId == 4 ? TV_RAW_WIDTH : IR_RAW_WIDTH,
+        decoder.channelId == 4 ? TV_RAW_HEIGHT : IR_RAW_HEIGHT,
+        AV_PIX_FMT_GRAY8,
         SWS_BILINEAR, nullptr, nullptr, nullptr);
     if (!decoder.swsContext) {
         qWarning() << "Cannot create grayscale video conversion context";
         return;
     }
 
-    QByteArray grayFrame(static_cast<qsizetype>(frame->width) * frame->height, Qt::Uninitialized);
+    const int outputWidth = decoder.channelId == 4 ? TV_RAW_WIDTH : IR_RAW_WIDTH;
+    const int outputHeight = decoder.channelId == 4 ? TV_RAW_HEIGHT : IR_RAW_HEIGHT;
+    QByteArray grayFrame(static_cast<qsizetype>(outputWidth) * outputHeight,
+                         Qt::Uninitialized);
     uint8_t *destination[4] = {
         reinterpret_cast<uint8_t *>(grayFrame.data()), nullptr, nullptr, nullptr
     };
-    int destinationLinesize[4] = {frame->width, 0, 0, 0};
+    int destinationLinesize[4] = {outputWidth, 0, 0, 0};
     const int rows = sws_scale(decoder.swsContext,
                                frame->data, frame->linesize,
                                0, frame->height,
                                destination, destinationLinesize);
-    if (rows != frame->height) {
-        qWarning() << "Incomplete grayscale frame conversion:" << rows << "/" << frame->height;
+    if (rows != outputHeight) {
+        qWarning() << "Incomplete grayscale frame conversion:" << rows << "/" << outputHeight;
         return;
     }
 
-    m_sender.sendGrayFrame(decoder.channelId, frame->width, frame->height, grayFrame);
+    m_sender.sendGrayFrame(decoder.channelId, outputWidth, outputHeight, grayFrame);
 }

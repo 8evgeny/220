@@ -26,10 +26,13 @@ bool isVideoPacket(const QByteArray &datagram)
 
 UdpPacketRouter::UdpPacketRouter(const quint16 inputPort,
                                  const QHostAddress &outputAddress, const quint16 outputPort,
+                                 const QHostAddress &videoAddress, const quint16 videoPort,
                                  std::atomic_bool &stopRequested)
     : m_inputPort(inputPort),
       m_outputAddress(outputAddress),
       m_outputPort(outputPort),
+      m_videoAddress(videoAddress),
+      m_videoPort(videoPort),
       m_stopRequested(stopRequested)
 {
 }
@@ -46,7 +49,8 @@ bool UdpPacketRouter::start()
                              QVariant(1024 * 1024));
     m_inputPort = m_socket.localPort();
     qInfo() << "Listening for UDP packets on port" << m_inputPort
-            << "and forwarding them unchanged to" << m_outputAddress << ':' << m_outputPort;
+            << "and forwarding non-video packets to" << m_outputAddress << ':' << m_outputPort
+            << "; RTP/MPEG-TS video is decoded locally on" << m_videoAddress << ':' << m_videoPort;
     return true;
 }
 
@@ -96,15 +100,18 @@ quint64 UdpPacketRouter::forwardedOtherPackets() const
 
 bool UdpPacketRouter::routeDatagram(const QByteArray &datagram)
 {
-    if (m_socket.writeDatagram(datagram, m_outputAddress, m_outputPort) != datagram.size()) {
+    const bool video = isVideoPacket(datagram);
+    const QHostAddress &address = video ? m_videoAddress : m_outputAddress;
+    const quint16 port = video ? m_videoPort : m_outputPort;
+    if (m_socket.writeDatagram(datagram, address, port) != datagram.size()) {
         qWarning().noquote() << QStringLiteral("UDP forwarding failed to %1:%2: %3")
-                                    .arg(m_outputAddress.toString())
-                                    .arg(m_outputPort)
+                                    .arg(address.toString())
+                                    .arg(port)
                                     .arg(m_socket.errorString());
         return false;
     }
 
-    if (isVideoPacket(datagram))
+    if (video)
         ++m_forwardedVideoPackets;
     else
         ++m_forwardedOtherPackets;

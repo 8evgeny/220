@@ -1,14 +1,13 @@
 # UDP_Proxy
 
-UDP_Proxy is a transparent UDP forwarder. It receives datagrams on the input
-port and sends every datagram unchanged to the configured output address and
-port. No source filtering, decoding, or application-level parsing is performed;
-RTP headers are inspected only to classify packets in the counters.
+UDP_Proxy receives RTP/MPEG-TS video, decodes it and sends frames in the RAW
+video protocol. TV frames are converted to grayscale `1280x1024` and IR frames
+to grayscale `640x480`, both with 8-bit pixels.
 
-The proxy prints live counters for successfully forwarded video and other
-packets. A video packet is identified as an RTP version 2 datagram with
-MPEG-TS payload type 33. Control packets, including packets from the new UDP
-protocol, are counted as other packets.
+Non-video UDP datagrams are forwarded unchanged to the configured output
+address. RTP/MPEG-TS datagrams are sent to the local decoder and are not
+forwarded in their original form. The console continuously reports the number
+of video and other input datagrams processed by the proxy.
 
 Configure `config.ini` next to the executable:
 

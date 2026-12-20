@@ -12,6 +12,7 @@ class UdpPacketRouter
 {
 public:
     UdpPacketRouter(quint16 inputPort, const QHostAddress &outputAddress, quint16 outputPort,
+                    const QHostAddress &videoAddress, quint16 videoPort,
                     std::atomic_bool &stopRequested);
 
     bool start();
@@ -26,6 +27,8 @@ private:
     quint16 m_inputPort;
     QHostAddress m_outputAddress;
     quint16 m_outputPort;
+    QHostAddress m_videoAddress;
+    quint16 m_videoPort;
     std::atomic_bool &m_stopRequested;
     QUdpSocket m_socket;
     quint64 m_forwardedVideoPackets = 0;
