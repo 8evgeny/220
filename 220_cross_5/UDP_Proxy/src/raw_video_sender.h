@@ -3,7 +3,6 @@
 
 #include <QByteArray>
 #include <QHostAddress>
-#include <QUdpSocket>
 #include <QtGlobal>
 
 class RawVideoSender
@@ -20,7 +19,6 @@ private:
     QHostAddress m_address;
     quint16 m_port;
     quint16 m_frameNumber = 0;
-    QUdpSocket m_socket;
 };
 
 #endif // RAW_VIDEO_SENDER_H

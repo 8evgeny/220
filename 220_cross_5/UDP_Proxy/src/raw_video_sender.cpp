@@ -1,6 +1,7 @@
 #include "raw_video_sender.h"
 
 #include <QDebug>
+#include <QUdpSocket>
 
 namespace {
 
@@ -24,14 +25,15 @@ RawVideoSender::RawVideoSender(const QHostAddress &address, const quint16 port)
 
 bool RawVideoSender::sendDatagram(const QByteArray &datagram)
 {
-    const qint64 written = m_socket.writeDatagram(datagram, m_address, m_port);
+    thread_local QUdpSocket socket;
+    const qint64 written = socket.writeDatagram(datagram, m_address, m_port);
     if (written == datagram.size())
         return true;
 
     qWarning().noquote() << QStringLiteral("RAW video send failed to %1:%2: %3")
                                 .arg(m_address.toString())
                                 .arg(m_port)
-                                .arg(m_socket.errorString());
+                                .arg(socket.errorString());
     return false;
 }
 
