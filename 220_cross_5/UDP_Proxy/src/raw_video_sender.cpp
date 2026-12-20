@@ -30,9 +30,10 @@ bool RawVideoSender::sendDatagram(const QByteArray &datagram)
     if (written == datagram.size())
         return true;
 
-    qWarning().noquote() << QStringLiteral("RAW video send failed to %1:%2: %3")
+    qWarning().noquote() << QStringLiteral("RAW video send failed to %1:%2 (error %3): %4")
                                 .arg(m_address.toString())
                                 .arg(m_port)
+                                .arg(static_cast<int>(socket.error()))
                                 .arg(socket.errorString());
     return false;
 }

@@ -4,6 +4,7 @@
 
 #include <QDebug>
 #include <QProcess>
+#include <QThread>
 
 namespace {
 
@@ -59,9 +60,9 @@ int RawVideoGenerator::run()
             const QByteArray frame = pending.left(TEST_FRAME_SIZE);
             pending.remove(0, TEST_FRAME_SIZE);
             if (!m_sender.sendGrayFrame(TEST_CHANNEL_ID, TEST_WIDTH, TEST_HEIGHT, frame)) {
-                qCritical() << "Cannot send RAW test frame";
-                m_stopRequested.store(true, std::memory_order_relaxed);
-                break;
+                qWarning() << "Cannot send RAW test frame; continuing with the next frame";
+                QThread::msleep(10);
+                continue;
             }
             ++frameNumber;
             qInfo() << "RAW test frames sent:" << frameNumber;
