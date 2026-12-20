@@ -675,7 +675,7 @@ void SettingsManager::loadSettings()
         else
             settings_store.udp_telemetry_mode = "false";
     }
-    settings_store.mpeg_ts_port          = settings.value("MPEG-TS.UDP_Port", 5016).toInt();
+    settings_store.mpeg_ts_port          = settings.value("MPEG-TS.UDP_Port", 52516).toInt();
     // Периодическая диагностика [Bridge]/[Diag]: по умолчанию ВЫКЛЮЧЕНА (тихо в
     // проде); true — включить периодический дамп моста encode→transport для отладки.
     settings_store.mpeg_ts_diag_logs     = settings.value("MPEG-TS.Diag_Logs", false).toBool();
