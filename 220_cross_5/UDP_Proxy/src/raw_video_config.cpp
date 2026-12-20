@@ -18,6 +18,29 @@ bool readPort(QSettings &settings, const QString &key, quint16 &port, QString &e
     return true;
 }
 
+bool readBoolean(QSettings &settings, const QString &key, bool defaultValue, bool &value,
+                 QString &error)
+{
+    const QString text = settings.value(key, defaultValue ? QStringLiteral("true")
+                                                           : QStringLiteral("false"))
+                             .toString()
+                             .trimmed()
+                             .toLower();
+    if (text == QStringLiteral("true") || text == QStringLiteral("1")
+        || text == QStringLiteral("yes") || text == QStringLiteral("on")) {
+        value = true;
+        return true;
+    }
+    if (text == QStringLiteral("false") || text == QStringLiteral("0")
+        || text == QStringLiteral("no") || text == QStringLiteral("off")) {
+        value = false;
+        return true;
+    }
+
+    error = QStringLiteral("Invalid boolean '%1' in config.ini").arg(key);
+    return false;
+}
+
 } // namespace
 
 bool RawVideoConfig::load(const QString &path, RawVideoConfig &config, QString &error)
@@ -39,5 +62,6 @@ bool RawVideoConfig::load(const QString &path, RawVideoConfig &config, QString &
         return false;
     }
 
-    return true;
+    return readBoolean(settings, QStringLiteral("Video/ConvertToRaw"), true,
+                       config.convertVideoToRaw, error);
 }

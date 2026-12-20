@@ -27,12 +27,14 @@ bool isVideoPacket(const QByteArray &datagram)
 UdpPacketRouter::UdpPacketRouter(const quint16 inputPort,
                                  const QHostAddress &outputAddress, const quint16 outputPort,
                                  const QHostAddress &videoAddress, const quint16 videoPort,
+                                 const bool transformVideoToRaw,
                                  std::atomic_bool &stopRequested)
     : m_inputPort(inputPort),
       m_outputAddress(outputAddress),
       m_outputPort(outputPort),
       m_videoAddress(videoAddress),
       m_videoPort(videoPort),
+      m_transformVideoToRaw(transformVideoToRaw),
       m_stopRequested(stopRequested)
 {
 }
@@ -50,7 +52,10 @@ bool UdpPacketRouter::start()
     m_inputPort = m_socket.localPort();
     qInfo() << "Listening for UDP packets on port" << m_inputPort
             << "and forwarding non-video packets to" << m_outputAddress << ':' << m_outputPort
-            << "; RTP/MPEG-TS video is decoded locally on" << m_videoAddress << ':' << m_videoPort;
+            << "; video RAW conversion:" << (m_transformVideoToRaw ? "enabled" : "disabled");
+    if (m_transformVideoToRaw)
+        qInfo() << "RTP/MPEG-TS video is decoded locally on"
+                << m_videoAddress << ':' << m_videoPort;
     return true;
 }
 
@@ -101,8 +106,9 @@ quint64 UdpPacketRouter::forwardedOtherPackets() const
 bool UdpPacketRouter::routeDatagram(const QByteArray &datagram)
 {
     const bool video = isVideoPacket(datagram);
-    const QHostAddress &address = video ? m_videoAddress : m_outputAddress;
-    const quint16 port = video ? m_videoPort : m_outputPort;
+    const bool convertToRaw = video && m_transformVideoToRaw;
+    const QHostAddress &address = convertToRaw ? m_videoAddress : m_outputAddress;
+    const quint16 port = convertToRaw ? m_videoPort : m_outputPort;
     if (m_socket.writeDatagram(datagram, address, port) != datagram.size()) {
         qWarning().noquote() << QStringLiteral("UDP forwarding failed to %1:%2: %3")
                                     .arg(address.toString())
