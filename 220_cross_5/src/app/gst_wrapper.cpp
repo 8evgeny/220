@@ -1871,6 +1871,11 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
     const QString trackerRate = (trackerFps > 0)
         ? QString(" videorate ! video/x-raw,framerate=%1/1 !").arg(trackerFps)
         : QString();
+#ifdef NEW_PROTOCOL_ENABLED
+    constexpr int tvEncoderFps = 50;
+#else
+    const int tvEncoderFps = cfg.tv_cam_target_fps;
+#endif
 
     // TV branch
     if (tvEn) {
@@ -1901,7 +1906,7 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
         tvEncoderInput = tvEncoderInput
                              .arg(encRawFmt)
                              .arg(tvFlip ? "rotate-180" : "none")
-                             .arg(cfg.tv_cam_target_fps)
+                             .arg(tvEncoderFps)
                              .arg(encPlugin)
                              .arg(encParse)
                              .arg(encEsCaps);
