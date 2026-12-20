@@ -26,16 +26,42 @@ RawVideoSender::RawVideoSender(const QHostAddress &address, const quint16 port)
 bool RawVideoSender::sendDatagram(const QByteArray &datagram)
 {
     thread_local QUdpSocket socket;
-    const qint64 written = socket.writeDatagram(datagram, m_address, m_port);
-    if (written == datagram.size())
-        return true;
+    if (socket.state() == QAbstractSocket::UnconnectedState
+        && !socket.bind(QHostAddress::AnyIPv4, 0,
+                        QAbstractSocket::ShareAddress
+                            | QAbstractSocket::ReuseAddressHint)) {
+        qWarning().noquote() << QStringLiteral("RAW video socket bind failed (error %1): %2")
+                                    .arg(static_cast<int>(socket.error()))
+                                    .arg(socket.errorString());
+        return false;
+    }
 
-    qWarning().noquote() << QStringLiteral("RAW video send failed to %1:%2 (error %3): %4")
-                                .arg(m_address.toString())
-                                .arg(m_port)
-                                .arg(static_cast<int>(socket.error()))
-                                .arg(socket.errorString());
-    return false;
+    qint64 written = socket.writeDatagram(datagram, m_address, m_port);
+    if (written != datagram.size()) {
+        const auto firstError = socket.error();
+        const QString firstErrorString = socket.errorString();
+        socket.abort();
+        if (socket.bind(QHostAddress::AnyIPv4, 0,
+                        QAbstractSocket::ShareAddress
+                            | QAbstractSocket::ReuseAddressHint)) {
+            written = socket.writeDatagram(datagram, m_address, m_port);
+        }
+        if (written == datagram.size())
+            return true;
+
+        qWarning().noquote()
+            << QStringLiteral("RAW video send failed to %1:%2, size %3 "
+                              "(first error %4: %5; current error %6: %7)")
+                   .arg(m_address.toString())
+                   .arg(m_port)
+                   .arg(datagram.size())
+                   .arg(static_cast<int>(firstError))
+                   .arg(firstErrorString)
+                   .arg(static_cast<int>(socket.error()))
+                   .arg(socket.errorString());
+        return false;
+    }
+    return true;
 }
 
 bool RawVideoSender::sendGrayFrame(const quint16 channelId, const int width, const int height,
