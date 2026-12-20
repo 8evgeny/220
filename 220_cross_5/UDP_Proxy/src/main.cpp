@@ -1,4 +1,5 @@
 #include "raw_video_config.h"
+#include "raw_video_generator.h"
 #include "raw_video_sender.h"
 #include "rtp_mpegts_receiver.h"
 #include "udp_packet_router.h"
@@ -42,6 +43,11 @@ int main(int argc, char *argv[])
     }
 
     RawVideoSender sender(config.outputAddress, config.outputPort);
+    if (config.testRaw) {
+        RawVideoGenerator generator(sender, stopRequested);
+        return generator.run();
+    }
+
     std::unique_ptr<RtpMpegTsReceiver> receiver;
     int receiverResult = 0;
     std::thread receiverThread;

@@ -62,6 +62,10 @@ bool RawVideoConfig::load(const QString &path, RawVideoConfig &config, QString &
         return false;
     }
 
-    return readBoolean(settings, QStringLiteral("Video/ConvertToRaw"), true,
-                       config.convertVideoToRaw, error);
+    if (!readBoolean(settings, QStringLiteral("Video/ConvertToRaw"), true,
+                     config.convertVideoToRaw, error)) {
+        return false;
+    }
+    return readBoolean(settings, QStringLiteral("Video/testRAW"), false,
+                       config.testRaw, error);
 }

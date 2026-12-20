@@ -21,6 +21,8 @@ add_executable(UDP_Proxy
     src/raw_video_config.h
     src/raw_video_sender.cpp
     src/raw_video_sender.h
+    src/raw_video_generator.cpp
+    src/raw_video_generator.h
     src/rtp_mpegts_receiver.cpp
     src/rtp_mpegts_receiver.h
     src/udp_packet_router.cpp

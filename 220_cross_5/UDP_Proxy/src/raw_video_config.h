@@ -11,6 +11,7 @@ struct RawVideoConfig
     QHostAddress outputAddress;
     quint16 outputPort = 5016;
     bool convertVideoToRaw = true;
+    bool testRaw = false;
 
     static bool load(const QString &path, RawVideoConfig &config, QString &error);
 };
