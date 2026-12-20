@@ -24,7 +24,7 @@ EthModel::EthModel(QObject * parent, uint32_t id, QString name) :
     dev(new ComboBoxProperty(this, DEV, "dev", "lo")),
     src_mac(new StringValueProperty(this, SRC_MAC, "src_mac", "ff-ff-ff-ff-ff-ff")),
     src_ip(new StringValueProperty(this, SRC_IP, "src_ip", "169.254.0.2")),
-    src_port(new IntValueProperty(this, SRC_PORT, "src_port", 52515, 0, 65535)),
+    src_port(new IntValueProperty(this, SRC_PORT, "src_port", 5016, 0, 65535)),
     dst_mac(new StringValueProperty(this, DST_MAC, "dst_mac", "00-40-d0-21-33-c7")),
     dst_ip(new StringValueProperty(this, DST_IP, "dst_ip", "169.254.0.1")),
     dst_port(new IntValueProperty(this, DST_PORT, "dst_port", 52516, 0, 65535)),
@@ -52,6 +52,8 @@ void EthModel::update_view()
     dev->set_items(texts, values);
 #endif
     QMVModel::update_view();
+    if (src_port->get_val().toInt() == 52515)
+        src_port->set(QVariant(5016));
 }
 void EthModel::open()
 {
