@@ -5,7 +5,7 @@
 
 namespace {
 
-constexpr int VIDEO_FRAGMENT_SIZE = 5120;
+constexpr int VIDEO_FRAGMENT_SIZE = 1024;
 constexpr qsizetype SERVICE_HEADER_SIZE = 12;
 constexpr qsizetype VIDEO_HEADER_SIZE = 6;
 

@@ -13,11 +13,9 @@
 #define UDP_SRV_LEN         (12)
 #define UDP_SRV_FLAG        (0x0200u)
 
-#define UDP_VID_DATA_LEN    (5120)
-//#define UDP_VID_DATA_LEN         (1280) // Sitara
+#define UDP_VID_DATA_LEN    (1024)
 #define UDP_VID_SRV_LEN     (6)
-#define UDP_VID_LEN         (5126) //
-//#define UDP_VID_LEN         (1286) // Sitara
+#define UDP_VID_LEN         (1030)
 #define UDP_VID_FLAG        (0x0300u)
 
 typedef struct _cmd_packet {
