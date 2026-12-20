@@ -6,6 +6,7 @@
 
 #include "tools/logger.h"
 Q_LOGGING_CATEGORY(logEthController, "EthController")
+#include <QDebug>
 
 // Host UDP port - 52515
 // Device UDP port - 52516
@@ -35,6 +36,7 @@ bool EthController::start(const std::string & dev,
                           const std::string & dst_mac, const std::string & dst_ip, const uint16_t & dst_port,
                           const bool & use_tcp, const uint16_t & tcp_port)
 {
+    qInfo() << "Opening Ethernet receive port" << src_port << "on" << QString::fromStdString(src_ip);
     this->use_tcp = use_tcp;
 #ifdef PCAP
     Q_UNUSED(dst_port)
@@ -63,7 +65,7 @@ bool EthController::start(const std::string & dev,
     if(use_tcp)
     {
         // UDP receiving server (telemetry/video) is still required
-        if(!server->opn(SocketAddress(src_port, /*INADDR_ANY*/src_ip))) return false;
+        if(!server->opn(SocketAddress(src_port, "0.0.0.0"))) return false;
         if(!tcpClient->opn(SocketAddress(), SocketAddress(tcp_port, dst_ip)))
         {
             server->cls();
@@ -73,7 +75,7 @@ bool EthController::start(const std::string & dev,
     }
     if(client->opn(SocketAddress(/*0, src_ip*/), SocketAddress(dst_port, dst_ip)))//INADDR_BROADCAST)))
     {
-        if(server->opn(SocketAddress(src_port, /*INADDR_ANY*/src_ip)))
+        if(server->opn(SocketAddress(src_port, "0.0.0.0")))
         {
             return true;
         }

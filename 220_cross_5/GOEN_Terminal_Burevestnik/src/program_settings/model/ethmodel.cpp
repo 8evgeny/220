@@ -52,8 +52,6 @@ void EthModel::update_view()
     dev->set_items(texts, values);
 #endif
     QMVModel::update_view();
-    if (src_port->get_val().toInt() == 52515)
-        src_port->set(QVariant(5016));
 }
 void EthModel::open()
 {
