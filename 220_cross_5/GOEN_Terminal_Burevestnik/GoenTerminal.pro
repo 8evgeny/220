@@ -142,7 +142,6 @@ SOURCES += \
     src/device_parts/channel/tvgraychannel.cpp \
     src/device_parts/channel/swirchannel.cpp \
     src/device_parts/channel/mwirchannel.cpp \
-    src/device_parts/channel/testchannel.cpp \
     src/device_parts/channel/fusionchannel.cpp \
     src/device_parts/channel/tvgraymwirchannel.cpp
 HEADERS += \
@@ -151,7 +150,6 @@ HEADERS += \
     src/device_parts/channel/tvgraychannel.h \
     src/device_parts/channel/swirchannel.h \
     src/device_parts/channel/mwirchannel.h \
-    src/device_parts/channel/testchannel.h \
     src/device_parts/channel/fusionchannel.h \
     src/device_parts/channel/tvgraymwirchannel.h
 #---------------------------------------------------------------------------

@@ -14,7 +14,6 @@
 #include "device_parts/channel/tvgraymwirchannel.h"
 #include "device_parts/channel/tvgraychannel.h"
 #include "device_parts/channel/fusionchannel.h"
-#include "device_parts/channel/testchannel.h"
 #include "device_parts/channel/cpuchannel.h"
 #include "device_parts/vlx/vlx_stream_channel.h"
 #include "device_parts/vlx/vlx_telemetry_channel.h"
@@ -81,7 +80,6 @@ Controller::Controller(QObject *parent, DEV_TYPES dev_type)
     _channels[CHANNEL_ID_TVGRAYMWIR] = new TVGrayMWIRChannel();
     _channels[CHANNEL_ID_TVGRAY]     = new TVGrayChannel();
     _channels[CHANNEL_ID_FUSION]     = new FusionChannel();
-    _channels[CHANNEL_ID_TEST]       = new TestChannel();
     _channels[CHANNEL_ID_VLX_STREAM_1] = new VlxStreamChannel(5000, CHANNEL_NAME_VLX_STREAM_1, CHANNEL_SHOW_NAME_VLX_STREAM_1, CHANNEL_ID_VLX_STREAM_1);
     _channels[CHANNEL_ID_VLX_STREAM_2] = new VlxStreamChannel(5008, CHANNEL_NAME_VLX_STREAM_2, CHANNEL_SHOW_NAME_VLX_STREAM_2, CHANNEL_ID_VLX_STREAM_2);
     _channels[CHANNEL_ID_CPU]        = new CPUChannel();

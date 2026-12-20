@@ -45,9 +45,6 @@ bool GoenKeyFilter::eventFilter(QObject *, QEvent * event)
             case Qt::Key_7:
                 //emit dsp_on();
                 return true;
-            case Qt::Key_8:
-                emit test_on();
-                return true;
             case Qt::Key_Left:
                 emit prev_channel();
                 return true;

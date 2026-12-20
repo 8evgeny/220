@@ -17,7 +17,6 @@ signals:
     void fusion_on();
     void tvgraymwir_on();
     void dsp_on();
-    void test_on();
 
     void agc_switch();
     void swir_gain_switch();

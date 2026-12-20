@@ -104,7 +104,6 @@ private slots:
     void on_channel_mwir_clicked();
     void on_channel_fusion_clicked();
     void on_channel_tvgraymwir_clicked();
-    void on_channel_test_clicked();
     void on_channel_cpu_clicked();
 
     void on_arretir_set_clicked();

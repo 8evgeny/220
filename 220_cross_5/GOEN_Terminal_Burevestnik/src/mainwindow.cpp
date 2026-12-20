@@ -584,7 +584,6 @@ void MainWindow::init_keyfilter()
     connect(_keyfilter, SIGNAL(mwir_on()),         this, SLOT(on_channel_mwir_clicked()),      Qt::DirectConnection);
 //    connect(_keyfilter, SIGNAL(tvgraymwir_on()),   this, SLOT(on_channel_tvgraymwir_clicked()),Qt::DirectConnection);
 //    connect(_keyfilter, SIGNAL(fusion_on()),       this, SLOT(on_channel_fusion_clicked()),    Qt::DirectConnection);
-//    connect(_keyfilter, SIGNAL(test_on()),         this, SLOT(on_channel_test_clicked()),      Qt::DirectConnection);
     connect(_keyfilter, SIGNAL(agc_switch()), _controller, SLOT(agc_switch()), Qt::ConnectionType(Qt::DirectConnection | Qt::UniqueConnection));
     if (_dev_type == DEV_TYPES::en_dev_type_350 || _dev_type == DEV_TYPES::en_dev_type_obzor) {
 //        connect(_keyfilter, SIGNAL(swir_on()),         this, SLOT(on_channel_swir_clicked()),      Qt::DirectConnection);
@@ -976,8 +975,6 @@ void MainWindow::settings()
     case CHANNEL_ID_TVGRAYMWIR:
         on_fusionCtrl_triggered();
         break;
-    case CHANNEL_ID_TEST:
-        break;
     }
 }
 void MainWindow::on_tvCtrl_triggered()
@@ -1098,10 +1095,6 @@ void MainWindow::on_channel_fusion_clicked()
 void MainWindow::on_channel_tvgraymwir_clicked()
 {
     _controller->select_channel(CHANNEL_ID_TVGRAYMWIR);
-}
-void MainWindow::on_channel_test_clicked()
-{
-    _controller->select_channel(CHANNEL_ID_TEST);
 }
 void MainWindow::on_channel_cpu_clicked()
 {
@@ -1225,7 +1218,7 @@ void MainWindow::full_screen()
 }
 void MainWindow::next_channel()
 {
-    uint32_t channel_id = _controller->channelId() <= CHANNEL_ID_TEST ? _controller->channelId() : CHANNEL_ID_FUSION;
+    uint32_t channel_id = _controller->channelId() <= CHANNEL_ID_TVGRAYMWIR ? _controller->channelId() : CHANNEL_ID_FUSION;
     switch(channel_id)
     {
     case CHANNEL_ID_TVRGB:
@@ -1258,7 +1251,7 @@ void MainWindow::next_channel()
 }
 void MainWindow::prev_channel()
 {
-    uint32_t channel_id = _controller->channelId() <= CHANNEL_ID_TEST ? _controller->channelId() : CHANNEL_ID_TVGRAY;
+    uint32_t channel_id = _controller->channelId() <= CHANNEL_ID_TVGRAYMWIR ? _controller->channelId() : CHANNEL_ID_TVGRAY;
     switch(channel_id)
     {
     case CHANNEL_ID_TVRGB:
@@ -1316,9 +1309,6 @@ void MainWindow::select_channel(const uint32_t & id)
 //        break;
     case CHANNEL_ID_TVGRAYMWIR:
         on_channel_tvgraymwir_clicked();
-        break;
-    case CHANNEL_ID_TEST:
-        on_channel_test_clicked();
         break;
     case CHANNEL_ID_VLX_STREAM_1:
         _controller->select_channel(CHANNEL_ID_VLX_STREAM_1);
