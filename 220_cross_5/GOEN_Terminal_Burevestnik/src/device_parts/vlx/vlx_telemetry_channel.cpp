@@ -54,9 +54,11 @@ void VlxTelemetryChannel::init()
 {
 
 #if defined(VLX_STREAM_TYPE_RTP_MPEG_TS)
-    m_i->idmx = Vlx::Av::inputDemuxer(Vlx::Av::StreamType::RtpMpegTs, VlxSettings::i().networkPort());
+    m_i->idmx = Vlx::Av::inputDemuxer(Vlx::Av::StreamType::RtpMpegTs,
+                                      VlxSettings::localDecoderPort);
 #elif defined(VLX_STREAM_TYPE_SRT_MPEG_TS)
-    m_i->idmx = Vlx::Av::inputDemuxer(Vlx::Av::StreamType::SrtMpegTs, VlxSettings::i().networkPort());
+    m_i->idmx = Vlx::Av::inputDemuxer(Vlx::Av::StreamType::SrtMpegTs,
+                                      VlxSettings::localDecoderPort);
 #endif
 
     auto idmx = m_i->idmx.toStrongRef();

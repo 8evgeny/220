@@ -110,9 +110,11 @@ Vlx::Av::InputDemuxerPtr VlxStreamChannel::demuxer()
 {
 
 #if defined(VLX_STREAM_TYPE_RTP_MPEG_TS)
-    return Vlx::Av::inputDemuxer(Vlx::Av::StreamType::RtpMpegTs, VlxSettings::i().networkPort());
+    return Vlx::Av::inputDemuxer(Vlx::Av::StreamType::RtpMpegTs,
+                                 VlxSettings::localDecoderPort);
 #elif defined(VLX_STREAM_TYPE_SRT_MPEG_TS)
-    return Vlx::Av::inputDemuxer(Vlx::Av::StreamType::SrtMpegTs, VlxSettings::i().networkPort());
+    return Vlx::Av::inputDemuxer(Vlx::Av::StreamType::SrtMpegTs,
+                                 VlxSettings::localDecoderPort);
 #endif
 
 }

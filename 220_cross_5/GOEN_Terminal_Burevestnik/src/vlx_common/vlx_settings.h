@@ -39,6 +39,7 @@ public:
 
     quint16 networkPort() const;
     void setNetworkPort(quint16 port);
+    static constexpr quint16 localDecoderPort = 5017;
 
     int hwIndex() const;
     void setHwIndex(int index);
