@@ -5,9 +5,10 @@ port and sends every datagram unchanged to the configured output address and
 port. No source filtering, decoding, or application-level parsing is performed;
 RTP headers are inspected only to classify packets in the counters.
 
-When the proxy stops, it prints the number of successfully forwarded video
-packets and other packets. A video packet is identified as an RTP version 2
-datagram with MPEG-TS payload type 33.
+The proxy prints live counters for successfully forwarded video, new-protocol
+control, and other packets. A video packet is identified as an RTP version 2
+datagram with MPEG-TS payload type 33. A control packet is identified by a
+descriptor supported by the new UDP protocol.
 
 Configure `config.ini` next to the executable:
 
