@@ -44,6 +44,7 @@ private:
     std::mutex frame_mutex;
 
     UDPClient *m_wslTransmetter{nullptr};
+    UDPClient *m_rtpForwarder{nullptr};
 };
 
 #endif // GOENSERVER_H

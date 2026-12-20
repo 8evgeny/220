@@ -11,6 +11,7 @@ Q_LOGGING_CATEGORY(logGoenServer, "GoenServer")
 #define FRAME_BUF_W     (1920)
 #define FRAME_BUF_H     (1080)
 #define FRAME_BUF_LEN   (FRAME_BUF_W * FRAME_BUF_H)
+constexpr uint16_t RTP_FORWARD_PORT = 5017;
 
 namespace {
 
@@ -40,8 +41,13 @@ GoenServer::GoenServer():
     frame_id(0),
     frame_num(0),
     frame_ready(false),
-    m_wslTransmetter{new UDPClient}
+    m_wslTransmetter{new UDPClient},
+    m_rtpForwarder{new UDPClient}
 {
+    if (!m_rtpForwarder->opn(SocketAddress(0, "0.0.0.0"),
+                             SocketAddress(RTP_FORWARD_PORT, "127.0.0.1"))) {
+        qCWarning(logGoenServer) << "Cannot open local RTP forwarding socket";
+    }
     // // std::string dst_ip = "172.27.251.53";
     // // std::string src_ip = "172.27.240.1";
     // std::string dst_ip = "192.168.0.6";
@@ -54,6 +60,7 @@ GoenServer::~GoenServer()
 {
     cls();
     m_wslTransmetter->cls();
+    m_rtpForwarder->cls();
     cmd_mutex.lock();
     cmd_mutex.unlock();
     delete [] cmd_buf;
@@ -63,6 +70,8 @@ GoenServer::~GoenServer()
     delete [] frame;
     delete [] frame_buf;
     delete [] frame_rdy;
+    delete m_wslTransmetter;
+    delete m_rtpForwarder;
 }
 uint8_t * GoenServer::rcv_cmd(int & data_length)
 {
@@ -120,6 +129,14 @@ void GoenServer::handle(const SocketAddress &, const void * data, const int & da
         return;
 
     const auto *bytes = static_cast<const uint8_t *>(data);
+    if (data_length >= 12
+        && (bytes[0] & 0xC0) == 0x80
+        && (bytes[1] & 0x7F) == 33) {
+        if (!m_rtpForwarder->send(data, data_length))
+            qCWarning(logGoenServer) << "Cannot forward RTP/MPEG-TS packet to local decoder";
+        return;
+    }
+
     if (readLe16(bytes) != 0)
         return;
 

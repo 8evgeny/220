@@ -24,7 +24,7 @@ class VlxSettings : public QSettings
     struct D {
         static constexpr auto hw_idx = Vlx::Av::Params::D::hw_accel_index;
         static constexpr auto dev_id = Vlx::Av::Params::D::hw_accel_dev_id;
-        static constexpr quint16 rtp_mux_port = 5016;
+        static constexpr quint16 rtp_mux_port = 5017;
         static constexpr auto vstream_1_pid = 256;
         static constexpr auto vstream_2_pid = 257;
         static constexpr auto dstream_pid = 512;
