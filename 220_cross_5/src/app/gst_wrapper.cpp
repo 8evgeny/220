@@ -1882,25 +1882,35 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
                                          "video/x-raw,format=BGR,width=%2,height=%3")
                                      .arg(tvBA.data()).arg(cfg.tv_cam_width).arg(cfg.tv_cam_height);
 
-        const QString tvHead = QString(
-                                  " ! queue leaky=2 max-size-buffers=2 max-size-bytes=0 max-size-time=0 ! tee name=tv_tee"
-                                  // Encoder branch → mux.sink_256
-                                  " tv_tee. ! queue leaky=2 max-size-buffers=4 max-size-bytes=0 max-size-time=0 !"  // ← LEAKY! protects tee
+        QString tvEncoderInput = QStringLiteral(
+                                  " tv_tee. ! queue leaky=2 max-size-buffers=4 max-size-bytes=0 max-size-time=0 !");
+#ifdef NEW_PROTOCOL_ENABLED
+        tvEncoderInput += QStringLiteral(
+                                  " videoconvert ! video/x-raw,format=GRAY8 !");
+#endif
+        tvEncoderInput += QStringLiteral(
                                   " videoconvert ! video/x-raw,format=%1 !"
                                   " videoflip name=tv_flip method=%2 !"
                                   " videorate ! video/x-raw,framerate=%3/1 !"
                                   " %4 name=tv_enc ! %5 !"
                                   " %6 !"
-                                  " queue name=tv_enc_queue leaky=2 max-size-buffers=4 max-size-bytes=0 max-size-time=0 !"  // ← LEAKY! protects tee
-                                  " mux.sink_256"
+                                  " queue name=tv_enc_queue leaky=2 max-size-buffers=4 max-size-bytes=0 max-size-time=0 !"
+                                  " mux.sink_256");
+        tvEncoderInput = tvEncoderInput
+                             .arg(encRawFmt)
+                             .arg(tvFlip ? "rotate-180" : "none")
+                             .arg(cfg.tv_cam_target_fps)
+                             .arg(encPlugin)
+                             .arg(encParse)
+                             .arg(encEsCaps);
+
+        const QString tvHead = QString(
+                                  " ! queue leaky=2 max-size-buffers=2 max-size-bytes=0 max-size-time=0 ! tee name=tv_tee"
+                                  // Encoder branch → mux.sink_256
+                                  ) + tvEncoderInput +
+                                  QString(
                                   // Tracker branch → fakesink (частота — trackerRate)
-                                  " tv_tee. ! queue leaky=2 max-size-buffers=1 max-size-bytes=0 max-size-time=0 !")
-                                  .arg(encRawFmt)
-                                  .arg(tvFlip ? "rotate-180" : "none")
-                                  .arg(cfg.tv_cam_target_fps)
-                                  .arg(encPlugin)
-                                  .arg(encParse)
-                                  .arg(encEsCaps);
+                                  " tv_tee. ! queue leaky=2 max-size-buffers=1 max-size-bytes=0 max-size-time=0 !");
         appendPipe(tvSource + tvHead + trackerRate + QString(
                                   " videoconvert ! video/x-raw,format=RGB,width=%1,height=%2 !"
                                   " videoflip name=tv_flip_track method=%3 !"

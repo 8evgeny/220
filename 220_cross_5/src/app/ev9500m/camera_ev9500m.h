@@ -86,6 +86,7 @@ public:
     explicit TVCamera(QObject *parent = nullptr);
     ~TVCamera();
     int connect(QString portName, quint32 baudrate);
+    bool reconnect();
     void disconnect();
 
     CameraStatus* status() { return &m_status; }

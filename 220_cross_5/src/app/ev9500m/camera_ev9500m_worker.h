@@ -26,6 +26,7 @@ private:
     TVCamera m_cam;
     QTimer *m_timer = nullptr;   // FIX: инициализация в nullptr
     bool m_isConnected = false;
+    bool m_reconnectPending = false;
     // VISCA-опрос разбит на 9 тактов по 60 мс: по одному inquiry за тик.
     // Раньше все 9 геттеров вызывались подряд раз в 500 мс и блокировали
     // главный поток Qt на ~120 мс (9 × waitForReadyRead), из-за чего

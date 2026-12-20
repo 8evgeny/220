@@ -131,6 +131,27 @@ int TVCamera::connect(QString portName, quint32 baudrate)
     return VISCA_SUCCESS;
 }
 
+bool TVCamera::reconnect()
+{
+    resetViscaState();
+
+    int camera_num = 0;
+    if (VISCA_set_address(&interface, &camera_num) != VISCA_SUCCESS)
+        return false;
+
+    camera.address = 1;
+    VISCA_clear(&interface, &camera);
+
+    if (VISCA_get_camera_info(&interface, &camera) != VISCA_SUCCESS
+        || camera.vendor != VISCA_VENDOR_SONY) {
+        return false;
+    }
+
+    bIsConnected = true;
+    timer.start(TV_VISCA_BUSY_POLL_INTERVAL_MS);
+    return true;
+}
+
 
 
 void TVCamera::disconnect()
