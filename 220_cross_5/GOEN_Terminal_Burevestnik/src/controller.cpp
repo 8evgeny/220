@@ -1545,6 +1545,7 @@ void Controller::rcv_frame()
 {
     uint8_t * img_data;
     int img_w, img_h, img_id, img_num;
+    bool rawFrame = false;
 #ifdef TEST_FRAME
     auto period = std::chrono::duration<int, std::ratio<1, 30>>(1);
     auto currentTime = std::chrono::steady_clock::now();
@@ -1557,18 +1558,28 @@ void Controller::rcv_frame()
     img_data = FrameGenerator::inst().get_frame(img_w, img_h);
 #else
 
-    if (_channel && (_channel->id() == CHANNEL_ID_VLX_STREAM_1  || _channel->id() == CHANNEL_ID_VLX_STREAM_2)) {
-        img_data = reinterpret_cast<VlxStreamChannel*>(_channel)->fake_rcv(img_w, img_h, img_id, img_num);
-    } else {
-        img_data = _ethController->rcv_frame(img_w, img_h, img_id, img_num);
+    img_data = _ethController->rcv_frame(img_w, img_h, img_id, img_num);
+    if (img_data) {
+        rawFrame = true;
+    } else if (_channel && (_channel->id() == CHANNEL_ID_VLX_STREAM_1
+                            || _channel->id() == CHANNEL_ID_VLX_STREAM_2)) {
+        img_data = reinterpret_cast<VlxStreamChannel*>(_channel)
+                       ->fake_rcv(img_w, img_h, img_id, img_num);
     }
-
-
 
 #endif
     if(img_data)
     {
-        if(_channel)
+        AbstractChannel *frameChannel = _channel;
+        if (rawFrame) {
+            frameChannel = channel(static_cast<uint32_t>(img_id));
+            if (!frameChannel) {
+                qWarning(logController(), "rcv_frame: Unknown RAW channel ID[%i]", img_id);
+                return;
+            }
+        }
+
+        if(frameChannel)
         {
         /*    if (channel->id() != img_id)
             {
@@ -1592,11 +1603,11 @@ void Controller::rcv_frame()
 
             _currentFrameSize.height = img_h;
             _currentFrameSize.width  = img_w;
-            _channel->parse_raw_img(img_data, img_w, img_h);
+            frameChannel->parse_raw_img(img_data, img_w, img_h);
             host_etld_procedure();
 
             _painter->setCurrentChannelID(img_id, img_w, img_h);
-            _painter->setCurrentChannel(_channel);
+            _painter->setCurrentChannel(frameChannel);
             _painter->mwirSensorStatus(_mwirSensorStatus);
             _painter->mwirSensorStatus(_mwirSensorStatus);
             _painter->setTarget(_target_en, _target_size, _target_id, _target_fast);
@@ -1604,7 +1615,7 @@ void Controller::rcv_frame()
             _painter->setGsp(_gsp, _gspController->get_z_shift_angle(), _GSPControlEnable);
             _painter->setTracker(_tracker_state, _tracker_channel);
             _painter->setTrackerObject(_objects);
-            _painter->setFrameImage(_channel->origin_img());
+            _painter->setFrameImage(frameChannel->origin_img());
 
             _painter->sl_paint();
         }

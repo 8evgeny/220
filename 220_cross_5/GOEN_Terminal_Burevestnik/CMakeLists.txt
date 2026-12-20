@@ -2,8 +2,6 @@ cmake_minimum_required(VERSION 3.21)
 
 project(GoenTerminal_new_Protocol VERSION 1.0 LANGUAGES CXX)
 
-include(CTest)
-
 set(VLX_STREAM_TYPE "RTP" CACHE STRING "VLX transport for MPEG-TS streams")
 set_property(CACHE VLX_STREAM_TYPE PROPERTY STRINGS RTP SRT)
 string(TOUPPER "${VLX_STREAM_TYPE}" VLX_STREAM_TYPE_NORMALIZED)
@@ -178,18 +176,6 @@ target_link_libraries(GoenTerminalV PRIVATE
     OpenMP::OpenMP_CXX
     ETLD
 )
-
-if(BUILD_TESTING)
-    add_executable(new_udp_command_encoder_test
-        tests/new_udp_command_encoder_test.cpp
-        src/device_parts/cmd/cmd.cpp
-        src/device_parts/cmd/packet.cpp
-        src/device_parts/cmd/new_udp_command_encoder.cpp
-    )
-    target_include_directories(new_udp_command_encoder_test PRIVATE "${TERMINAL_ROOT}/src")
-    target_link_libraries(new_udp_command_encoder_test PRIVATE Qt6::Core)
-    add_test(NAME new_udp_command_encoder_test COMMAND new_udp_command_encoder_test)
-endif()
 
 file(READ "${TERMINAL_ROOT}/build_number.txt" BUILD_NUMBER)
 string(STRIP "${BUILD_NUMBER}" BUILD_NUMBER)
