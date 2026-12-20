@@ -5,19 +5,21 @@
 
 namespace {
 
-constexpr qsizetype PACKET_TYPE_OFFSET = 2;
-constexpr qsizetype PACKET_TYPE_SIZE = 2;
-constexpr quint16 VIDEO_PACKET_TYPE = 0x0300;
+constexpr qsizetype RTP_HEADER_MIN_SIZE = 12;
+constexpr quint8 RTP_VERSION_MASK = 0xC0;
+constexpr quint8 RTP_VERSION_2 = 0x80;
+constexpr quint8 RTP_PAYLOAD_TYPE_MASK = 0x7F;
+constexpr quint8 MPEG_TS_PAYLOAD_TYPE = 33;
 
 bool isVideoPacket(const QByteArray &datagram)
 {
-    if (datagram.size() < PACKET_TYPE_OFFSET + PACKET_TYPE_SIZE)
+    if (datagram.size() < RTP_HEADER_MIN_SIZE)
         return false;
 
-    const auto low = static_cast<quint8>(datagram.at(PACKET_TYPE_OFFSET));
-    const auto high = static_cast<quint8>(datagram.at(PACKET_TYPE_OFFSET + 1));
-    const quint16 packetType = static_cast<quint16>(low | (high << 8));
-    return packetType == VIDEO_PACKET_TYPE;
+    const auto firstByte = static_cast<quint8>(datagram.at(0));
+    const auto secondByte = static_cast<quint8>(datagram.at(1));
+    return (firstByte & RTP_VERSION_MASK) == RTP_VERSION_2
+           && (secondByte & RTP_PAYLOAD_TYPE_MASK) == MPEG_TS_PAYLOAD_TYPE;
 }
 
 } // namespace
