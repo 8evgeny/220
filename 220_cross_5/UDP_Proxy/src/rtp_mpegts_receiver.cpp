@@ -3,10 +3,10 @@
 #include "raw_video_sender.h"
 
 #include <QDebug>
-#include <QFile>
-#include <QTemporaryDir>
 
 #include <algorithm>
+#include <chrono>
+#include <cstring>
 #include <memory>
 #include <vector>
 
@@ -58,21 +58,23 @@ struct RtpMpegTsReceiver::Decoder
     }
 };
 
-RtpMpegTsReceiver::RtpMpegTsReceiver(const quint16 port, RawVideoSender &sender,
-                                     std::atomic_bool *stopRequested)
-    : m_port(port),
-      m_sender(sender),
-      m_stopRequested(stopRequested),
-      m_tempDirectory(new QTemporaryDir)
+RtpMpegTsReceiver::RtpMpegTsReceiver(RawVideoSender &sender, std::atomic_bool *stopRequested)
+    : m_sender(sender),
+      m_stopRequested(stopRequested)
 {
 }
 
 RtpMpegTsReceiver::~RtpMpegTsReceiver()
 {
+    {
+        std::lock_guard lock(m_inputMutex);
+        m_inputCondition.notify_all();
+    }
     m_decoders.clear();
     if (m_formatContext)
         avformat_close_input(&m_formatContext);
-    delete m_tempDirectory;
+    if (m_ioContext)
+        avio_context_free(&m_ioContext);
 }
 
 int RtpMpegTsReceiver::interruptCallback(void *opaque)
@@ -81,33 +83,76 @@ int RtpMpegTsReceiver::interruptCallback(void *opaque)
     return stopRequested && stopRequested->load(std::memory_order_relaxed);
 }
 
+int RtpMpegTsReceiver::readPacket(void *opaque, uint8_t *buffer, const int bufferSize)
+{
+    auto *receiver = static_cast<RtpMpegTsReceiver *>(opaque);
+    std::unique_lock lock(receiver->m_inputMutex);
+    while (receiver->m_inputQueue.empty()
+           && (!receiver->m_stopRequested
+               || !receiver->m_stopRequested->load(std::memory_order_relaxed))) {
+        receiver->m_inputCondition.wait_for(lock, std::chrono::milliseconds(100));
+    }
+
+    if (receiver->m_inputQueue.empty())
+        return AVERROR_EXIT;
+
+    int copied = 0;
+    while (copied < bufferSize && !receiver->m_inputQueue.empty()) {
+        QByteArray &packet = receiver->m_inputQueue.front();
+        const qsizetype available = packet.size() - receiver->m_inputOffset;
+        const int count = qMin<qsizetype>(available, bufferSize - copied);
+        memcpy(buffer + copied, packet.constData() + receiver->m_inputOffset, count);
+        copied += count;
+        receiver->m_inputOffset += count;
+        if (receiver->m_inputOffset == packet.size()) {
+            receiver->m_inputQueue.pop_front();
+            receiver->m_inputOffset = 0;
+        }
+    }
+    return copied;
+}
+
+void RtpMpegTsReceiver::pushRtpDatagram(const QByteArray &datagram)
+{
+    if (datagram.size() < 12)
+        return;
+
+    const auto *bytes = reinterpret_cast<const uint8_t *>(datagram.constData());
+    if ((bytes[0] & 0xC0) != 0x80 || (bytes[1] & 0x7F) != 33)
+        return;
+
+    qsizetype headerSize = 12 + static_cast<qsizetype>(bytes[0] & 0x0F) * 4;
+    if (headerSize > datagram.size())
+        return;
+    if (bytes[0] & 0x10) {
+        if (headerSize + 4 > datagram.size())
+            return;
+        const quint16 extensionWords = (static_cast<quint16>(bytes[headerSize + 2]) << 8)
+                                       | bytes[headerSize + 3];
+        headerSize += 4 + static_cast<qsizetype>(extensionWords) * 4;
+        if (headerSize > datagram.size())
+            return;
+    }
+
+    qsizetype payloadSize = datagram.size() - headerSize;
+    if (bytes[0] & 0x20) {
+        const quint8 padding = static_cast<quint8>(datagram.back());
+        if (padding == 0 || padding > payloadSize)
+            return;
+        payloadSize -= padding;
+    }
+    if (payloadSize <= 0)
+        return;
+
+    {
+        std::lock_guard lock(m_inputMutex);
+        m_inputQueue.emplace_back(datagram.constData() + headerSize, payloadSize);
+    }
+    m_inputCondition.notify_one();
+}
+
 bool RtpMpegTsReceiver::openInput()
 {
-    if (!m_tempDirectory || !m_tempDirectory->isValid()) {
-        qCritical() << "Cannot create temporary directory for RTP/MPEG-TS SDP";
-        return false;
-    }
-
-    const QString sdpPath = m_tempDirectory->filePath(QStringLiteral("input.sdp"));
-    QFile sdpFile(sdpPath);
-    if (!sdpFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
-        qCritical() << "Cannot create RTP/MPEG-TS SDP:" << sdpFile.errorString();
-        return false;
-    }
-
-    const QByteArray sdp = QStringLiteral(
-        "v=0\n"
-        "c=IN IP4 0.0.0.0\n"
-        "m=video %1 RTP/AVP 33\n"
-        "a=rtpmap:33 MP2T/90000\n")
-                               .arg(m_port)
-                               .toLatin1();
-    if (sdpFile.write(sdp) != sdp.size()) {
-        qCritical() << "Cannot write RTP/MPEG-TS SDP:" << sdpFile.errorString();
-        return false;
-    }
-    sdpFile.close();
-
     m_formatContext = avformat_alloc_context();
     if (!m_formatContext) {
         qCritical() << "Cannot allocate FFmpeg input context";
@@ -116,28 +161,37 @@ bool RtpMpegTsReceiver::openInput()
     m_formatContext->interrupt_callback.callback = &RtpMpegTsReceiver::interruptCallback;
     m_formatContext->interrupt_callback.opaque = m_stopRequested;
 
-    AVDictionary *options = nullptr;
-    av_dict_set(&options, "protocol_whitelist", "file,rtp,udp", 0);
-    av_dict_set(&options, "overrun_nonfatal", "1", 0);
-    av_dict_set(&options, "buffer_size", "1000000", 0);
-    av_dict_set(&options, "probesize", "10000000", 0);
-    av_dict_set(&options, "analyzeduration", "5000000", 0);
+    constexpr int IO_BUFFER_SIZE = 64 * 1024;
+    auto *ioBuffer = static_cast<uint8_t *>(av_malloc(IO_BUFFER_SIZE));
+    if (!ioBuffer) {
+        qCritical() << "Cannot allocate FFmpeg input buffer";
+        return false;
+    }
+    m_ioContext = avio_alloc_context(ioBuffer, IO_BUFFER_SIZE, 0, this,
+                                     &RtpMpegTsReceiver::readPacket, nullptr, nullptr);
+    if (!m_ioContext) {
+        av_free(ioBuffer);
+        qCritical() << "Cannot allocate FFmpeg custom IO context";
+        return false;
+    }
+    m_formatContext->pb = m_ioContext;
+    m_formatContext->flags |= AVFMT_FLAG_CUSTOM_IO;
 
-    const QByteArray inputPath = sdpPath.toLocal8Bit();
-    int result = avformat_open_input(&m_formatContext, inputPath.constData(), nullptr, &options);
-    av_dict_free(&options);
+    const AVInputFormat *inputFormat = av_find_input_format("mpegts");
+    const int result = avformat_open_input(&m_formatContext, nullptr, inputFormat, nullptr);
     if (result < 0) {
-        qCritical().noquote() << "Cannot open RTP/MPEG-TS input:" << avErrorString(result);
+        qCritical().noquote() << "Cannot open MPEG-TS input:" << avErrorString(result);
         return false;
     }
 
-    result = avformat_find_stream_info(m_formatContext, nullptr);
-    if (result < 0) {
-        qCritical().noquote() << "Cannot read MPEG-TS stream information:" << avErrorString(result);
+    const int infoResult = avformat_find_stream_info(m_formatContext, nullptr);
+    if (infoResult < 0) {
+        qCritical().noquote() << "Cannot read MPEG-TS stream information:"
+                              << avErrorString(infoResult);
         return false;
     }
 
-    qInfo() << "Receiving RTP/MPEG-TS on UDP port" << m_port;
+    qInfo() << "Receiving RTP/MPEG-TS on the configured UDP input";
     return true;
 }
 

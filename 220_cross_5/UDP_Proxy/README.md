@@ -6,8 +6,10 @@ to grayscale `640x480`, both with 8-bit pixels.
 
 Non-video UDP datagrams are forwarded unchanged to the configured output
 address. RTP/MPEG-TS datagrams are sent to the local decoder and are not
-forwarded in their original form. The console continuously reports the number
-of video and other input datagrams processed by the proxy.
+forwarded in their original form. The proxy uses one input UDP socket; decoded
+video is passed to FFmpeg through an in-memory stream, without an additional
+UDP forwarding port. The console continuously reports the number of video and
+other input datagrams processed by the proxy.
 
 Set `Video/ConvertToRaw=false` in `config.ini` to disable RAW conversion. In
 that mode all UDP datagrams, including RTP/MPEG-TS video, are forwarded
