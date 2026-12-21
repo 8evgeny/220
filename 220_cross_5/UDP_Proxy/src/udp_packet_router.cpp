@@ -47,7 +47,7 @@ bool UdpPacketRouter::start()
     }
 
     m_socket.setSocketOption(QAbstractSocket::ReceiveBufferSizeSocketOption,
-                             QVariant(1024 * 1024));
+                             QVariant(8 * 1024 * 1024));
     m_inputPort = m_socket.localPort();
     qInfo() << "Listening for UDP packets on port" << m_inputPort
             << "and forwarding output to" << m_outputAddress << ':' << m_outputPort;
@@ -104,8 +104,6 @@ bool UdpPacketRouter::routeDatagram(const QByteArray &datagram)
     if (video && m_receiver) {
         m_receiver->pushRtpDatagram(datagram);
         ++m_forwardedVideoPackets;
-        qInfo() << "Received video packets:" << m_forwardedVideoPackets
-                << "other packets:" << m_forwardedOtherPackets;
         return true;
     }
 
