@@ -12,6 +12,7 @@ struct RawVideoConfig
     quint16 outputPort = 52516;
     bool convertVideoToRaw = true;
     bool testRaw = false;
+    quint16 rawChannel = 4;
 
     static bool load(const QString &path, RawVideoConfig &config, QString &error);
 };

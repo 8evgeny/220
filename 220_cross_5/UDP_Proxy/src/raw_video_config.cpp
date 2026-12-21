@@ -66,6 +66,18 @@ bool RawVideoConfig::load(const QString &path, RawVideoConfig &config, QString &
                      config.convertVideoToRaw, error)) {
         return false;
     }
-    return readBoolean(settings, QStringLiteral("Video/testRAW"), false,
-                       config.testRaw, error);
+    if (!readBoolean(settings, QStringLiteral("Video/testRAW"), false,
+                     config.testRaw, error)) {
+        return false;
+    }
+
+    bool channelOk = false;
+    const int rawChannel = settings.value(QStringLiteral("Video/RawChannel"), 4)
+                               .toInt(&channelOk);
+    if (!channelOk || rawChannel < 0 || rawChannel > 65535) {
+        error = QStringLiteral("Invalid Video/RawChannel in config.ini");
+        return false;
+    }
+    config.rawChannel = static_cast<quint16>(rawChannel);
+    return true;
 }

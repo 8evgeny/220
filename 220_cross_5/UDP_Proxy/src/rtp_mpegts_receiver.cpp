@@ -59,9 +59,12 @@ struct RtpMpegTsReceiver::Decoder
     }
 };
 
-RtpMpegTsReceiver::RtpMpegTsReceiver(RawVideoSender &sender, std::atomic_bool *stopRequested)
+RtpMpegTsReceiver::RtpMpegTsReceiver(RawVideoSender &sender,
+                                     std::atomic_bool *stopRequested,
+                                     const quint16 rawChannel)
     : m_sender(sender),
-      m_stopRequested(stopRequested)
+      m_stopRequested(stopRequested),
+      m_rawChannel(rawChannel)
 {
 }
 
@@ -398,6 +401,9 @@ void RtpMpegTsReceiver::drainDecoder(Decoder &decoder)
 
 void RtpMpegTsReceiver::sendFrame(Decoder &decoder, const AVFrame *frame)
 {
+    if (m_rawChannel != 0 && decoder.channelId != m_rawChannel)
+        return;
+
     if (frame->width <= 0 || frame->height <= 0
         || frame->width > 65535 || frame->height > 65535) {
         qWarning() << "Skipping decoded frame with invalid dimensions:"

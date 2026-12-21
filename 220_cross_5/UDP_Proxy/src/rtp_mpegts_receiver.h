@@ -23,7 +23,8 @@ class RawVideoSender;
 class RtpMpegTsReceiver
 {
 public:
-    RtpMpegTsReceiver(RawVideoSender &sender, std::atomic_bool *stopRequested);
+    RtpMpegTsReceiver(RawVideoSender &sender, std::atomic_bool *stopRequested,
+                      quint16 rawChannel);
     ~RtpMpegTsReceiver();
 
     void pushRtpDatagram(const QByteArray &datagram);
@@ -45,6 +46,7 @@ private:
 
     RawVideoSender &m_sender;
     std::atomic_bool *m_stopRequested;
+    quint16 m_rawChannel;
     bool m_initialized = false;
     bool m_networkInitialized = false;
     AVFormatContext *m_formatContext = nullptr;

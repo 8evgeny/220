@@ -52,7 +52,8 @@ int main(int argc, char *argv[])
     int receiverResult = 0;
     std::thread receiverThread;
     if (config.convertVideoToRaw) {
-        receiver = std::make_unique<RtpMpegTsReceiver>(sender, &stopRequested);
+        receiver = std::make_unique<RtpMpegTsReceiver>(
+            sender, &stopRequested, config.rawChannel);
         receiverThread = std::thread([&receiver, &receiverResult] {
             receiverResult = receiver->run();
             stopRequested.store(true, std::memory_order_relaxed);
