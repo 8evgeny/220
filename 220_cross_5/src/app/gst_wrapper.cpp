@@ -1800,9 +1800,8 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
     // для force-key-unit, watchdog и диагностики.
     const QString encPlugin = cfg.mpeg_ts_encoder_plugin;
     const bool encIsH264 = (encPlugin == "openh264enc");
-    const QString encParse = encIsH264
-        ? QStringLiteral("h264parse disable-passthrough=true config-interval=1")
-        : QStringLiteral("h265parse disable-passthrough=true config-interval=1");
+    const QString encParse = encIsH264 ? QStringLiteral("h264parse config-interval=-1")
+                                       : QStringLiteral("h265parse config-interval=-1");
     const QString encEsCaps = encIsH264
         ? QStringLiteral("video/x-h264,stream-format=byte-stream,alignment=au")
         : QStringLiteral("video/x-h265,stream-format=byte-stream,alignment=au");
