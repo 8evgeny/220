@@ -1873,6 +1873,8 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
         : QString();
 #ifdef NEW_PROTOCOL_ENABLED
     constexpr int tvEncoderFps = 50;
+    constexpr int tvOutputWidth = 1280;
+    constexpr int tvOutputHeight = 1024;
 #else
     const int tvEncoderFps = cfg.tv_cam_target_fps;
 #endif
@@ -1890,10 +1892,37 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
         QString tvEncoderInput = QStringLiteral(
                                   " tv_tee. ! queue leaky=2 max-size-buffers=4 max-size-bytes=0 max-size-time=0 !");
 #ifdef NEW_PROTOCOL_ENABLED
+        const int sourceWidth = qMax(1, cfg.tv_cam_width);
+        const int sourceHeight = qMax(1, cfg.tv_cam_height);
+        const double sourceAspect = static_cast<double>(sourceWidth) / sourceHeight;
+        const double outputAspect = static_cast<double>(tvOutputWidth) / tvOutputHeight;
+        int cropLeft = 0;
+        int cropRight = 0;
+        int cropTop = 0;
+        int cropBottom = 0;
+        if (sourceAspect > outputAspect) {
+            const int croppedWidth = qMax(1, qRound(sourceHeight * outputAspect));
+            const int horizontalCrop = qMax(0, sourceWidth - croppedWidth);
+            cropLeft = horizontalCrop / 2;
+            cropRight = horizontalCrop - cropLeft;
+        } else if (sourceAspect < outputAspect) {
+            const int croppedHeight = qMax(1, qRound(sourceWidth / outputAspect));
+            const int verticalCrop = qMax(0, sourceHeight - croppedHeight);
+            cropTop = verticalCrop / 2;
+            cropBottom = verticalCrop - cropTop;
+        }
+
         tvEncoderInput += QStringLiteral(
-                                  " videoscale ! video/x-raw,width=1280,height=1024 !"
+                                  " videocrop top=%1 bottom=%2 left=%3 right=%4 !"
+                                  " videoscale ! video/x-raw,width=%5,height=%6 !"
                                   // Протокол_.odt: ТВ-поток — 1280x1024, GRAYSCALE, 8 бит.
-                                  " videoconvert ! video/x-raw,format=GRAY8 !");
+                                  " videoconvert ! video/x-raw,format=GRAY8 !")
+                              .arg(cropTop)
+                              .arg(cropBottom)
+                              .arg(cropLeft)
+                              .arg(cropRight)
+                              .arg(tvOutputWidth)
+                              .arg(tvOutputHeight);
 #endif
         tvEncoderInput += QStringLiteral(
                                   " videoconvert ! video/x-raw,format=%1 !"
