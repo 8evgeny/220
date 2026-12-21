@@ -3,11 +3,15 @@
 #include <QDebug>
 #include <QUdpSocket>
 
+#include <chrono>
+#include <thread>
+
 namespace {
 
 constexpr int VIDEO_FRAGMENT_SIZE = 1024;
 constexpr qsizetype SERVICE_HEADER_SIZE = 12;
 constexpr qsizetype VIDEO_HEADER_SIZE = 6;
+constexpr unsigned long VIDEO_FRAGMENT_DELAY_US = 25;
 
 void appendLe16(QByteArray &packet, const quint16 value)
 {
@@ -97,6 +101,7 @@ bool RawVideoSender::sendGrayFrame(const quint16 channelId, const int width, con
                       VIDEO_FRAGMENT_SIZE);
         if (!sendDatagram(packet))
             return false;
+        std::this_thread::sleep_for(std::chrono::microseconds(VIDEO_FRAGMENT_DELAY_US));
     }
 
     return true;
