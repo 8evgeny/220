@@ -1874,7 +1874,7 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
         ? QString(" videorate ! video/x-raw,framerate=%1/1 !").arg(trackerFps)
         : QString();
 #ifdef NEW_PROTOCOL_ENABLED
-    constexpr int tvEncoderFps = 50;
+    constexpr int tvEncoderFps = 12;
     constexpr int tvOutputWidth = 1280;
     constexpr int tvOutputHeight = 1024;
 #else
@@ -2077,7 +2077,7 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
     };
     if (tvEn) {
         GstElement *enc = gst_bin_get_by_name(GST_BIN(pipeline), "tv_enc");
-        configureEncoder(enc, cfg.tv_cam_enc_target_bps, cfg.tv_cam_target_fps);
+        configureEncoder(enc, cfg.tv_cam_enc_target_bps, tvEncoderFps);
         if (enc) gst_object_unref(enc);
     }
     if (irEn) {
