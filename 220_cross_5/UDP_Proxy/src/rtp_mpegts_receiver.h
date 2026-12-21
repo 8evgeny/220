@@ -57,6 +57,7 @@ private:
     std::condition_variable m_inputCondition;
     std::deque<QByteArray> m_inputQueue;
     qsizetype m_inputOffset = 0;
+    qsizetype m_inputQueuedBytes = 0;
     std::vector<std::unique_ptr<Decoder>> m_decoders;
     bool m_haveRtpSequence = false;
     quint16 m_nextRtpSequence = 0;

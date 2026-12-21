@@ -23,6 +23,7 @@ constexpr int TV_RAW_WIDTH = 1280;
 constexpr int TV_RAW_HEIGHT = 1024;
 constexpr int IR_RAW_WIDTH = 640;
 constexpr int IR_RAW_HEIGHT = 480;
+constexpr qsizetype MAX_INPUT_QUEUE_BYTES = 1024 * 1024;
 
 QString avErrorString(const int error)
 {
@@ -117,6 +118,7 @@ int RtpMpegTsReceiver::readPacket(void *opaque, uint8_t *buffer, const int buffe
         memcpy(buffer + copied, packet.constData() + receiver->m_inputOffset, count);
         copied += count;
         receiver->m_inputOffset += count;
+        receiver->m_inputQueuedBytes -= count;
         if (receiver->m_inputOffset == packet.size()) {
             receiver->m_inputQueue.pop_front();
             receiver->m_inputOffset = 0;
@@ -188,7 +190,15 @@ void RtpMpegTsReceiver::pushRtpDatagram(const QByteArray &datagram)
         }
         m_haveRtpSequence = true;
         m_nextRtpSequence = static_cast<quint16>(sequence + 1);
+        if (m_inputQueuedBytes + payloadSize > MAX_INPUT_QUEUE_BYTES) {
+            m_inputQueue.clear();
+            m_inputOffset = 0;
+            m_inputQueuedBytes = 0;
+            m_inputDiscontinuity.store(true, std::memory_order_release);
+            qWarning() << "MPEG-TS input backlog dropped to keep latency bounded";
+        }
         m_inputQueue.emplace_back(datagram.constData() + headerSize, payloadSize);
+        m_inputQueuedBytes += payloadSize;
     }
     m_inputCondition.notify_one();
 }

@@ -11,7 +11,7 @@ namespace {
 constexpr int VIDEO_FRAGMENT_SIZE = 1024;
 constexpr qsizetype SERVICE_HEADER_SIZE = 12;
 constexpr qsizetype VIDEO_HEADER_SIZE = 6;
-constexpr unsigned long VIDEO_FRAGMENT_DELAY_US = 25;
+constexpr auto VIDEO_FRAGMENT_INTERVAL = std::chrono::microseconds(25);
 
 void appendLe16(QByteArray &packet, const quint16 value)
 {
@@ -91,6 +91,7 @@ bool RawVideoSender::sendGrayFrame(const quint16 channelId, const int width, con
         return false;
 
     const int fragmentCount = static_cast<int>(frameSize / VIDEO_FRAGMENT_SIZE);
+    auto nextFragmentTime = std::chrono::steady_clock::now();
     for (int fragment = 0; fragment < fragmentCount; ++fragment) {
         QByteArray packet;
         packet.reserve(VIDEO_HEADER_SIZE + VIDEO_FRAGMENT_SIZE);
@@ -101,7 +102,11 @@ bool RawVideoSender::sendGrayFrame(const quint16 channelId, const int width, con
                       VIDEO_FRAGMENT_SIZE);
         if (!sendDatagram(packet))
             return false;
-        std::this_thread::sleep_for(std::chrono::microseconds(VIDEO_FRAGMENT_DELAY_US));
+        if (fragment + 1 < fragmentCount) {
+            nextFragmentTime += VIDEO_FRAGMENT_INTERVAL;
+            while (std::chrono::steady_clock::now() < nextFragmentTime)
+                std::this_thread::yield();
+        }
     }
 
     return true;
