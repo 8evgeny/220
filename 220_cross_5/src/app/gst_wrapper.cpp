@@ -2026,7 +2026,7 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
     } else {
         // Старая схема: короткая очередь перед сетевым элементом, без appsrc/кольца.
         appendPipe(QString(
-                       " ! queue name=mux_output_queue max-size-buffers=7"
+                       " ! queue name=mux_output_queue leaky=downstream max-size-buffers=1"
                        " max-size-bytes=0 max-size-time=0 !"
                        " rtpmp2tpay pt=33 mtu=1328 !"
                        " udpsink host=%1 port=%2 sync=false async=false")
