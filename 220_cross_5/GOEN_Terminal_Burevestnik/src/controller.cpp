@@ -1610,6 +1610,7 @@ void Controller::rcv_frame()
 
             _painter->setCurrentChannelID(img_id, img_w, img_h);
             _painter->setCurrentChannel(frameChannel);
+            _painter->setRawVideo(rawFrame);
             _painter->mwirSensorStatus(_mwirSensorStatus);
             _painter->mwirSensorStatus(_mwirSensorStatus);
             _painter->setTarget(_target_en, _target_size, _target_id, _target_fast);

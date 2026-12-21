@@ -10,6 +10,7 @@ namespace drawp
     void draw_X(QPainter & p, int x, int y);
     void draw_pic_in_pic(QPainter & p, QImage & disp_img, const bool & pic_in_pic_on);
     void draw_channel(QPainter & p, QImage & disp_img, const QString & _name);
+    void draw_video_type(QPainter & p, QImage & disp_img, const QString & type);
     void draw_aim(QPainter & p, QImage & disp_img, const int & target_size, const bool rf_enable);
     void draw_alignment_cross(QPainter & p, QImage & disp_img);
     void draw_gsp(QPainter & p, QImage & disp_img, const double & gsp_x_angle, const double & gsp_z_angle, const bool zAngleRange180En);

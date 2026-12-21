@@ -197,6 +197,15 @@ namespace drawp
         path.addText(posX, posY_channel, TEXT_FONT(TEXT_HEIGHT), _name);
         p.drawPath(path);
     }
+    void draw_video_type(QPainter &p, QImage & disp_img, const QString & type)
+    {
+        Q_UNUSED(disp_img);
+        p.setBrush(TEXT_BRUSH);
+        p.setPen(QPen(Qt::black, LINE_WIDTH / 2, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        QPainterPath path;
+        path.addText(PADDING_LEFT, posY_channel, TEXT_FONT(TEXT_HEIGHT), type);
+        p.drawPath(path);
+    }
     void draw_aim(QPainter &p, QImage & disp_img, const int & target_size, const bool rf_enable)
     {
 

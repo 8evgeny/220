@@ -255,6 +255,8 @@ void GoenPainter::sl_paint()
         if (isDrawOnScreen || isDrawOnVideo || isDrawOnImage) {
             drawp::draw_common_field(p, *m_disp_q_img);
             drawp::draw_pic_in_pic(p, *m_disp_q_img, channel->pic_in_pic_on());
+            drawp::draw_video_type(p, *m_disp_q_img, m_raw_video ? QStringLiteral("RAW")
+                                                                 : QStringLiteral("MPEG"));
             drawp::draw_channel(p, *m_disp_q_img, channel->show_name());
 
             if (_alignmentCrossEn)

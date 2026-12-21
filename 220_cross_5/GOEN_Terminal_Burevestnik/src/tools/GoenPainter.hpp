@@ -52,6 +52,7 @@ public:
     void image_save_off() {_image_save = false;}
 
     void setCurrentChannelID(int32_t newCurrentChannelID, int32_t currIdChannelW, int32_t currIdChannelH);
+    void setRawVideo(bool raw) { m_raw_video = raw; }
 
     void setEnable(bool newEnable) {m_enable = newEnable;}
 
@@ -79,6 +80,7 @@ signals:
 private:
     const AbstractChannel *channel{nullptr};
     bool m_enable{true};
+    bool m_raw_video{false};
 
     int32_t m_currentChannelID{0};
     int32_t m_currIdChannelW{0};
