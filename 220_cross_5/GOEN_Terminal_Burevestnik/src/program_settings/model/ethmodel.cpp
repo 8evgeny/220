@@ -19,7 +19,7 @@ Q_LOGGING_CATEGORY(logEth, "Eth")
 
 EthModel::EthModel(QObject * parent, uint32_t id, QString name) :
     QMVModel(parent, id, name),
-    auto_connect(new BooleanValueProperty(this, AUTO_CONNECT, "auto_connect", false)),
+    auto_connect(new BooleanValueProperty(this, AUTO_CONNECT, "auto_connect", true)),
     connect(new CmdProperty(this, CONNECT, "connect")),
     dev(new ComboBoxProperty(this, DEV, "dev", "lo")),
     src_mac(new StringValueProperty(this, SRC_MAC, "src_mac", "ff-ff-ff-ff-ff-ff")),
