@@ -71,6 +71,15 @@ RtpMpegTsReceiver::RtpMpegTsReceiver(RawVideoSender &sender,
 RtpMpegTsReceiver::~RtpMpegTsReceiver()
 {
     {
+        std::lock_guard lock(m_outputMutex);
+        m_outputStop = true;
+        m_outputReady = false;
+    }
+    m_outputCondition.notify_all();
+    if (m_outputThread.joinable())
+        m_outputThread.join();
+
+    {
         std::lock_guard lock(m_inputMutex);
         m_inputCondition.notify_all();
     }
@@ -311,7 +320,22 @@ int RtpMpegTsReceiver::run()
     if (!initialize())
         return 1;
 
+    {
+        std::lock_guard lock(m_outputMutex);
+        m_outputStop = false;
+    }
+    m_outputThread = std::thread(&RtpMpegTsReceiver::outputLoop, this);
+
     const bool receivedSuccessfully = receivePackets();
+    {
+        std::lock_guard lock(m_outputMutex);
+        m_outputStop = true;
+        m_outputReady = false;
+    }
+    m_outputCondition.notify_all();
+    if (m_outputThread.joinable())
+        m_outputThread.join();
+
     if (m_networkInitialized) {
         avformat_network_deinit();
         m_networkInitialized = false;
@@ -442,5 +466,43 @@ void RtpMpegTsReceiver::sendFrame(Decoder &decoder, const AVFrame *frame)
         return;
     }
 
-    m_sender.sendGrayFrame(decoder.channelId, outputWidth, outputHeight, grayFrame);
+    {
+        std::lock_guard lock(m_outputMutex);
+        if (m_outputStop)
+            return;
+        m_pendingFrame = std::move(grayFrame);
+        m_pendingWidth = outputWidth;
+        m_pendingHeight = outputHeight;
+        m_pendingChannel = decoder.channelId;
+        m_outputReady = true;
+    }
+    m_outputCondition.notify_one();
+}
+
+void RtpMpegTsReceiver::outputLoop()
+{
+    while (true) {
+        QByteArray frame;
+        int width = 0;
+        int height = 0;
+        quint16 channel = 0;
+        {
+            std::unique_lock lock(m_outputMutex);
+            m_outputCondition.wait(lock, [this] {
+                return m_outputStop || m_outputReady;
+            });
+            if (m_outputStop)
+                return;
+
+            frame = std::move(m_pendingFrame);
+            width = m_pendingWidth;
+            height = m_pendingHeight;
+            channel = m_pendingChannel;
+            m_outputReady = false;
+        }
+
+        if (!m_sender.sendGrayFrame(channel, width, height, frame)) {
+            qWarning() << "Cannot send converted RAW frame for channel" << channel;
+        }
+    }
 }

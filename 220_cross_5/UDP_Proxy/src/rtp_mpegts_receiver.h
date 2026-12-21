@@ -8,6 +8,7 @@
 #include <deque>
 #include <mutex>
 #include <memory>
+#include <thread>
 #include <vector>
 
 extern "C" {
@@ -42,6 +43,7 @@ private:
     void drainDecoder(Decoder &decoder);
     void sendFrame(Decoder &decoder, const AVFrame *frame);
     void resetDecodersAfterDiscontinuity();
+    void outputLoop();
     static int interruptCallback(void *opaque);
 
     RawVideoSender &m_sender;
@@ -59,6 +61,15 @@ private:
     bool m_haveRtpSequence = false;
     quint16 m_nextRtpSequence = 0;
     std::atomic_bool m_inputDiscontinuity{false};
+    std::mutex m_outputMutex;
+    std::condition_variable m_outputCondition;
+    QByteArray m_pendingFrame;
+    int m_pendingWidth = 0;
+    int m_pendingHeight = 0;
+    quint16 m_pendingChannel = 0;
+    bool m_outputReady = false;
+    bool m_outputStop = false;
+    std::thread m_outputThread;
 };
 
 #endif // RTP_MPEGTS_RECEIVER_H
