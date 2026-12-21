@@ -223,10 +223,6 @@ bool RtpMpegTsReceiver::initializeDecoders()
             qWarning().noquote() << "Cannot copy codec parameters:" << avErrorString(result);
             continue;
         }
-        decoder->codecContext->thread_count = 0;
-        decoder->codecContext->thread_type = FF_THREAD_SLICE;
-        decoder->codecContext->flags |= AV_CODEC_FLAG_LOW_DELAY;
-
         result = avcodec_open2(decoder->codecContext, codec, nullptr);
         if (result < 0) {
             qWarning().noquote() << "Cannot open decoder for PID" << stream->id
