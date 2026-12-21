@@ -49,6 +49,7 @@ struct RtpMpegTsReceiver::Decoder
     AVCodecContext *codecContext = nullptr;
     AVFrame *frame = nullptr;
     SwsContext *swsContext = nullptr;
+    quint64 decodedFrames = 0;
 
     ~Decoder()
     {
@@ -143,6 +144,18 @@ void RtpMpegTsReceiver::pushRtpDatagram(const QByteArray &datagram)
     }
     if (payloadSize <= 0)
         return;
+
+    bool validTransportStream = (payloadSize % 188) == 0;
+    for (qsizetype offset = 0; validTransportStream && offset < payloadSize; offset += 188) {
+        validTransportStream = static_cast<quint8>(datagram.at(headerSize + offset)) == 0x47;
+    }
+    if (!validTransportStream) {
+        qWarning() << "Invalid MPEG-TS RTP payload:"
+                   << "size" << payloadSize
+                   << "first byte" << Qt::hex
+                   << static_cast<quint8>(datagram.at(headerSize));
+        return;
+    }
 
     const quint16 sequence = (static_cast<quint16>(bytes[2]) << 8) | bytes[3];
     {
@@ -374,6 +387,11 @@ void RtpMpegTsReceiver::drainDecoder(Decoder &decoder)
         }
 
         sendFrame(decoder, decoder.frame);
+        ++decoder.decodedFrames;
+        if ((decoder.decodedFrames % 25) == 0) {
+            qInfo() << "Decoded video frames:" << decoder.decodedFrames
+                    << "channel" << decoder.channelId;
+        }
         av_frame_unref(decoder.frame);
     }
 }
