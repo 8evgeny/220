@@ -1141,6 +1141,8 @@ void MainWindow::image_ready()
     auto ch = _controller->channel();
 
     if(img) {
+        qInfo() << "MainWindow: displaying frame"
+                << img->size() << "source" << frm_size;
         _ui->video_view->new_image(*img, frm_size, disp_to_frm_tr);
         static auto t_start = std::chrono::steady_clock::now();
         static int cnt = 0;
