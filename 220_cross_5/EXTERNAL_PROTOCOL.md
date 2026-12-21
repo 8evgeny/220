@@ -490,7 +490,7 @@
 
 | Параметр | Значение по умолчанию | Описание |
 |----------|----------------------|----------|
-| UDP_Port | 5016 | Порт для MPEG-TS поверх UDP (если SRT отключён) |
+| UDP_Port | 52516 | Порт для MPEG-TS поверх UDP (если SRT отключён) |
 | Telemetry_Enable | true | Встраивать телеметрию как KLV-вставки |
 
 ### 8.2 Параметры SRT
@@ -554,7 +554,7 @@
 |------|-----|--------------|----------|
 | `Enable` | bool | true | Включить MPEG-TS видеотранспорт |
 | `Telemetry_Enable` | bool | true | Встраивать телеметрию в MPEG-TS как KLV |
-| `UDP_Port` | int | 5016 | UDP порт для MPEG-TS (без SRT) |
+| `UDP_Port` | int | 52516 | UDP порт для MPEG-TS (без SRT) |
 | `Diag_Logs` | bool | false | Периодическая диагностика моста encode→transport |
 
 ### 10.3 Секция `[MPEG-TS.SRT]`

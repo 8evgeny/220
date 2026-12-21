@@ -7,9 +7,9 @@
 
 struct RawVideoConfig
 {
-    quint16 inputPort = 5016;
+    quint16 inputPort = 52516;
     QHostAddress outputAddress;
-    quint16 outputPort = 5016;
+    quint16 outputPort = 52516;
     bool convertVideoToRaw = true;
     bool testRaw = false;
 

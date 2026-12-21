@@ -1625,7 +1625,7 @@ void GST_Wrapper::releaseMpegTsBuffers()
     setPumpAppsrc(nullptr);
     m_tsRing.clear();
 
-    // 2) Транспорт оставляем живым (SRT caller → 169.254.0.3:5016 не рвём),
+    // 2) Транспорт оставляем живым (SRT caller → 169.254.0.3:52516 не рвём),
     //    но сбрасываем очеред/appsrc flush — это освобождает уже запушенные
     //    GstBuffer, которые иначе копятся при каждом [Encode] restart.
     if (m_transportPipeline) {

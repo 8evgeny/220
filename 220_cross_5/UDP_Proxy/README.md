@@ -19,11 +19,11 @@ Configure `config.ini` next to the executable:
 
 ```ini
 [Input]
-UDP_Port=5016
+UDP_Port=52516
 
 [Output]
 Address=169.254.0.3
-UDP_Port=5016
+UDP_Port=52516
 ```
 
 Build on Linux with Qt 6:
