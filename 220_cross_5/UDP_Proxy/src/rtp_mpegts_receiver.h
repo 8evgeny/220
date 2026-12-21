@@ -40,6 +40,7 @@ private:
     void decodePacket(Decoder &decoder, const AVPacket *packet);
     void drainDecoder(Decoder &decoder);
     void sendFrame(Decoder &decoder, const AVFrame *frame);
+    void resetDecodersAfterDiscontinuity();
     static int interruptCallback(void *opaque);
 
     RawVideoSender &m_sender;
@@ -53,6 +54,9 @@ private:
     std::deque<QByteArray> m_inputQueue;
     qsizetype m_inputOffset = 0;
     std::vector<std::unique_ptr<Decoder>> m_decoders;
+    bool m_haveRtpSequence = false;
+    quint16 m_nextRtpSequence = 0;
+    std::atomic_bool m_inputDiscontinuity{false};
 };
 
 #endif // RTP_MPEGTS_RECEIVER_H

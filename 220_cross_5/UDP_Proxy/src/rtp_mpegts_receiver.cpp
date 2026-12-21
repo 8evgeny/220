@@ -49,6 +49,7 @@ struct RtpMpegTsReceiver::Decoder
     AVCodecContext *codecContext = nullptr;
     AVFrame *frame = nullptr;
     SwsContext *swsContext = nullptr;
+    bool waitForKeyframe = false;
 
     ~Decoder()
     {
@@ -144,8 +145,25 @@ void RtpMpegTsReceiver::pushRtpDatagram(const QByteArray &datagram)
     if (payloadSize <= 0)
         return;
 
+    const quint16 sequence = (static_cast<quint16>(bytes[2]) << 8) | bytes[3];
     {
         std::lock_guard lock(m_inputMutex);
+        if (m_haveRtpSequence && sequence != m_nextRtpSequence) {
+            const quint16 forwardDistance = static_cast<quint16>(sequence - m_nextRtpSequence);
+            if (forwardDistance < 0x8000u) {
+                qWarning() << "RTP packet gap:" << m_nextRtpSequence
+                           << "->" << sequence;
+            } else {
+                qWarning() << "Out-of-order RTP packet:" << sequence
+                           << "expected" << m_nextRtpSequence;
+                m_inputDiscontinuity.store(true, std::memory_order_release);
+                m_nextRtpSequence = static_cast<quint16>(sequence + 1);
+                return;
+            }
+            m_inputDiscontinuity.store(true, std::memory_order_release);
+        }
+        m_haveRtpSequence = true;
+        m_nextRtpSequence = static_cast<quint16>(sequence + 1);
         m_inputQueue.emplace_back(datagram.constData() + headerSize, payloadSize);
     }
     m_inputCondition.notify_one();
@@ -308,6 +326,9 @@ bool RtpMpegTsReceiver::receivePackets()
             [packet](const auto &candidate) {
                 return candidate->streamIndex == packet->stream_index;
             });
+        if (m_inputDiscontinuity.exchange(false, std::memory_order_acq_rel))
+            resetDecodersAfterDiscontinuity();
+
         if (decoder != m_decoders.end())
             decodePacket(**decoder, packet);
 
@@ -318,8 +339,23 @@ bool RtpMpegTsReceiver::receivePackets()
     return receivedSuccessfully;
 }
 
+void RtpMpegTsReceiver::resetDecodersAfterDiscontinuity()
+{
+    for (const auto &decoder : m_decoders) {
+        avcodec_flush_buffers(decoder->codecContext);
+        decoder->waitForKeyframe = true;
+    }
+    qWarning() << "RTP discontinuity: waiting for keyframes";
+}
+
 void RtpMpegTsReceiver::decodePacket(Decoder &decoder, const AVPacket *packet)
 {
+    if (decoder.waitForKeyframe) {
+        if (!(packet->flags & AV_PKT_FLAG_KEY))
+            return;
+        decoder.waitForKeyframe = false;
+    }
+
     int result = avcodec_send_packet(decoder.codecContext, packet);
     if (result == AVERROR(EAGAIN)) {
         drainDecoder(decoder);
