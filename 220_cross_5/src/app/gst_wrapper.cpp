@@ -1800,8 +1800,10 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
     // для force-key-unit, watchdog и диагностики.
     const QString encPlugin = cfg.mpeg_ts_encoder_plugin;
     const bool encIsH264 = (encPlugin == "openh264enc");
-    const QString encParse = encIsH264 ? QStringLiteral("h264parse config-interval=-1")
-                                       : QStringLiteral("h265parse config-interval=-1");
+    // Повторяем параметры потока, чтобы приемник мог восстановиться после
+    // потери RTP-пакетов или MPEG-TS буфера с IDR-кадром.
+    const QString encParse = encIsH264 ? QStringLiteral("h264parse config-interval=1")
+                                       : QStringLiteral("h265parse config-interval=1");
     const QString encEsCaps = encIsH264
         ? QStringLiteral("video/x-h264,stream-format=byte-stream,alignment=au")
         : QStringLiteral("video/x-h265,stream-format=byte-stream,alignment=au");
@@ -2026,7 +2028,7 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
     } else {
         // Старая схема: короткая очередь перед сетевым элементом, без appsrc/кольца.
         appendPipe(QString(
-                       " ! queue name=mux_output_queue leaky=downstream max-size-buffers=1"
+                       " ! queue name=mux_output_queue leaky=downstream max-size-buffers=3"
                        " max-size-bytes=0 max-size-time=0 !"
                        " rtpmp2tpay pt=33 mtu=1328 !"
                        " udpsink host=%1 port=%2 sync=false async=false")
