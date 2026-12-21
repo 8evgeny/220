@@ -1,184 +1,156 @@
+16:23:30: Starting /home/khadas/QtProg/220/220_cross_5/UDP_Proxy/build/UDP_Proxy...
 Listening for UDP packets on port 52516 and forwarding output to QHostAddress("169.254.0.7") : 52516
-[hevc @ 0x7f90005db0] PPS id out of range: 0
-[hevc @ 0x7f90005db0] PPS id out of range: 0
-[hevc @ 0x7f90005db0] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90005db0] PPS id out of range: 0
-[hevc @ 0x7f90005db0] PPS id out of range: 0
-[hevc @ 0x7f90005db0] Error parsing NAL unit #0.
-[hevc @ 0x7f90005db0] PPS id out of range: 0
-[hevc @ 0x7f90005db0] PPS id out of range: 0
-[hevc @ 0x7f90005db0] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90005db0] PPS id out of range: 0
-[hevc @ 0x7f90005db0] PPS id out of range: 0
-[hevc @ 0x7f90005db0] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90005db0] PPS id out of range: 0
-[hevc @ 0x7f90005db0] PPS id out of range: 0
-[hevc @ 0x7f90005db0] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90005db0] PPS id out of range: 0
-[hevc @ 0x7f90005db0] PPS id out of range: 0
-[hevc @ 0x7f90005db0] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] PPS id out of range: 0
-[hevc @ 0x7f90006850] Error parsing NAL unit #0.
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] Error parsing NAL unit #0.
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] Error parsing NAL unit #0.
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] Error parsing NAL unit #0.
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] Error parsing NAL unit #0.
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] Error parsing NAL unit #0.
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] Error parsing NAL unit #0.
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] Error parsing NAL unit #0.
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] Error parsing NAL unit #0.
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] Error parsing NAL unit #0.
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] Error parsing NAL unit #0.
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] Error parsing NAL unit #0.
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] Error parsing NAL unit #0.
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] Error parsing NAL unit #0.
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] Error parsing NAL unit #0.
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] Error parsing NAL unit #0.
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] Error parsing NAL unit #0.
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] Error parsing NAL unit #0.
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] Error parsing NAL unit #0.
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] Error parsing NAL unit #0.
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] Error parsing NAL unit #0.
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] Error parsing NAL unit #0.
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] PPS id out of range: 0
+[hevc @ 0x7f7c005db0] Error parsing NAL unit #0.
 Receiving RTP/MPEG-TS on the configured UDP input
 Video stream PID 256 codec hevc -> raw channel 4
 Video stream PID 257 codec hevc -> raw channel 3
-[hevc @ 0x7f900594d0] Could not find ref with POC 18
-[hevc @ 0x7f90a43ea0] Could not find ref with POC 53
-[hevc @ 0x7f90a43ea0] Could not find ref with POC 56
+[hevc @ 0x7f7c053870] Could not find ref with POC 32
+[hevc @ 0x7f7c071d90] Could not find ref with POC 2
+[hevc @ 0x7f7c053870] Could not find ref with POC 47
+[hevc @ 0x7f7c053870] Could not find ref with POC 53
+[hevc @ 0x7f7c053870] Could not find ref with POC 8
+[hevc @ 0x7f7c053870] Could not find ref with POC 12
+[hevc @ 0x7f7c053870] Could not find ref with POC 17
+[hevc @ 0x7f7c053870] Could not find ref with POC 28
+[hevc @ 0x7f7c053870] Could not find ref with POC 34
+[hevc @ 0x7f7c053870] Could not find ref with POC 37
+[hevc @ 0x7f7c053870] Could not find ref with POC 41
+[hevc @ 0x7f7c053870] Could not find ref with POC 46
+[hevc @ 0x7f7c053870] Could not find ref with POC 53
