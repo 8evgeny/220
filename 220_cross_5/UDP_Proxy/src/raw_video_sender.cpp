@@ -11,8 +11,8 @@ namespace {
 constexpr int VIDEO_FRAGMENT_SIZE = 1024;
 constexpr qsizetype SERVICE_HEADER_SIZE = 12;
 constexpr qsizetype VIDEO_HEADER_SIZE = 6;
-constexpr int VIDEO_BURST_SIZE = 4;
-constexpr unsigned long VIDEO_BURST_DELAY_US = 100;
+constexpr int VIDEO_BURST_SIZE = 8;
+constexpr unsigned long VIDEO_BURST_DELAY_US = 200;
 
 void appendLe16(QByteArray &packet, const quint16 value)
 {
