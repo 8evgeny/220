@@ -49,7 +49,6 @@ struct RtpMpegTsReceiver::Decoder
     AVCodecContext *codecContext = nullptr;
     AVFrame *frame = nullptr;
     SwsContext *swsContext = nullptr;
-    bool waitForKeyframe = false;
 
     ~Decoder()
     {
@@ -341,21 +340,15 @@ bool RtpMpegTsReceiver::receivePackets()
 
 void RtpMpegTsReceiver::resetDecodersAfterDiscontinuity()
 {
+    avformat_flush(m_formatContext);
     for (const auto &decoder : m_decoders) {
         avcodec_flush_buffers(decoder->codecContext);
-        decoder->waitForKeyframe = true;
     }
-    qWarning() << "RTP discontinuity: waiting for keyframes";
+    qWarning() << "RTP discontinuity: MPEG-TS and H.265 decoders flushed";
 }
 
 void RtpMpegTsReceiver::decodePacket(Decoder &decoder, const AVPacket *packet)
 {
-    if (decoder.waitForKeyframe) {
-        if (!(packet->flags & AV_PKT_FLAG_KEY))
-            return;
-        decoder.waitForKeyframe = false;
-    }
-
     int result = avcodec_send_packet(decoder.codecContext, packet);
     if (result == AVERROR(EAGAIN)) {
         drainDecoder(decoder);
