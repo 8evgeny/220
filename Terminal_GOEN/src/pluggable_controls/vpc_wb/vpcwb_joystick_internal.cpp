@@ -173,7 +173,7 @@ void Internal::setEventButtonData(int id, bool isPressed)
 
 const Joystick::EventData &Internal::poll()
 {
-    static const Joystick::EventData _stub;
+    static const Joystick::EventData _stub{};
 
     SDL_Event event;
     if (!SDL_PollEvent(&event))
