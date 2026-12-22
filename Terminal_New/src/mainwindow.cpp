@@ -193,6 +193,12 @@ MainWindow::MainWindow(QWidget *parent) :
     _window_title += " ";
     _window_title += "[SRT MPEG TS]";
 #endif
+    _window_title += " [MPEG]";
+#ifdef NEW_PROTOCOL_ENABLED
+    _window_title += " [New]";
+#else
+    _window_title += " [Legacy]";
+#endif
     _window_title += (" <cборка: " + QString(BUILD_NUMBER) + ">");
 
 
