@@ -13,7 +13,9 @@
 #include <cstring>
 #include "track_diag.h"
 
-const qsizetype udp_payload_len = 5120;
+// Legacy RAW video packets contain 1024 bytes after the six-byte header.
+// Keep this independent from the MPEG-TS transport used by the new protocol.
+const qsizetype udp_payload_len = 1024;
 
 
 class Telemetry

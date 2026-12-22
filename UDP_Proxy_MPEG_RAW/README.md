@@ -1,8 +1,12 @@
 # UDP_Proxy
 
-UDP_Proxy receives RTP/MPEG-TS video, decodes it and sends frames in the RAW
-video protocol. TV frames are converted to grayscale `1280x1024` and IR frames
-to grayscale `640x480`, both with 8-bit pixels.
+UDP_Proxy receives RTP/MPEG-TS video and forwards it to the terminal unchanged
+by default. This preserves the colour TV MPEG stream used by the legacy
+protocol and the grayscale MPEG stream used by the new protocol.
+
+When RAW output is required, set `Video/ConvertToRaw=true`. The proxy then
+decodes the video and sends TV frames as grayscale `1280x1024` and IR frames
+as grayscale `640x480`, both with 8-bit pixels.
 
 Non-video UDP datagrams are forwarded unchanged to the configured output
 address. RTP/MPEG-TS datagrams are sent to the local decoder and are not
