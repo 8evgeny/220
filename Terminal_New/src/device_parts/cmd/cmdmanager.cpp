@@ -1,12 +1,15 @@
 #include "cmdmanager.h"
 #include "eth/ethcontroller.h"
+#ifdef NEW_PROTOCOL_ENABLED
 #include "new_udp_command_encoder.h"
+#endif
 
 #include "tools/logger.h"
 
 #include "device_parts/channel/abstractchannel.h"
 #include "vdb_registers.h"
 
+#include <array>
 #include <QDateTime>
 
 Q_LOGGING_CATEGORY(logCmdManager, "CmdManager")
@@ -25,6 +28,7 @@ bool CmdManager::rcv_cmd(Packet & res)
 }
 void CmdManager::request(Packet & req)
 {
+#ifdef NEW_PROTOCOL_ENABLED
     const auto *command = dynamic_cast<const Cmd *>(&req);
     if (command == nullptr) {
         qWarning(logCmdManager()) << "Request is not supported by the new UDP protocol";
@@ -43,6 +47,25 @@ void CmdManager::request(Packet & req)
         qWarning(logCmdManager()) << "Failed to send new-protocol UDP datagram; "
                                      "check that TCP transport is disabled";
     }
+#else
+    std::array<uint8_t, 512> commandData{};
+    const auto data = req.data();
+    const size_t dataLength = req.data_length() != 0 ? req.data_length() : data.size();
+    if (dataLength > commandData.size() - 8) {
+        qWarning(logCmdManager()) << "Legacy command payload is too large:" << dataLength;
+        return;
+    }
+
+    const uint32_t packetLength = req.to_buffer(commandData.data());
+    if (packetLength < 8 || packetLength > commandData.size()) {
+        qWarning(logCmdManager()) << "Legacy command is too large:" << packetLength;
+        return;
+    }
+
+    if (!ethController->send_cmd(commandData.data(), static_cast<int>(packetLength))) {
+        qWarning(logCmdManager()) << "Failed to send legacy UDP command";
+    }
+#endif
 }
 void CmdManager::vdb_read_request(const uint8_t dst_board, const uint8_t dst_reg, const uint16_t length)
 {

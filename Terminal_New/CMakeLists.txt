@@ -2,6 +2,8 @@ cmake_minimum_required(VERSION 3.21)
 
 project(GoenTerminal_new_Protocol VERSION 1.0 LANGUAGES CXX)
 
+option(newProtokol "Enable the new UDP command protocol" OFF)
+
 set(VLX_STREAM_TYPE "RTP" CACHE STRING "VLX transport for MPEG-TS streams")
 set_property(CACHE VLX_STREAM_TYPE PROPERTY STRINGS RTP SRT)
 string(TOUPPER "${VLX_STREAM_TYPE}" VLX_STREAM_TYPE_NORMALIZED)
@@ -15,6 +17,11 @@ else()
 endif()
 
 message(STATUS "VLX MPEG-TS transport: ${VLX_STREAM_TYPE_NORMALIZED}")
+if(newProtokol)
+    message(STATUS "New UDP command protocol: enabled")
+else()
+    message(STATUS "New UDP command protocol: disabled (legacy only)")
+endif()
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -42,6 +49,9 @@ file(GLOB_RECURSE TERMINAL_SOURCES CONFIGURE_DEPENDS
     "${TERMINAL_ROOT}/modules/eth/eth/*.cpp"
 )
 list(FILTER TERMINAL_SOURCES EXCLUDE REGEX "/pcap[^/]*\\.cpp$")
+if(NOT newProtokol)
+    list(FILTER TERMINAL_SOURCES EXCLUDE REGEX "/new_udp_command_encoder\\.cpp$")
+endif()
 
 set(VLX_STREAM_SOURCES
     "${TERMINAL_ROOT}/src/mainwindow.cpp"
@@ -92,6 +102,9 @@ file(GLOB_RECURSE TERMINAL_HEADERS CONFIGURE_DEPENDS
     "${TERMINAL_ROOT}/modules/eth/eth/*.h"
 )
 list(FILTER TERMINAL_HEADERS EXCLUDE REGEX "/pcap[^/]*\\.h$")
+if(NOT newProtokol)
+    list(FILTER TERMINAL_HEADERS EXCLUDE REGEX "/new_udp_command_encoder\\.h$")
+endif()
 
 set(QMV_HEADERS)
 foreach(QMV_SOURCE IN LISTS QMV_SOURCES)
@@ -140,6 +153,9 @@ target_compile_definitions(GoenTerminalV PRIVATE
     OPENCV4
     FFMPEG
 )
+if(newProtokol)
+    target_compile_definitions(GoenTerminalV PRIVATE NEW_PROTOCOL_ENABLED)
+endif()
 
 if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 4)
     set(ETLD_PLATFORM win32)
