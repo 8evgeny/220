@@ -14,7 +14,7 @@
     <autofocus>0</autofocus>
     <autofocus_channel>Выкл.</autofocus_channel>
     <avg_distance>0</avg_distance>
-    <body_temp>35</body_temp>
+    <body_temp>34</body_temp>
     <com_status>0</com_status>
     <controller_id>0</controller_id>
     <cpu_per_sec>0</cpu_per_sec>
@@ -53,12 +53,12 @@
     <mw_agc>0</mw_agc>
     <mwir_exp>14</mwir_exp>
     <mwir_field_grad>26.989999771118164</mwir_field_grad>
-    <mwir_focus_drive>17694</mwir_focus_drive>
-    <mwir_focus_mm>26</mwir_focus_mm>
+    <mwir_focus_drive>17685</mwir_focus_drive>
+    <mwir_focus_mm>31</mwir_focus_mm>
     <mwir_fps>0</mwir_fps>
     <mwir_hres>640</mwir_hres>
     <mwir_lens_status>0</mwir_lens_status>
-    <mwir_lens_temp>26</mwir_lens_temp>
+    <mwir_lens_temp>31</mwir_lens_temp>
     <mwir_sensor_status>0</mwir_sensor_status>
     <mwir_vres>512</mwir_vres>
     <mwir_zoom_drive>0</mwir_zoom_drive>
@@ -131,21 +131,21 @@
     <tracker_state>1</tracker_state>
     <tv_agc_colour>0</tv_agc_colour>
     <tv_agc_grey>0</tv_agc_grey>
-    <tv_exp>6</tv_exp>
-    <tv_field_grad>30.435522079467773</tv_field_grad>
+    <tv_exp>1</tv_exp>
+    <tv_field_grad>28.805374145507812</tv_field_grad>
     <tv_focus_drive>0</tv_focus_drive>
-    <tv_focus_mm>6205.27734375</tv_focus_mm>
+    <tv_focus_mm>67609.3515625</tv_focus_mm>
     <tv_fps>0</tv_fps>
     <tv_hres>1920</tv_hres>
     <tv_lens_status>0</tv_lens_status>
-    <tv_lens_temp>96</tv_lens_temp>
+    <tv_lens_temp>34</tv_lens_temp>
     <tv_sensor_status>0</tv_sensor_status>
     <tv_vres>1080</tv_vres>
-    <tv_zoom_drive>5624</tv_zoom_drive>
+    <tv_zoom_drive>6000</tv_zoom_drive>
     <version>1.0.0.0</version>
-    <x_angle>357.9317626953125</x_angle>
+    <x_angle>0.6207275390625</x_angle>
     <x_drive_pos>0</x_drive_pos>
     <year>0</year>
-    <z_angle>292.1705322265625</z_angle>
+    <z_angle>312.18695068359375</z_angle>
     <z_drive_pos>0</z_drive_pos>
 </telemetryModel>

@@ -31,7 +31,7 @@
     <measure_speed>false</measure_speed>
     <measure_speed_angle0>0</measure_speed_angle0>
     <measure_speed_anglet>0</measure_speed_anglet>
-    <measure_speed_n>3849</measure_speed_n>
+    <measure_speed_n>10660</measure_speed_n>
     <measure_speed_n0>0</measure_speed_n0>
     <measure_speed_nt>0</measure_speed_nt>
     <mech_arr_f>false</mech_arr_f>
@@ -77,7 +77,7 @@
     <x_Kd>3750</x_Kd>
     <x_Ki>24</x_Ki>
     <x_Kp>600</x_Kp>
-    <x_angle>357.9317626953125</x_angle>
+    <x_angle>0.6207275390625</x_angle>
     <x_angle_set>0</x_angle_set>
     <x_drive_pos>0</x_drive_pos>
     <x_integral_limit>10000</x_integral_limit>
@@ -87,7 +87,7 @@
     <z_Kd>3750</z_Kd>
     <z_Ki>24</z_Ki>
     <z_Kp>600</z_Kp>
-    <z_angle>292.1705322265625</z_angle>
+    <z_angle>312.18695068359375</z_angle>
     <z_angle_set>0</z_angle_set>
     <z_drive_pos>0</z_drive_pos>
     <z_integral_limit>10000</z_integral_limit>

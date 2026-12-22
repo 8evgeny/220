@@ -5,13 +5,13 @@
     <exp>14</exp>
     <field_grad>26.989999771118164</field_grad>
     <focus>0</focus>
-    <focus_drive>17694</focus_drive>
-    <focus_mm>26</focus_mm>
+    <focus_drive>17685</focus_drive>
+    <focus_mm>31</focus_mm>
     <fps>0</fps>
     <hres>640</hres>
     <last_path>rsc/</last_path>
     <lens_status>0</lens_status>
-    <lens_temp>26</lens_temp>
+    <lens_temp>31</lens_temp>
     <sensor_bad_pixel_rep_enable>true</sensor_bad_pixel_rep_enable>
     <sensor_bad_pixel_rep_treshold>200</sensor_bad_pixel_rep_treshold>
     <sensor_dde_alpha_address>26</sensor_dde_alpha_address>
