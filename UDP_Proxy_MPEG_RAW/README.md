@@ -19,6 +19,15 @@ Set `Video/ConvertToRaw=false` in `config.ini` to disable RAW conversion. In
 that mode all UDP datagrams, including RTP/MPEG-TS video, are forwarded
 unchanged to the configured output address.
 
+RAW output is uncompressed grayscale. A `1280x1024` frame is 1,310,720 bytes,
+so 50 FPS requires about 524 Mbit/s before UDP/IP overhead. The proxy no longer
+adds an artificial inter-burst delay when sending RAW fragments; the achievable
+FPS is therefore limited mainly by the source decoder, CPU, NIC and receiver.
+For sustained 50 FPS, use a wired gigabit link and verify that the Khadas Edge2
+decoder is using hardware acceleration. MPP can be evaluated for the H.265
+decode path, but it will not reduce the RAW network bandwidth; reducing the
+RAW resolution/bit depth or keeping MPEG compressed is required to lower it.
+
 Configure `config.ini` next to the executable:
 
 ```ini

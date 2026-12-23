@@ -3,16 +3,11 @@
 #include <QDebug>
 #include <QUdpSocket>
 
-#include <chrono>
-#include <thread>
-
 namespace {
 
 constexpr int VIDEO_FRAGMENT_SIZE = 1024;
 constexpr qsizetype SERVICE_HEADER_SIZE = 12;
 constexpr qsizetype VIDEO_HEADER_SIZE = 6;
-constexpr int VIDEO_BURST_SIZE = 8;
-constexpr unsigned long VIDEO_BURST_DELAY_US = 400;
 
 void appendLe16(QByteArray &packet, const quint16 value)
 {
@@ -92,9 +87,9 @@ bool RawVideoSender::sendGrayFrame(const quint16 channelId, const int width, con
         return false;
 
     const int fragmentCount = static_cast<int>(frameSize / VIDEO_FRAGMENT_SIZE);
+    QByteArray packet(VIDEO_HEADER_SIZE + VIDEO_FRAGMENT_SIZE, Qt::Uninitialized);
     for (int fragment = 0; fragment < fragmentCount; ++fragment) {
-        QByteArray packet;
-        packet.reserve(VIDEO_HEADER_SIZE + VIDEO_FRAGMENT_SIZE);
+        packet.resize(VIDEO_HEADER_SIZE);
         appendLe16(packet, 0);
         appendLe16(packet, 0x0300);
         appendLe16(packet, static_cast<quint16>(fragment));
@@ -102,9 +97,6 @@ bool RawVideoSender::sendGrayFrame(const quint16 channelId, const int width, con
                       VIDEO_FRAGMENT_SIZE);
         if (!sendDatagram(packet))
             return false;
-        if ((fragment + 1) % VIDEO_BURST_SIZE == 0 && fragment + 1 < fragmentCount) {
-            std::this_thread::sleep_for(std::chrono::microseconds(VIDEO_BURST_DELAY_US));
-        }
     }
 
     return true;
