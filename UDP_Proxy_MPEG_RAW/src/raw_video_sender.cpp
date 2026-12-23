@@ -1,9 +1,21 @@
+#if defined(__linux__) && !defined(_GNU_SOURCE)
+#define _GNU_SOURCE
+#endif
+
 #include "raw_video_sender.h"
 
 #include <QDebug>
 #include <QUdpSocket>
 
+#if defined(__linux__)
+#include <arpa/inet.h>
+#include <sys/socket.h>
+#include <sys/uio.h>
+#endif
+
+#include <array>
 #include <chrono>
+#include <cstring>
 #include <thread>
 
 namespace {
@@ -26,6 +38,14 @@ void appendLe16(QByteArray &packet, const quint16 value)
     packet.append(static_cast<char>(value & 0xFF));
     packet.append(static_cast<char>((value >> 8) & 0xFF));
 }
+
+#if defined(__linux__)
+void writeLe16(char *destination, const quint16 value)
+{
+    destination[0] = static_cast<char>(value & 0xFF);
+    destination[1] = static_cast<char>((value >> 8) & 0xFF);
+}
+#endif
 
 } // namespace
 
@@ -101,8 +121,56 @@ bool RawVideoSender::sendGrayFrame(const quint16 channelId, const int width, con
         return false;
 
     const int fragmentCount = static_cast<int>(frameSize / VIDEO_FRAGMENT_SIZE);
+#if defined(__linux__)
+    sockaddr_in destination {};
+    destination.sin_family = AF_INET;
+    destination.sin_port = htons(m_port);
+    destination.sin_addr.s_addr = htonl(m_address.toIPv4Address());
+    const int socketDescriptor = static_cast<int>(socket.socketDescriptor());
+    std::array<std::array<char, VIDEO_HEADER_SIZE + VIDEO_FRAGMENT_SIZE>,
+               VIDEO_BURST_SIZE> burstBuffers {};
+    std::array<mmsghdr, VIDEO_BURST_SIZE> messages {};
+    std::array<iovec, VIDEO_BURST_SIZE> vectors {};
+#endif
+#if !defined(__linux__)
     QByteArray packet(VIDEO_HEADER_SIZE + VIDEO_FRAGMENT_SIZE, Qt::Uninitialized);
-    for (int fragment = 0; fragment < fragmentCount; ++fragment) {
+#endif
+    for (int fragment = 0; fragment < fragmentCount; ) {
+#if defined(__linux__)
+        const int burstCount = qMin(VIDEO_BURST_SIZE, fragmentCount - fragment);
+        for (int index = 0; index < burstCount; ++index) {
+            char *buffer = burstBuffers[static_cast<size_t>(index)].data();
+            writeLe16(buffer, 0);
+            writeLe16(buffer + 2, 0x0300);
+            writeLe16(buffer + 4, static_cast<quint16>(fragment + index));
+            memcpy(buffer + VIDEO_HEADER_SIZE,
+                   grayFrame.constData()
+                       + static_cast<qsizetype>(fragment + index) * VIDEO_FRAGMENT_SIZE,
+                   VIDEO_FRAGMENT_SIZE);
+            vectors[static_cast<size_t>(index)] = {
+                buffer, static_cast<size_t>(VIDEO_HEADER_SIZE + VIDEO_FRAGMENT_SIZE)
+            };
+            messages[static_cast<size_t>(index)] = {};
+            messages[static_cast<size_t>(index)].msg_hdr.msg_name = &destination;
+            messages[static_cast<size_t>(index)].msg_hdr.msg_namelen = sizeof(destination);
+            messages[static_cast<size_t>(index)].msg_hdr.msg_iov =
+                &vectors[static_cast<size_t>(index)];
+            messages[static_cast<size_t>(index)].msg_hdr.msg_iovlen = 1;
+        }
+
+        int sent = static_cast<int>(
+            ::sendmmsg(socketDescriptor, messages.data(), burstCount, 0));
+        if (sent < 0)
+            sent = 0;
+        for (int index = sent; index < burstCount; ++index) {
+            const QByteArray fallback = QByteArray::fromRawData(
+                burstBuffers[static_cast<size_t>(index)].data(),
+                VIDEO_HEADER_SIZE + VIDEO_FRAGMENT_SIZE);
+            if (!sendDatagram(fallback))
+                return false;
+        }
+        fragment += burstCount;
+#else
         packet.clear();
         appendLe16(packet, 0);
         appendLe16(packet, 0x0300);
@@ -111,8 +179,10 @@ bool RawVideoSender::sendGrayFrame(const quint16 channelId, const int width, con
                       VIDEO_FRAGMENT_SIZE);
         if (!sendDatagram(packet))
             return false;
-        if (m_burstDelayUs != 0 && (fragment + 1) % VIDEO_BURST_SIZE == 0
-            && fragment + 1 < fragmentCount) {
+        ++fragment;
+#endif
+        if (m_burstDelayUs != 0 && fragment % VIDEO_BURST_SIZE == 0
+            && fragment < fragmentCount) {
             std::this_thread::sleep_for(std::chrono::microseconds(m_burstDelayUs));
         }
     }
