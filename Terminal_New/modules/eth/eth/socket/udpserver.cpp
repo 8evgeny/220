@@ -9,7 +9,7 @@ bool UDPServer::opn(const SocketAddress & address)
     if(!UDPSocket::opn(address)) return false;
     set_non_blocking(true);
     set_timeout(1, 0);
-    set_buffer_size(1920 * 1080 * 2);
+    set_buffer_size(16 * 1024 * 1024);
     _execute.store(true, std::memory_order_release);
     _thd = std::thread(&UDPServer::run, this);
     return true;
