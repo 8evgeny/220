@@ -23,10 +23,11 @@ RAW output is uncompressed grayscale. A `1280x1024` frame is 1,310,720 bytes,
 so 50 FPS requires about 524 Mbit/s before UDP/IP overhead. The proxy no longer
 adds an artificial inter-burst delay when sending RAW fragments; the achievable
 FPS is therefore limited mainly by the source decoder, CPU, NIC and receiver.
-For sustained 50 FPS, use a wired gigabit link and verify that the Khadas Edge2
-decoder is using hardware acceleration. MPP can be evaluated for the H.265
-decode path, but it will not reduce the RAW network bandwidth; reducing the
-RAW resolution/bit depth or keeping MPEG compressed is required to lower it.
+For H.265, the proxy selects FFmpeg's `hevc_rkmpp` decoder when it is available
+and transfers the decoded DRM frame to system memory before grayscale conversion.
+If that decoder is absent, it logs a warning and uses software decoding. For
+sustained 50 FPS, use a wired gigabit link and a Rockchip FFmpeg build with
+MPP enabled; MPP does not reduce the RAW network bandwidth.
 
 Configure `config.ini` next to the executable:
 

@@ -14,6 +14,7 @@ extern "C" {
 #include <libavcodec/avcodec.h>
 #include <libavformat/avformat.h>
 #include <libavutil/error.h>
+#include <libavutil/hwcontext.h>
 #include <libswscale/swscale.h>
 }
 
@@ -49,12 +50,14 @@ struct RtpMpegTsReceiver::Decoder
     quint16 channelId = 0;
     AVCodecContext *codecContext = nullptr;
     AVFrame *frame = nullptr;
+    AVFrame *transferFrame = nullptr;
     SwsContext *swsContext = nullptr;
     quint64 decodedFrames = 0;
 
     ~Decoder()
     {
         sws_freeContext(swsContext);
+        av_frame_free(&transferFrame);
         av_frame_free(&frame);
         avcodec_free_context(&codecContext);
     }
@@ -256,6 +259,15 @@ bool RtpMpegTsReceiver::initializeDecoders()
             continue;
 
         const AVCodec *codec = avcodec_find_decoder(stream->codecpar->codec_id);
+        if (stream->codecpar->codec_id == AV_CODEC_ID_HEVC) {
+            if (const AVCodec *mppCodec = avcodec_find_decoder_by_name("hevc_rkmpp")) {
+                codec = mppCodec;
+                qInfo() << "Using Rockchip MPP HEVC decoder for video stream PID"
+                        << stream->id;
+            } else {
+                qWarning() << "hevc_rkmpp is unavailable; using the software HEVC decoder";
+            }
+        }
         if (!codec) {
             qWarning() << "No decoder for video stream PID" << stream->id;
             continue;
@@ -287,6 +299,11 @@ bool RtpMpegTsReceiver::initializeDecoders()
         decoder->frame = av_frame_alloc();
         if (!decoder->frame) {
             qWarning() << "Cannot allocate decoded frame for PID" << stream->id;
+            continue;
+        }
+        decoder->transferFrame = av_frame_alloc();
+        if (!decoder->transferFrame) {
+            qWarning() << "Cannot allocate MPP transfer frame for PID" << stream->id;
             continue;
         }
 
@@ -440,16 +457,30 @@ void RtpMpegTsReceiver::sendFrame(Decoder &decoder, const AVFrame *frame)
     if (m_rawChannel != 0 && decoder.channelId != m_rawChannel)
         return;
 
-    if (frame->width <= 0 || frame->height <= 0
-        || frame->width > 65535 || frame->height > 65535) {
+    const AVFrame *sourceFrame = frame;
+    if (frame->format == AV_PIX_FMT_DRM_PRIME) {
+        av_frame_unref(decoder.transferFrame);
+        const int transferResult = av_hwframe_transfer_data(decoder.transferFrame, frame, 0);
+        if (transferResult < 0) {
+            qWarning().noquote()
+                << "Cannot transfer MPP frame to system memory:"
+                << avErrorString(transferResult);
+            return;
+        }
+        sourceFrame = decoder.transferFrame;
+    }
+
+    if (sourceFrame->width <= 0 || sourceFrame->height <= 0
+        || sourceFrame->width > 65535 || sourceFrame->height > 65535) {
         qWarning() << "Skipping decoded frame with invalid dimensions:"
-                   << frame->width << frame->height;
+                   << sourceFrame->width << sourceFrame->height;
         return;
     }
 
     decoder.swsContext = sws_getCachedContext(
         decoder.swsContext,
-        frame->width, frame->height, static_cast<AVPixelFormat>(frame->format),
+        sourceFrame->width, sourceFrame->height,
+        static_cast<AVPixelFormat>(sourceFrame->format),
         decoder.channelId == 4 ? TV_RAW_WIDTH : IR_RAW_WIDTH,
         decoder.channelId == 4 ? TV_RAW_HEIGHT : IR_RAW_HEIGHT,
         AV_PIX_FMT_GRAY8,
@@ -468,8 +499,8 @@ void RtpMpegTsReceiver::sendFrame(Decoder &decoder, const AVFrame *frame)
     };
     int destinationLinesize[4] = {outputWidth, 0, 0, 0};
     const int rows = sws_scale(decoder.swsContext,
-                               frame->data, frame->linesize,
-                               0, frame->height,
+                               sourceFrame->data, sourceFrame->linesize,
+                               0, sourceFrame->height,
                                destination, destinationLinesize);
     if (rows != outputHeight) {
         qWarning() << "Incomplete grayscale frame conversion:" << rows << "/" << outputHeight;
