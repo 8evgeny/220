@@ -39,7 +39,7 @@ void UDPServer::run()
                 handle(src_address, buf, buf_length);
             }
         } while(buf_length > 0);
-        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
     }
     delete [] buf;
 }
