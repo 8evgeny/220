@@ -8,7 +8,13 @@
 
 namespace {
 
+#ifdef NEW_PROTOCOL_ENABLED
+// 1280 divides both 1280x1024 and 640x480 grayscale frames and keeps the
+// complete UDP datagram well below the 1500-byte Ethernet MTU.
+constexpr int VIDEO_FRAGMENT_SIZE = 1280;
+#else
 constexpr int VIDEO_FRAGMENT_SIZE = 1024;
+#endif
 constexpr qsizetype SERVICE_HEADER_SIZE = 12;
 constexpr qsizetype VIDEO_HEADER_SIZE = 6;
 // The terminal forwards every RAW fragment synchronously. Without pacing its

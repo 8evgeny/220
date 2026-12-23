@@ -6,6 +6,8 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 
+option(newProtokol "Enable the new UDP command protocol" ON)
+
 find_package(Qt6 6.2 REQUIRED COMPONENTS Core Network)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(FFMPEG REQUIRED IMPORTED_TARGET
@@ -34,5 +36,9 @@ target_link_libraries(UDP_Proxy PRIVATE
     Qt6::Network
     PkgConfig::FFMPEG
 )
+
+if(newProtokol)
+    target_compile_definitions(UDP_Proxy PRIVATE NEW_PROTOCOL_ENABLED)
+endif()
 
 configure_file(config.ini "${CMAKE_CURRENT_BINARY_DIR}/config.ini" COPYONLY)

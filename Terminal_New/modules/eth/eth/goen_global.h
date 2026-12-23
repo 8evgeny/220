@@ -13,9 +13,13 @@
 #define UDP_SRV_LEN         (12)
 #define UDP_SRV_FLAG        (0x0200u)
 
+#ifdef NEW_PROTOCOL_ENABLED
+#define UDP_VID_DATA_LEN    (1280)
+#else
 #define UDP_VID_DATA_LEN    (1024)
+#endif
 #define UDP_VID_SRV_LEN     (6)
-#define UDP_VID_LEN         (1030)
+#define UDP_VID_LEN         (UDP_VID_SRV_LEN + UDP_VID_DATA_LEN)
 #define UDP_VID_FLAG        (0x0300u)
 
 typedef struct _cmd_packet {
