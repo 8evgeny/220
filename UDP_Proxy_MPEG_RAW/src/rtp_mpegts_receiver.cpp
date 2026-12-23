@@ -53,6 +53,7 @@ struct RtpMpegTsReceiver::Decoder
     int streamIndex = -1;
     quint16 channelId = 0;
     AVCodecContext *codecContext = nullptr;
+    AVBufferRef *hwDeviceContext = nullptr;
     AVFrame *frame = nullptr;
     AVFrame *transferFrame = nullptr;
     AVFrame *rgaFrame = nullptr;
@@ -70,6 +71,7 @@ struct RtpMpegTsReceiver::Decoder
         av_frame_free(&rgaFrame);
         av_frame_free(&transferFrame);
         av_frame_free(&frame);
+        av_buffer_unref(&hwDeviceContext);
         avcodec_free_context(&codecContext);
     }
 };
@@ -109,6 +111,17 @@ int RtpMpegTsReceiver::interruptCallback(void *opaque)
 {
     const auto *stopRequested = static_cast<std::atomic_bool *>(opaque);
     return stopRequested && stopRequested->load(std::memory_order_relaxed);
+}
+
+AVPixelFormat RtpMpegTsReceiver::chooseHardwareFormat(
+    AVCodecContext *, const AVPixelFormat *formats)
+{
+    for (const AVPixelFormat *format = formats;
+         format && *format != AV_PIX_FMT_NONE; ++format) {
+        if (*format == AV_PIX_FMT_DRM_PRIME)
+            return *format;
+    }
+    return formats ? formats[0] : AV_PIX_FMT_NONE;
 }
 
 int RtpMpegTsReceiver::readPacket(void *opaque, uint8_t *buffer, const int bufferSize)
@@ -299,6 +312,23 @@ bool RtpMpegTsReceiver::initializeDecoders()
         if (result < 0) {
             qWarning().noquote() << "Cannot copy codec parameters:" << avErrorString(result);
             continue;
+        }
+        if (codec->name && QString::fromLatin1(codec->name) == QStringLiteral("hevc_rkmpp")) {
+            const AVHWDeviceType deviceType = av_hwdevice_find_type_by_name("rkmpp");
+            if (deviceType == AV_HWDEVICE_TYPE_NONE) {
+                qWarning() << "FFmpeg has hevc_rkmpp but no rkmpp hardware device";
+            } else {
+                result = av_hwdevice_ctx_create(
+                    &decoder->hwDeviceContext, deviceType, nullptr, nullptr, 0);
+                if (result < 0) {
+                    qWarning().noquote() << "Cannot create rkmpp hardware device:"
+                                         << avErrorString(result);
+                } else {
+                    decoder->codecContext->hw_device_ctx =
+                        av_buffer_ref(decoder->hwDeviceContext);
+                    decoder->codecContext->get_format = &RtpMpegTsReceiver::chooseHardwareFormat;
+                }
+            }
         }
         result = avcodec_open2(decoder->codecContext, codec, nullptr);
         if (result < 0) {

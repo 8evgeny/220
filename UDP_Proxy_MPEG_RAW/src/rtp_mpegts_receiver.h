@@ -36,6 +36,8 @@ private:
     struct Decoder;
 
     static int readPacket(void *opaque, uint8_t *buffer, int bufferSize);
+    static AVPixelFormat chooseHardwareFormat(AVCodecContext *context,
+                                              const AVPixelFormat *formats);
     bool openInput();
     bool initializeDecoders();
     bool receivePackets();
