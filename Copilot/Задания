@@ -15,3 +15,35 @@
 Скорость потока RAW  от UDP_Proxy  к терминалу  составляет  около 120 мегабит в секунду  fps RAW  - около 12  а входное видео поступает из шара с fps около 50  - пожешь поднять FPS  RAW  видео  путем оптимизации кода или дай рекомендацию 
 Может перейти на более мощную машину или задействовать видеокарту 
 Сейчас видео преобразовывается в RAW на Khadas Edge2  - можно использовать библиотеку mpp
+
+khadas@Khadas:~$ ffmpeg -hide_banner -decoders 2>/dev/null | grep -E 'rkmpp|hevc'
+ V..... av1_rkmpp            Rockchip MPP (Media Process Platform) AV1 decoder (codec av1)
+ V..... h263_rkmpp           Rockchip MPP (Media Process Platform) H263 decoder (codec h263)
+ V..... h264_rkmpp           Rockchip MPP (Media Process Platform) H264 decoder (codec h264)
+ VFS..D hevc                 HEVC (High Efficiency Video Coding)
+ V..... hevc_rkmpp           Rockchip MPP (Media Process Platform) HEVC decoder (codec hevc)
+ V..... hevc_v4l2m2m         V4L2 mem2mem HEVC decoder wrapper (codec hevc)
+ V..... hevc_cuvid           Nvidia CUVID HEVC decoder (codec hevc)
+ V..... mpeg1_rkmpp          Rockchip MPP (Media Process Platform) MPEG1VIDEO decoder (codec mpeg1video)
+ V..... mpeg2_rkmpp          Rockchip MPP (Media Process Platform) MPEG2VIDEO decoder (codec mpeg2video)
+ V..... mpeg4_rkmpp          Rockchip MPP (Media Process Platform) MPEG4 decoder (codec mpeg4)
+ V..... vp8_rkmpp            Rockchip MPP (Media Process Platform) VP8 decoder (codec vp8)
+ V..... vp9_rkmpp            Rockchip MPP (Media Process Platform) VP9 decoder (codec vp9)
+
+khadas@Khadas:~$ ffmpeg -hide_banner -filters 2>/dev/null | grep -E 'rkrga|hwdownload|format'
+ ... aformat           A->A       Convert the input audio to one of the specified formats.
+ ... ashowinfo         A->A       Show textual information for each audio frame.
+ T.. codecview         V->V       Visualize information about some codecs.
+ ... format            V->V       Convert the input video to one of the specified pixel formats.
+ ... hwdownload        V->V       Download a hardware frame to a normal frame
+ ... noformat          V->V       Force libavfilter not to use any of the specified pixel formats for the input to the next filter.
+ ... overlay_rkrga     VV->V      Rockchip RGA (2D Raster Graphic Acceleration) video compositor
+ ... pixdesctest       V->V       Test pixel format definitions.
+ ..C scale             V->V       Scale the input video size and/or convert the image format.
+ ... scale_rkrga       V->V       Rockchip RGA (2D Raster Graphic Acceleration) video resizer and format converter
+ ..C scale2ref         VV->VV     Scale the input video size and/or convert the image format to the given reference.
+ ... showinfo          V->V       Show textual information for each video frame.
+ ... siti              V->V       Calculate spatial information (SI) and temporal information (TI).
+ ... vidstabdetect     V->V       Extract relative transformations, pass 1 of 2 for stabilization (see vidstabtransform for pass 2).
+ ... vpp_rkrga         V->V       Rockchip RGA (2D Raster Graphic Acceleration) video post-process (scale/crop/transpose)
+

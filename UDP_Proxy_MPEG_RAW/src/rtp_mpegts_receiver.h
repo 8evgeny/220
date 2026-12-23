@@ -41,6 +41,9 @@ private:
     bool receivePackets();
     void decodePacket(Decoder &decoder, const AVPacket *packet);
     void drainDecoder(Decoder &decoder);
+    bool initializeRga(Decoder &decoder, const AVFrame *frame,
+                       int outputWidth, int outputHeight);
+    bool convertWithRga(Decoder &decoder, const AVFrame *frame);
     void sendFrame(Decoder &decoder, const AVFrame *frame);
     void resetDecodersAfterDiscontinuity();
     void outputLoop();

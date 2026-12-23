@@ -12,9 +12,13 @@
 
 extern "C" {
 #include <libavcodec/avcodec.h>
+#include <libavfilter/avfilter.h>
+#include <libavfilter/buffersink.h>
+#include <libavfilter/buffersrc.h>
 #include <libavformat/avformat.h>
 #include <libavutil/error.h>
 #include <libavutil/hwcontext.h>
+#include <libavutil/pixdesc.h>
 #include <libswscale/swscale.h>
 }
 
@@ -51,12 +55,19 @@ struct RtpMpegTsReceiver::Decoder
     AVCodecContext *codecContext = nullptr;
     AVFrame *frame = nullptr;
     AVFrame *transferFrame = nullptr;
+    AVFrame *rgaFrame = nullptr;
+    AVFilterGraph *rgaGraph = nullptr;
+    AVFilterContext *rgaSource = nullptr;
+    AVFilterContext *rgaSink = nullptr;
+    bool rgaUnavailable = false;
     SwsContext *swsContext = nullptr;
     quint64 decodedFrames = 0;
 
     ~Decoder()
     {
         sws_freeContext(swsContext);
+        avfilter_graph_free(&rgaGraph);
+        av_frame_free(&rgaFrame);
         av_frame_free(&transferFrame);
         av_frame_free(&frame);
         avcodec_free_context(&codecContext);
@@ -452,22 +463,184 @@ void RtpMpegTsReceiver::drainDecoder(Decoder &decoder)
     }
 }
 
+bool RtpMpegTsReceiver::initializeRga(Decoder &decoder, const AVFrame *frame,
+                                      const int outputWidth, const int outputHeight)
+{
+    if (decoder.rgaGraph)
+        return true;
+    if (decoder.rgaUnavailable || !frame->hw_frames_ctx) {
+        decoder.rgaUnavailable = true;
+        return false;
+    }
+
+    const char *pixelFormat = av_get_pix_fmt_name(
+        static_cast<AVPixelFormat>(frame->format));
+    if (!pixelFormat) {
+        decoder.rgaUnavailable = true;
+        return false;
+    }
+
+    decoder.rgaGraph = avfilter_graph_alloc();
+    decoder.rgaFrame = av_frame_alloc();
+    if (!decoder.rgaGraph || !decoder.rgaFrame) {
+        qWarning() << "Cannot allocate the RGA filter graph";
+        avfilter_graph_free(&decoder.rgaGraph);
+        av_frame_free(&decoder.rgaFrame);
+        decoder.rgaUnavailable = true;
+        return false;
+    }
+
+    const AVFilter *bufferFilter = avfilter_get_by_name("buffer");
+    const AVFilter *scaleFilter = avfilter_get_by_name("scale_rkrga");
+    const AVFilter *downloadFilter = avfilter_get_by_name("hwdownload");
+    const AVFilter *formatFilter = avfilter_get_by_name("format");
+    const AVFilter *sinkFilter = avfilter_get_by_name("buffersink");
+    if (!bufferFilter || !scaleFilter || !downloadFilter || !formatFilter || !sinkFilter) {
+        qWarning() << "FFmpeg RGA filters are unavailable";
+        decoder.rgaUnavailable = true;
+        return false;
+    }
+
+    const QByteArray sourceArgs =
+        QStringLiteral("video_size=%1x%2:pix_fmt=%3:time_base=1/1000:pixel_aspect=1/1")
+            .arg(frame->width)
+            .arg(frame->height)
+            .arg(QString::fromLatin1(pixelFormat))
+            .toLatin1();
+    int result = avfilter_graph_create_filter(
+        &decoder.rgaSource, bufferFilter, "rga_input",
+        sourceArgs.constData(), nullptr, decoder.rgaGraph);
+    if (result < 0) {
+        qWarning().noquote() << "Cannot create RGA buffer source:"
+                             << avErrorString(result);
+        decoder.rgaUnavailable = true;
+        return false;
+    }
+
+    AVBufferSrcParameters *sourceParameters = av_buffersrc_parameters_alloc();
+    if (!sourceParameters) {
+        qWarning() << "Cannot allocate RGA buffer source parameters";
+        decoder.rgaUnavailable = true;
+        return false;
+    }
+    sourceParameters->hw_frames_ctx = av_buffer_ref(frame->hw_frames_ctx);
+    result = av_buffersrc_parameters_set(decoder.rgaSource, sourceParameters);
+    av_free(sourceParameters);
+    if (result < 0) {
+        qWarning().noquote() << "Cannot configure RGA buffer source:"
+                             << avErrorString(result);
+        decoder.rgaUnavailable = true;
+        return false;
+    }
+
+    const QByteArray scaleArgs =
+        QStringLiteral("w=%1:h=%2:format=gray")
+            .arg(outputWidth)
+            .arg(outputHeight)
+            .toLatin1();
+    AVFilterContext *scale = nullptr;
+    result = avfilter_graph_create_filter(
+        &scale, scaleFilter, "rga_scale",
+        scaleArgs.constData(), nullptr, decoder.rgaGraph);
+    if (result < 0) {
+        qWarning().noquote() << "Cannot create scale_rkrga GRAY8 filter:"
+                             << avErrorString(result);
+        decoder.rgaUnavailable = true;
+        return false;
+    }
+
+    AVFilterContext *download = nullptr;
+    result = avfilter_graph_create_filter(
+        &download, downloadFilter, "rga_download",
+        nullptr, nullptr, decoder.rgaGraph);
+    if (result < 0) {
+        qWarning().noquote() << "Cannot create RGA hwdownload filter:"
+                             << avErrorString(result);
+        decoder.rgaUnavailable = true;
+        return false;
+    }
+
+    AVFilterContext *format = nullptr;
+    result = avfilter_graph_create_filter(
+        &format, formatFilter, "rga_gray",
+        "pix_fmts=gray", nullptr, decoder.rgaGraph);
+    if (result < 0) {
+        qWarning().noquote() << "Cannot create GRAY8 format filter:"
+                             << avErrorString(result);
+        decoder.rgaUnavailable = true;
+        return false;
+    }
+
+    result = avfilter_graph_create_filter(
+        &decoder.rgaSink, sinkFilter, "rga_output",
+        nullptr, nullptr, decoder.rgaGraph);
+    if (result < 0
+        || avfilter_link(decoder.rgaSource, 0, scale, 0) < 0
+        || avfilter_link(scale, 0, download, 0) < 0
+        || avfilter_link(download, 0, format, 0) < 0
+        || avfilter_link(format, 0, decoder.rgaSink, 0) < 0
+        || avfilter_graph_config(decoder.rgaGraph, nullptr) < 0) {
+        qWarning() << "Cannot configure the RGA conversion filter graph";
+        decoder.rgaUnavailable = true;
+        return false;
+    }
+
+    qInfo() << "Hardware RGA conversion enabled:"
+            << frame->width << 'x' << frame->height
+            << "->" << outputWidth << 'x' << outputHeight << "GRAY8";
+    return true;
+}
+
+bool RtpMpegTsReceiver::convertWithRga(Decoder &decoder, const AVFrame *frame)
+{
+    const int outputWidth = decoder.channelId == 4 ? TV_RAW_WIDTH : IR_RAW_WIDTH;
+    const int outputHeight = decoder.channelId == 4 ? TV_RAW_HEIGHT : IR_RAW_HEIGHT;
+    if (!initializeRga(decoder, frame, outputWidth, outputHeight))
+        return false;
+
+    av_frame_unref(decoder.rgaFrame);
+    int result = av_buffersrc_add_frame_flags(
+        decoder.rgaSource, const_cast<AVFrame *>(frame), AV_BUFFERSRC_FLAG_KEEP_REF);
+    if (result < 0) {
+        qWarning().noquote() << "Cannot submit frame to scale_rkrga:"
+                             << avErrorString(result);
+        return false;
+    }
+
+    result = av_buffersink_get_frame(decoder.rgaSink, decoder.rgaFrame);
+    if (result < 0) {
+        qWarning().noquote() << "Cannot receive frame from scale_rkrga:"
+                             << avErrorString(result);
+        return false;
+    }
+    return true;
+}
+
 void RtpMpegTsReceiver::sendFrame(Decoder &decoder, const AVFrame *frame)
 {
     if (m_rawChannel != 0 && decoder.channelId != m_rawChannel)
         return;
 
+    const int outputWidth = decoder.channelId == 4 ? TV_RAW_WIDTH : IR_RAW_WIDTH;
+    const int outputHeight = decoder.channelId == 4 ? TV_RAW_HEIGHT : IR_RAW_HEIGHT;
     const AVFrame *sourceFrame = frame;
+    bool convertedByRga = false;
     if (frame->format == AV_PIX_FMT_DRM_PRIME) {
-        av_frame_unref(decoder.transferFrame);
-        const int transferResult = av_hwframe_transfer_data(decoder.transferFrame, frame, 0);
-        if (transferResult < 0) {
-            qWarning().noquote()
-                << "Cannot transfer MPP frame to system memory:"
-                << avErrorString(transferResult);
-            return;
+        if (convertWithRga(decoder, frame)) {
+            sourceFrame = decoder.rgaFrame;
+            convertedByRga = true;
+        } else {
+            av_frame_unref(decoder.transferFrame);
+            const int transferResult = av_hwframe_transfer_data(
+                decoder.transferFrame, frame, 0);
+            if (transferResult < 0) {
+                qWarning().noquote()
+                    << "Cannot transfer MPP frame to system memory:"
+                    << avErrorString(transferResult);
+                return;
+            }
+            sourceFrame = decoder.transferFrame;
         }
-        sourceFrame = decoder.transferFrame;
     }
 
     if (sourceFrame->width <= 0 || sourceFrame->height <= 0
@@ -477,34 +650,39 @@ void RtpMpegTsReceiver::sendFrame(Decoder &decoder, const AVFrame *frame)
         return;
     }
 
-    decoder.swsContext = sws_getCachedContext(
-        decoder.swsContext,
-        sourceFrame->width, sourceFrame->height,
-        static_cast<AVPixelFormat>(sourceFrame->format),
-        decoder.channelId == 4 ? TV_RAW_WIDTH : IR_RAW_WIDTH,
-        decoder.channelId == 4 ? TV_RAW_HEIGHT : IR_RAW_HEIGHT,
-        AV_PIX_FMT_GRAY8,
-        SWS_BILINEAR, nullptr, nullptr, nullptr);
-    if (!decoder.swsContext) {
-        qWarning() << "Cannot create grayscale video conversion context";
-        return;
-    }
-
-    const int outputWidth = decoder.channelId == 4 ? TV_RAW_WIDTH : IR_RAW_WIDTH;
-    const int outputHeight = decoder.channelId == 4 ? TV_RAW_HEIGHT : IR_RAW_HEIGHT;
     QByteArray grayFrame(static_cast<qsizetype>(outputWidth) * outputHeight,
                          Qt::Uninitialized);
-    uint8_t *destination[4] = {
-        reinterpret_cast<uint8_t *>(grayFrame.data()), nullptr, nullptr, nullptr
-    };
-    int destinationLinesize[4] = {outputWidth, 0, 0, 0};
-    const int rows = sws_scale(decoder.swsContext,
-                               sourceFrame->data, sourceFrame->linesize,
-                               0, sourceFrame->height,
-                               destination, destinationLinesize);
-    if (rows != outputHeight) {
-        qWarning() << "Incomplete grayscale frame conversion:" << rows << "/" << outputHeight;
-        return;
+    if (convertedByRga) {
+        for (int row = 0; row < outputHeight; ++row) {
+            memcpy(grayFrame.data() + row * outputWidth,
+                   sourceFrame->data[0] + row * sourceFrame->linesize[0],
+                   outputWidth);
+        }
+    } else {
+        decoder.swsContext = sws_getCachedContext(
+            decoder.swsContext,
+            sourceFrame->width, sourceFrame->height,
+            static_cast<AVPixelFormat>(sourceFrame->format),
+            outputWidth, outputHeight, AV_PIX_FMT_GRAY8,
+            SWS_BILINEAR, nullptr, nullptr, nullptr);
+        if (!decoder.swsContext) {
+            qWarning() << "Cannot create grayscale video conversion context";
+            return;
+        }
+
+        uint8_t *destination[4] = {
+            reinterpret_cast<uint8_t *>(grayFrame.data()), nullptr, nullptr, nullptr
+        };
+        int destinationLinesize[4] = {outputWidth, 0, 0, 0};
+        const int rows = sws_scale(decoder.swsContext,
+                                   sourceFrame->data, sourceFrame->linesize,
+                                   0, sourceFrame->height,
+                                   destination, destinationLinesize);
+        if (rows != outputHeight) {
+            qWarning() << "Incomplete grayscale frame conversion:" << rows
+                       << "/" << outputHeight;
+            return;
+        }
     }
 
     {
