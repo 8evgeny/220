@@ -47,6 +47,12 @@ void writeLe16(char *destination, const quint16 value)
 }
 #endif
 
+QUdpSocket &rawVideoSocket()
+{
+    static thread_local QUdpSocket socket;
+    return socket;
+}
+
 } // namespace
 
 RawVideoSender::RawVideoSender(const QHostAddress &address, const quint16 port,
@@ -59,7 +65,7 @@ RawVideoSender::RawVideoSender(const QHostAddress &address, const quint16 port,
 
 bool RawVideoSender::sendDatagram(const QByteArray &datagram)
 {
-    thread_local QUdpSocket socket;
+    QUdpSocket &socket = rawVideoSocket();
     if (socket.state() == QAbstractSocket::UnconnectedState
         && !socket.bind(QHostAddress::AnyIPv4, 0,
                         QAbstractSocket::ShareAddress
@@ -122,6 +128,7 @@ bool RawVideoSender::sendGrayFrame(const quint16 channelId, const int width, con
 
     const int fragmentCount = static_cast<int>(frameSize / VIDEO_FRAGMENT_SIZE);
 #if defined(__linux__)
+    QUdpSocket &socket = rawVideoSocket();
     sockaddr_in destination {};
     destination.sin_family = AF_INET;
     destination.sin_port = htons(m_port);
