@@ -96,7 +96,7 @@ bool RawVideoSender::sendGrayFrame(const quint16 channelId, const int width, con
     const int fragmentCount = static_cast<int>(frameSize / VIDEO_FRAGMENT_SIZE);
     QByteArray packet(VIDEO_HEADER_SIZE + VIDEO_FRAGMENT_SIZE, Qt::Uninitialized);
     for (int fragment = 0; fragment < fragmentCount; ++fragment) {
-        packet.resize(VIDEO_HEADER_SIZE);
+        packet.clear();
         appendLe16(packet, 0);
         appendLe16(packet, 0x0300);
         appendLe16(packet, static_cast<quint16>(fragment));
