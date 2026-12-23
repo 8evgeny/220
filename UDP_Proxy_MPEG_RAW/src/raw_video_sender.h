@@ -8,7 +8,7 @@
 class RawVideoSender
 {
 public:
-    RawVideoSender(const QHostAddress &address, quint16 port);
+    RawVideoSender(const QHostAddress &address, quint16 port, quint32 burstDelayUs);
 
     bool sendGrayFrame(quint16 channelId, int width, int height,
                        const QByteArray &grayFrame);
@@ -18,6 +18,7 @@ private:
 
     QHostAddress m_address;
     quint16 m_port;
+    quint32 m_burstDelayUs;
     quint16 m_frameNumber = 0;
 };
 

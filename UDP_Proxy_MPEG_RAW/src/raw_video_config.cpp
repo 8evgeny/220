@@ -71,6 +71,15 @@ bool RawVideoConfig::load(const QString &path, RawVideoConfig &config, QString &
         return false;
     }
 
+    bool burstDelayOk = false;
+    const int burstDelay = settings.value(QStringLiteral("Video/RawBurstDelayUs"), 100)
+                               .toInt(&burstDelayOk);
+    if (!burstDelayOk || burstDelay < 0 || burstDelay > 100000) {
+        error = QStringLiteral("Invalid Video/RawBurstDelayUs in config.ini");
+        return false;
+    }
+    config.rawBurstDelayUs = static_cast<quint32>(burstDelay);
+
     bool channelOk = false;
     const int rawChannel = settings.value(QStringLiteral("Video/RawChannel"), 4)
                                .toInt(&channelOk);

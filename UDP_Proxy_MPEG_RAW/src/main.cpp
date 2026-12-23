@@ -42,7 +42,7 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    RawVideoSender sender(config.outputAddress, config.outputPort);
+    RawVideoSender sender(config.outputAddress, config.outputPort, config.rawBurstDelayUs);
     if (config.testRaw) {
         RawVideoGenerator generator(sender, stopRequested);
         return generator.run();

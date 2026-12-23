@@ -13,6 +13,7 @@ struct RawVideoConfig
     bool convertVideoToRaw = false;
     bool testRaw = false;
     quint16 rawChannel = 4;
+    quint32 rawBurstDelayUs = 100;
 
     static bool load(const QString &path, RawVideoConfig &config, QString &error);
 };

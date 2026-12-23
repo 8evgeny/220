@@ -20,7 +20,6 @@ constexpr qsizetype VIDEO_HEADER_SIZE = 6;
 // The terminal forwards every RAW fragment synchronously. Without pacing its
 // receive buffer overflows and the terminal discards the incomplete frame.
 constexpr int VIDEO_BURST_SIZE = 8;
-constexpr unsigned long VIDEO_BURST_DELAY_US = 200;
 
 void appendLe16(QByteArray &packet, const quint16 value)
 {
@@ -30,9 +29,11 @@ void appendLe16(QByteArray &packet, const quint16 value)
 
 } // namespace
 
-RawVideoSender::RawVideoSender(const QHostAddress &address, const quint16 port)
+RawVideoSender::RawVideoSender(const QHostAddress &address, const quint16 port,
+                               const quint32 burstDelayUs)
     : m_address(address),
-      m_port(port)
+      m_port(port),
+      m_burstDelayUs(burstDelayUs)
 {
 }
 
@@ -110,8 +111,9 @@ bool RawVideoSender::sendGrayFrame(const quint16 channelId, const int width, con
                       VIDEO_FRAGMENT_SIZE);
         if (!sendDatagram(packet))
             return false;
-        if ((fragment + 1) % VIDEO_BURST_SIZE == 0 && fragment + 1 < fragmentCount) {
-            std::this_thread::sleep_for(std::chrono::microseconds(VIDEO_BURST_DELAY_US));
+        if (m_burstDelayUs != 0 && (fragment + 1) % VIDEO_BURST_SIZE == 0
+            && fragment + 1 < fragmentCount) {
+            std::this_thread::sleep_for(std::chrono::microseconds(m_burstDelayUs));
         }
     }
 

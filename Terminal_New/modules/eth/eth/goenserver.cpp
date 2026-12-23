@@ -222,10 +222,12 @@ void GoenServer::handle(const SocketAddress &, const void * data, const int & da
             frame = tmp;
             frame_ready = true;
             frame_mutex.unlock();
-            qCInfo(logGoenServer) << "RAW frame assembled:"
-                                  << frame_w << "x" << frame_h
-                                  << "channel" << frame_id
-                                  << "number" << frame_num;
+            if ((frame_num % 25) == 0) {
+                qCInfo(logGoenServer) << "RAW frames assembled:"
+                                      << frame_w << "x" << frame_h
+                                      << "channel" << frame_id
+                                      << "number" << frame_num;
+            }
             frame_flag = false;
         }
     }
