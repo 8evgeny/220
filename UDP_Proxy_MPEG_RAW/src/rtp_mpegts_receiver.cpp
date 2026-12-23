@@ -564,7 +564,7 @@ bool RtpMpegTsReceiver::initializeRga(Decoder &decoder, const AVFrame *frame,
     }
 
     const QByteArray scaleArgs =
-        QStringLiteral("w=%1:h=%2:format=gray")
+        QStringLiteral("w=%1:h=%2:format=nv12")
             .arg(outputWidth)
             .arg(outputHeight)
             .toLatin1();
@@ -593,7 +593,7 @@ bool RtpMpegTsReceiver::initializeRga(Decoder &decoder, const AVFrame *frame,
     AVFilterContext *format = nullptr;
     result = avfilter_graph_create_filter(
         &format, formatFilter, "rga_gray",
-        "pix_fmts=gray", nullptr, decoder.rgaGraph);
+        "pix_fmts=nv12", nullptr, decoder.rgaGraph);
     if (result < 0) {
         qWarning().noquote() << "Cannot create GRAY8 format filter:"
                              << avErrorString(result);
@@ -615,9 +615,9 @@ bool RtpMpegTsReceiver::initializeRga(Decoder &decoder, const AVFrame *frame,
         return false;
     }
 
-    qInfo() << "Hardware RGA conversion enabled:"
+    qInfo() << "Hardware RGA scaling enabled (NV12 luma to RAW):"
             << frame->width << 'x' << frame->height
-            << "->" << outputWidth << 'x' << outputHeight << "GRAY8";
+            << "->" << outputWidth << 'x' << outputHeight;
     return true;
 }
 
@@ -634,6 +634,7 @@ bool RtpMpegTsReceiver::convertWithRga(Decoder &decoder, const AVFrame *frame)
     if (result < 0) {
         qWarning().noquote() << "Cannot submit frame to scale_rkrga:"
                              << avErrorString(result);
+        decoder.rgaUnavailable = true;
         return false;
     }
 
@@ -641,6 +642,7 @@ bool RtpMpegTsReceiver::convertWithRga(Decoder &decoder, const AVFrame *frame)
     if (result < 0) {
         qWarning().noquote() << "Cannot receive frame from scale_rkrga:"
                              << avErrorString(result);
+        decoder.rgaUnavailable = true;
         return false;
     }
     return true;
