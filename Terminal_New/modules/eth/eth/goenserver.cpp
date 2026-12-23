@@ -48,6 +48,7 @@ GoenServer::GoenServer():
                              SocketAddress(RTP_FORWARD_PORT, "127.0.0.1"))) {
         qCWarning(logGoenServer) << "Cannot open local RTP forwarding socket";
     }
+    m_mirrorThread = std::thread(&GoenServer::mirrorLoop, this);
     // // std::string dst_ip = "172.27.251.53";
     // // std::string src_ip = "172.27.240.1";
     // std::string dst_ip = "192.168.0.6";
@@ -59,7 +60,19 @@ GoenServer::GoenServer():
 GoenServer::~GoenServer()
 {
     cls();
-    m_wslTransmetter->cls();
+    m_mirrorEnabled.store(false, std::memory_order_release);
+    {
+        std::lock_guard lock(m_mirrorMutex);
+        m_mirrorStop = true;
+        m_mirrorQueue.clear();
+    }
+    m_mirrorCondition.notify_all();
+    if (m_mirrorThread.joinable())
+        m_mirrorThread.join();
+    {
+        std::lock_guard lock(m_mirrorSocketMutex);
+        m_wslTransmetter->cls();
+    }
     m_rtpForwarder->cls();
     cmd_mutex.lock();
     cmd_mutex.unlock();
@@ -117,10 +130,54 @@ void GoenServer::openMirror(const std::string src, const std::string dst)
     // std::string src_ip = "192.168.0.5";
     uint16_t dst_port = 21021;
 
-    if(m_wslTransmetter->is_open()) {
+    std::lock_guard lock(m_mirrorSocketMutex);
+    if (m_wslTransmetter->is_open())
         m_wslTransmetter->cls();
+    const bool opened = m_wslTransmetter->opn(
+        SocketAddress(39379, src), SocketAddress(dst_port, dst));
+    m_mirrorEnabled.store(opened, std::memory_order_release);
+}
+
+void GoenServer::enqueueMirror(const void *data, const int data_length)
+{
+    if (!m_mirrorEnabled.load(std::memory_order_acquire)
+        || !data || data_length <= 0) {
+        return;
     }
-    m_wslTransmetter->opn(SocketAddress(39379, src), SocketAddress(dst_port, dst));
+
+    std::vector<uint8_t> packet(static_cast<size_t>(data_length));
+    memcpy(packet.data(), data, static_cast<size_t>(data_length));
+    {
+        std::lock_guard lock(m_mirrorMutex);
+        constexpr size_t MIRROR_QUEUE_LIMIT = 2048;
+        if (m_mirrorQueue.size() >= MIRROR_QUEUE_LIMIT)
+            m_mirrorQueue.pop_front();
+        m_mirrorQueue.push_back(std::move(packet));
+    }
+    m_mirrorCondition.notify_one();
+}
+
+void GoenServer::mirrorLoop()
+{
+    while (true) {
+        std::vector<uint8_t> packet;
+        {
+            std::unique_lock lock(m_mirrorMutex);
+            m_mirrorCondition.wait(lock, [this] {
+                return m_mirrorStop || !m_mirrorQueue.empty();
+            });
+            if (m_mirrorStop)
+                return;
+            packet = std::move(m_mirrorQueue.front());
+            m_mirrorQueue.pop_front();
+        }
+
+        std::lock_guard socketLock(m_mirrorSocketMutex);
+        if (m_mirrorEnabled.load(std::memory_order_acquire)
+            && m_wslTransmetter->is_open()) {
+            m_wslTransmetter->send(packet.data(), static_cast<int>(packet.size()));
+        }
+    }
 }
 
 void GoenServer::handle(const SocketAddress &, const void * data, const int & data_length)
@@ -181,7 +238,7 @@ void GoenServer::handle(const SocketAddress &, const void * data, const int & da
         /** Только MWIR канал */
         // if(id == 0x03u) {
             /* Переотправка заголовка видеокадра */
-            m_wslTransmetter->send(data, data_length);
+            enqueueMirror(data, data_length);
         // }
     }
     else if (frame_flag && (flag == UDP_VID_FLAG) && (data_length >= UDP_VID_LEN))  // Video packet
@@ -189,7 +246,7 @@ void GoenServer::handle(const SocketAddress &, const void * data, const int & da
         /** Только MWIR канал */
         // if(id == 0x03u) {
             /* Переотправка пакетов видеокадра */
-            m_wslTransmetter->send(data, data_length);
+            enqueueMirror(data, data_length);
         // }
 
         const uint16_t fragmentNumber = readLe16(bytes + 4);

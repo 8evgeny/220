@@ -2,6 +2,11 @@
 #define GOENSERVER_H
 
 #include <mutex>
+#include <condition_variable>
+#include <deque>
+#include <thread>
+#include <vector>
+#include <atomic>
 
 class UDPClient;
 
@@ -25,6 +30,8 @@ public:
 
 private:
     void handle(const SocketAddress & address, const void * data, const int & data_length) override;
+    void enqueueMirror(const void *data, int data_length);
+    void mirrorLoop();
 private:
     std::string dst_ip = "192.168.0.6";
     std::string src_ip = "192.168.0.5";
@@ -45,6 +52,13 @@ private:
 
     UDPClient *m_wslTransmetter{nullptr};
     UDPClient *m_rtpForwarder{nullptr};
+    std::mutex m_mirrorMutex;
+    std::condition_variable m_mirrorCondition;
+    std::deque<std::vector<uint8_t>> m_mirrorQueue;
+    std::mutex m_mirrorSocketMutex;
+    std::thread m_mirrorThread;
+    std::atomic_bool m_mirrorEnabled{false};
+    bool m_mirrorStop = false;
 };
 
 #endif // GOENSERVER_H
