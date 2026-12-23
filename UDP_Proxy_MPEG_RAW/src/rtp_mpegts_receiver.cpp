@@ -657,8 +657,21 @@ void RtpMpegTsReceiver::sendFrame(Decoder &decoder, const AVFrame *frame)
     const int outputHeight = decoder.channelId == 4 ? TV_RAW_HEIGHT : IR_RAW_HEIGHT;
     const AVFrame *sourceFrame = frame;
     bool convertedByRga = false;
+    bool copiedNv12Luma = false;
     if (frame->format == AV_PIX_FMT_DRM_PRIME) {
-        if (convertWithRga(decoder, frame)) {
+        if (frame->width == outputWidth && frame->height == outputHeight) {
+            av_frame_unref(decoder.transferFrame);
+            const int transferResult = av_hwframe_transfer_data(
+                decoder.transferFrame, frame, 0);
+            if (transferResult < 0) {
+                qWarning().noquote()
+                    << "Cannot transfer MPP frame to system memory:"
+                    << avErrorString(transferResult);
+                return;
+            }
+            sourceFrame = decoder.transferFrame;
+            copiedNv12Luma = sourceFrame->format == AV_PIX_FMT_NV12;
+        } else if (convertWithRga(decoder, frame)) {
             sourceFrame = decoder.rgaFrame;
             convertedByRga = true;
         } else {
@@ -672,6 +685,9 @@ void RtpMpegTsReceiver::sendFrame(Decoder &decoder, const AVFrame *frame)
                 return;
             }
             sourceFrame = decoder.transferFrame;
+            copiedNv12Luma = sourceFrame->format == AV_PIX_FMT_NV12
+                             && sourceFrame->width == outputWidth
+                             && sourceFrame->height == outputHeight;
         }
     }
 
@@ -684,7 +700,7 @@ void RtpMpegTsReceiver::sendFrame(Decoder &decoder, const AVFrame *frame)
 
     QByteArray grayFrame(static_cast<qsizetype>(outputWidth) * outputHeight,
                          Qt::Uninitialized);
-    if (convertedByRga) {
+    if (convertedByRga || copiedNv12Luma) {
         for (int row = 0; row < outputHeight; ++row) {
             memcpy(grayFrame.data() + row * outputWidth,
                    sourceFrame->data[0] + row * sourceFrame->linesize[0],
