@@ -40,6 +40,8 @@ QString avErrorString(const int error)
 
 quint16 channelIdForStream(const AVStream *stream, const int ordinal)
 {
+    if (stream->codecpar->width == 640 && stream->codecpar->height == 512)
+        return 3; // TPV grayscale
     if (stream->id == 256)
         return 4; // TV grayscale
     if (stream->id == 257)

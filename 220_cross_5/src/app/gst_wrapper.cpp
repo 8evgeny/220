@@ -936,7 +936,7 @@ void GST_Wrapper::proc_Switch_Channel(quint32 channel, quint8 en)
         m_mpegVideoChannel.store(ch, std::memory_order_relaxed);
         if (m_mpegTsPipeline) {
             GstElement *selector =
-                gst_bin_get_by_name(GST_BIN(m_mpegTsPipeline), "ts_selector");
+                gst_bin_get_by_name(GST_BIN(m_mpegTsPipeline), "video_selector");
             if (selector) {
                 GstPad *pad = gst_element_get_static_pad(
                     selector, ch == TV_CH ? "sink_0" : "sink_1");
@@ -2001,7 +2001,7 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
                                   " %4 name=tv_enc ! %5 !"
                                   " %6 !"
                                   " queue name=tv_enc_queue leaky=2 max-size-buffers=4 max-size-bytes=0 max-size-time=0 !"
-                                  " mux.sink_256");
+                                  " video_selector.sink_0");
         tvEncoderInput = tvEncoderInput
                              .arg(encRawFmt)
                              .arg(tvFlip ? "rotate-180" : "none")
@@ -2058,7 +2058,7 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
                                   " %3 name=ir_enc ! %4 !"
                                   " %5 !"
                                   " queue name=ir_enc_queue leaky=2 max-size-buffers=4 max-size-bytes=0 max-size-time=0 !"  // ← LEAKY! protects tee
-                                  " ir_mux.sink_257"
+                                  " video_selector.sink_1"
                                   // Tracker branch → fakesink (частота — trackerRate)
                                   " ir_tee. ! queue name=ir_trk_queue leaky=2 max-size-buffers=1 max-size-bytes=0 max-size-time=0 !")
                                   .arg(cfg.ir_cam_target_fps)
@@ -2089,29 +2089,19 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
     //  • SRT: mux → fakesink → pad-probe → TsRingBuffer → pump → appsrc → srtsink
     //         (надёжно, но буферы дают ~0.5 с задержки; оставляем как есть)
     //  • RTP: mux → rtpmp2tpay → udpsink — прямая схема без кольца, минимальная задержка.
+    // Both encoders stay alive; input-selector chooses one elementary stream
+    // before the single mux. This keeps the pipeline valid for RTP and SRT.
     appendPipe(QString(
-                   "mpegtsmux name=mux alignment=%1 pcr-interval=40000 pat-interval=40000"
-                   " pmt-interval=40000")
+                   "input-selector name=video_selector !"
+                   " mpegtsmux name=mux alignment=%1 pcr-interval=40000"
+                   " pat-interval=40000 pmt-interval=40000")
                    .arg(muxAlignment));
-    pipe += " ; ";
-    pipe += QString(
-                "mpegtsmux name=ir_mux alignment=%1 pcr-interval=40000 pat-interval=40000"
-                " pmt-interval=40000")
-                .arg(muxAlignment);
-    // Each camera has its own mux. The selector switches complete MPEG-TS
-    // streams before the transport-specific sink, so this works for both
-    // RTP/UDP and SRT without rebuilding either camera pipeline.
-    pipe += " ; mux. ! queue name=tv_mux_output_queue leaky=downstream"
-            " max-size-buffers=3 max-size-bytes=0 max-size-time=0 !"
-            " ts_selector.sink_0";
-    pipe += " ; ir_mux. ! queue name=ir_mux_output_queue leaky=downstream"
-            " max-size-buffers=3 max-size-bytes=0 max-size-time=0 !"
-            " ts_selector.sink_1";
-    pipe += " ; input-selector name=ts_selector !";
+    appendPipe(" ! queue name=mux_output_queue leaky=downstream max-size-buffers=3"
+               " max-size-bytes=0 max-size-time=0");
     if (useSrt) {
-        appendPipe("fakesink name=mpeg_ts_bridge_sink sync=false async=false");
+        appendPipe(" ! fakesink name=mpeg_ts_bridge_sink sync=false async=false");
     } else {
-        appendPipe(QString("rtpmp2tpay pt=33 mtu=1328 !"
+        appendPipe(QString(" ! rtpmp2tpay pt=33 mtu=1328 !"
                            " udpsink host=%1 port=%2 sync=false async=false")
                        .arg(clientIP).arg(portUDP));
     }
@@ -2139,7 +2129,7 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
     }
 
     {
-        GstElement *selector = gst_bin_get_by_name(GST_BIN(pipeline), "ts_selector");
+        GstElement *selector = gst_bin_get_by_name(GST_BIN(pipeline), "video_selector");
         if (selector) {
             GstPad *pad = gst_element_get_static_pad(
                 selector, selectedVideoChannel == TV_CH ? "sink_0" : "sink_1");
