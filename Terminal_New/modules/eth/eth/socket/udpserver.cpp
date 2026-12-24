@@ -53,8 +53,21 @@ void UDPServer::run()
         messages[index].msg_hdr.msg_iovlen = 1;
     }
 
+    bool useBatchReceive = true;
+    uint8_t fallbackBuffer[BUF_SIZE];
+    SocketAddress fallbackSource;
     while(_execute.load(std::memory_order_acquire))
     {
+        if (!useBatchReceive) {
+            const int length = rcvfrom(fallbackSource, fallbackBuffer, BUF_SIZE);
+            if (length > 0) {
+                handle(fallbackSource, fallbackBuffer, length);
+                continue;
+            }
+            std::this_thread::sleep_for(std::chrono::microseconds(100));
+            continue;
+        }
+
         const int received = recvmmsg(_sock, messages.data(), BATCH_SIZE,
                                       MSG_DONTWAIT, nullptr);
         if (received > 0) {
@@ -69,6 +82,10 @@ void UDPServer::run()
             continue;
         }
 
+        if (errno != EAGAIN && errno != EWOULDBLOCK) {
+            useBatchReceive = false;
+            continue;
+        }
         std::this_thread::sleep_for(std::chrono::microseconds(100));
     }
 #else
