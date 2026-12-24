@@ -1858,10 +1858,15 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
 
     const int selectedVideoChannel =
         m_mpegVideoChannel.load(std::memory_order_relaxed);
+#ifdef NEW_PROTOCOL_ENABLED
     // Keep both camera encoders alive. Channel switching only changes the
-    // valve before mpegtsmux, so the RTP/MPEG transport is never torn down.
+    // selector before mpegtsmux, so the RTP/MPEG transport is never torn down.
     bool tvEn  = cfg.tv_cam_en;
     bool irEn  = cfg.ir_cam_en;
+#else
+    bool tvEn  = cfg.tv_cam_en && selectedVideoChannel == TV_CH;
+    bool irEn  = cfg.ir_cam_en && selectedVideoChannel == IR_CH;
+#endif
     const bool telEn = cfg.mpeg_ts_telemetry_en;
 
     m_tvUseTestSrc = false;
@@ -1881,6 +1886,7 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
                                        cfg.cam_frame_retry_timeout_ms,
                                        cfg.cam_frame_restart_count);
     }
+#ifdef NEW_PROTOCOL_ENABLED
     // Keep both MPEG branches available even if one physical camera is
     // temporarily unavailable. The unavailable branch uses the existing
     // synthetic source and can be selected without rebuilding the pipeline.
@@ -1892,6 +1898,7 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
         irEn = true;
         m_irUseTestSrc = true;
     }
+#endif
     if (!tvEn && !irEn) {
         g_printerr("[MPEG-TS] No cameras → videotestsrc fallback\n");
         if (selectedVideoChannel == TV_CH) {
@@ -2001,15 +2008,18 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
                                   " %4 name=tv_enc ! %5 !"
                                   " %6 !"
                                   " queue name=tv_enc_queue leaky=2 max-size-buffers=4 max-size-bytes=0 max-size-time=0 !"
+#ifdef NEW_PROTOCOL_ENABLED
                                   " video_selector.sink_0");
+#else
+                                  " mux.sink_256");
+#endif
         tvEncoderInput = tvEncoderInput
                              .arg(encRawFmt)
                              .arg(tvFlip ? "rotate-180" : "none")
                              .arg(tvEncoderFps)
                              .arg(encPlugin)
                              .arg(encParse)
-                             .arg(encEsCaps)
-                             .arg(selectedVideoChannel != TV_CH ? "true" : "false");
+                             .arg(encEsCaps);
 
         const QString tvHead = QString(
                                   " ! queue leaky=2 max-size-buffers=2 max-size-bytes=0 max-size-time=0 ! tee name=tv_tee"
@@ -2058,7 +2068,11 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
                                   " %3 name=ir_enc ! %4 !"
                                   " %5 !"
                                   " queue name=ir_enc_queue leaky=2 max-size-buffers=4 max-size-bytes=0 max-size-time=0 !"  // ← LEAKY! protects tee
+#ifdef NEW_PROTOCOL_ENABLED
                                   " video_selector.sink_1"
+#else
+                                  " mux.sink_257"
+#endif
                                   // Tracker branch → fakesink (частота — trackerRate)
                                   " ir_tee. ! queue name=ir_trk_queue leaky=2 max-size-buffers=1 max-size-bytes=0 max-size-time=0 !")
                                   .arg(cfg.ir_cam_target_fps)
@@ -2066,8 +2080,7 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
                                   .arg(encPlugin)
                                   .arg(encParse)
                                   .arg(encEsCaps)
-                                  .arg(encRawFmt)    // %6 — формат входа энкодера (I420/NV12)
-                                  .arg(selectedVideoChannel != IR_CH ? "true" : "false");
+                                  .arg(encRawFmt);    // %6 — формат входа энкодера (I420/NV12)
         appendPipe(irSource + irHead + trackerRate + QString(
                                   " videoconvert ! video/x-raw,format=RGB,width=%1,height=%2 !"
                                   " videoflip name=ir_flip_track method=%3 !"
@@ -2089,6 +2102,7 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
     //  • SRT: mux → fakesink → pad-probe → TsRingBuffer → pump → appsrc → srtsink
     //         (надёжно, но буферы дают ~0.5 с задержки; оставляем как есть)
     //  • RTP: mux → rtpmp2tpay → udpsink — прямая схема без кольца, минимальная задержка.
+#ifdef NEW_PROTOCOL_ENABLED
     // Both encoders stay alive; input-selector chooses one elementary stream
     // before the single mux. This keeps the pipeline valid for RTP and SRT.
     appendPipe(QString(
@@ -2104,6 +2118,22 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
         appendPipe(QString(" ! rtpmp2tpay pt=33 mtu=1328 !"
                            " udpsink host=%1 port=%2 sync=false async=false")
                        .arg(clientIP).arg(portUDP));
+#else
+    appendPipe(QString(
+                   "mpegtsmux name=mux alignment=%1 pcr-interval=40000"
+                   " pat-interval=40000 pmt-interval=40000")
+                   .arg(muxAlignment));
+    if (useSrt) {
+        appendPipe(" ! fakesink name=mpeg_ts_bridge_sink sync=false async=false");
+    } else {
+        appendPipe(QString(
+                       " ! queue name=mux_output_queue leaky=downstream"
+                       " max-size-buffers=3 max-size-bytes=0 max-size-time=0 !"
+                       " rtpmp2tpay pt=33 mtu=1328 !"
+                       " udpsink host=%1 port=%2 sync=false async=false")
+                       .arg(clientIP).arg(portUDP));
+    }
+#endif
     }
 
     g_printerr("\n============================================================\n");
@@ -2128,6 +2158,7 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
         return nullptr;
     }
 
+ #ifdef NEW_PROTOCOL_ENABLED
     {
         GstElement *selector = gst_bin_get_by_name(GST_BIN(pipeline), "video_selector");
         if (selector) {
@@ -2140,6 +2171,7 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
             gst_object_unref(selector);
         }
     }
+ #endif
 
     const struct {
         const char *element;
