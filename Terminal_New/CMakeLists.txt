@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.21)
 
 project(GoenTerminal_new_Protocol VERSION 1.0 LANGUAGES CXX)
 
-option(newProtokol "Enable the new UDP command protocol" OFF)
+option(newProtokol "Enable the new UDP command protocol" ON)
 
 set(VLX_STREAM_TYPE "RTP" CACHE STRING "VLX transport for MPEG-TS streams")
 set_property(CACHE VLX_STREAM_TYPE PROPERTY STRINGS RTP SRT)

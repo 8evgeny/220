@@ -1,47 +1,344 @@
-11:16:06: Starting /home/khadas/QtProg/220/UDP_Proxy_MPEG_RAW/build/UDP_Proxy...
-Listening for UDP packets on port 52516 and forwarding output to QHostAddress("169.254.0.7") : 52516
-[hevc @ 0x7f68006850] PPS id out of range: 0
-[hevc @ 0x7f68006850] PPS id out of range: 0
-[hevc @ 0x7f68006850] Error parsing NAL unit #0.
-[hevc @ 0x7f68006850] PPS id out of range: 0
-[hevc @ 0x7f68006850] PPS id out of range: 0
-[hevc @ 0x7f68006850] Error parsing NAL unit #0.
-Receiving RTP/MPEG-TS on the configured UDP input
-Using Rockchip MPP HEVC decoder for video stream PID 256
-Video stream PID 256 codec hevc_rkmpp -> raw channel 4
-Using Rockchip MPP HEVC decoder for video stream PID 257
-Timing channel 4 frames 25 decode_receive_avg_us 153 transfer_avg_us 3750 rga_avg_us 0 luma_copy_avg_us 441 sws_avg_us 0 queued 25 replaced 18
-Timing RAW sender frames 25 sendmmsg_avg_us 3174 burst_sleep_avg_us 32445
-Timing RAW output frames 25 send_frame_avg_us 36352
-Timing channel 4 frames 50 decode_receive_avg_us 91 transfer_avg_us 6842 rga_avg_us 0 luma_copy_avg_us 588 sws_avg_us 0 queued 50 replaced 18
-Timing RAW sender frames 50 sendmmsg_avg_us 2878 burst_sleep_avg_us 32397
-Timing RAW output frames 50 send_frame_avg_us 35980
-Timing channel 4 frames 75 decode_receive_avg_us 70 transfer_avg_us 7849 rga_avg_us 0 luma_copy_avg_us 633 sws_avg_us 0 queued 75 replaced 18
-Timing RAW sender frames 75 sendmmsg_avg_us 4983 burst_sleep_avg_us 32715
-Timing RAW output frames 75 send_frame_avg_us 38469
-Timing channel 4 frames 100 decode_receive_avg_us 59 transfer_avg_us 7197 rga_avg_us 0 luma_copy_avg_us 633 sws_avg_us 0 queued 100 replaced 18
-Timing RAW sender frames 100 sendmmsg_avg_us 5528 burst_sleep_avg_us 32803
-Timing RAW output frames 100 send_frame_avg_us 39114
-Timing channel 4 frames 125 decode_receive_avg_us 51 transfer_avg_us 6692 rga_avg_us 0 luma_copy_avg_us 619 sws_avg_us 0 queued 125 replaced 18
-Timing RAW sender frames 125 sendmmsg_avg_us 5853 burst_sleep_avg_us 32874
-Timing RAW output frames 125 send_frame_avg_us 39485
-Timing channel 4 frames 150 decode_receive_avg_us 45 transfer_avg_us 6639 rga_avg_us 0 luma_copy_avg_us 591 sws_avg_us 0 queued 150 replaced 18
-Timing RAW sender frames 150 sendmmsg_avg_us 5200 burst_sleep_avg_us 32770
-Timing RAW output frames 150 send_frame_avg_us 38698
-Timing channel 4 frames 175 decode_receive_avg_us 43 transfer_avg_us 6914 rga_avg_us 0 luma_copy_avg_us 608 sws_avg_us 0 queued 175 replaced 18
-[mpegts @ 0x7f68000b70] Packet corrupt (stream = 0, dts = 458640000).
-Timing RAW sender frames 175 sendmmsg_avg_us 4736 burst_sleep_avg_us 32697
-Timing RAW output frames 175 send_frame_avg_us 38150
-Timing channel 4 frames 200 decode_receive_avg_us 40 transfer_avg_us 6706 rga_avg_us 0 luma_copy_avg_us 611 sws_avg_us 0 queued 200 replaced 18
-Timing RAW sender frames 200 sendmmsg_avg_us 4509 burst_sleep_avg_us 32664
-Timing RAW output frames 200 send_frame_avg_us 37888
-Timing channel 4 frames 225 decode_receive_avg_us 39 transfer_avg_us 6808 rga_avg_us 0 luma_copy_avg_us 618 sws_avg_us 0 queued 225 replaced 18
-Timing RAW sender frames 225 sendmmsg_avg_us 4451 burst_sleep_avg_us 32775
-Timing RAW output frames 225 send_frame_avg_us 37943
-Timing channel 4 frames 250 decode_receive_avg_us 38 transfer_avg_us 6983 rga_avg_us 0 luma_copy_avg_us 630 sws_avg_us 0 queued 250 replaced 18
-Timing RAW sender frames 250 sendmmsg_avg_us 5062 burst_sleep_avg_us 32863
-Timing RAW output frames 250 send_frame_avg_us 38662
-Timing channel 4 frames 275 decode_receive_avg_us 37 transfer_avg_us 7076 rga_avg_us 0 luma_copy_avg_us 632 sws_avg_us 0 queued 275 replaced 18
-[mpegts @ 0x7f68000b70] Packet corrupt (stream = 0, dts = 459270000).
-Timing RAW sender frames 275 sendmmsg_avg_us 5464 burst_sleep_avg_us 32928
-Timing RAW output frames 275 send_frame_avg_us 39147
+11:49:00: Starting /home/user/QtProg/220/Terminal_New/build/GoenTerminalV...
+qt.core.qmetaobject.connectslotsbyname: QMetaObject::connectSlotsByName: No matching signal for on_channel_tvgray_clicked()
+qt.core.qmetaobject.connectslotsbyname: QMetaObject::connectSlotsByName: No matching signal for on_channel_swir_clicked()
+qt.core.qmetaobject.connectslotsbyname: QMetaObject::connectSlotsByName: No matching signal for on_channel_fusion_clicked()
+qt.core.qmetaobject.connectslotsbyname: QMetaObject::connectSlotsByName: No matching signal for on_channel_tvgraymwir_clicked()
+qt.core.qmetaobject.connectslotsbyname: QMetaObject::connectSlotsByName: No matching signal for on_channel_cpu_clicked()
+qt.core.qmetaobject.connectslotsbyname: QMetaObject::connectSlotsByName: No matching signal for on_arretir_set_clicked()
+qt.core.qmetaobject.connectslotsbyname: QMetaObject::connectSlotsByName: No matching signal for on_gsp_self_test_clicked()
+qt.core.qmetaobject.connectslotsbyname: QMetaObject::connectSlotsByName: No matching signal for on_host_etld_clicked(bool)
+qt.core.qmetaobject.connectslotsbyname: QMetaObject::connectSlotsByName: No matching signal for on_self_test_toggled(bool)
+qt.core.qmetaobject.connectslotsbyname: QMetaObject::connectSlotsByName: No matching signal for on_el_arr_clicked()
+qt.core.qmetaobject.connectslotsbyname: QMetaObject::connectSlotsByName: No matching signal for on_channel_rtp_clicked()
+qt.core.qmetaobject.connectslotsbyname: QMetaObject::connectSlotsByName: No matching signal for on_channel_rtp_2_clicked()
+qt.gui.imageio: libpng warning: iCCP: known incorrect sRGB profile
+qt.gui.imageio: libpng warning: iCCP: known incorrect sRGB profile
+qt.core.qmetaobject.connectslotsbyname: QMetaObject::connectSlotsByName: No matching signal for on_load_clicked()
+qt.core.qmetaobject.connectslotsbyname: QMetaObject::connectSlotsByName: No matching signal for on_save_clicked()
+qt.core.qmetaobject.connectslotsbyname: QMetaObject::connectSlotsByName: No matching signal for on_load_clicked()
+qt.core.qmetaobject.connectslotsbyname: QMetaObject::connectSlotsByName: No matching signal for on_save_clicked()
+qt.core.qmetaobject.connectslotsbyname: QMetaObject::connectSlotsByName: No matching signal for on_iris_in_pressed()
+qt.core.qmetaobject.connectslotsbyname: QMetaObject::connectSlotsByName: No matching signal for on_iris_in_released()
+qt.core.qmetaobject.connectslotsbyname: QMetaObject::connectSlotsByName: No matching signal for on_iris_out_pressed()
+qt.core.qmetaobject.connectslotsbyname: QMetaObject::connectSlotsByName: No matching signal for on_iris_out_released()
+qt.core.qmetaobject.connectslotsbyname: QMetaObject::connectSlotsByName: No matching signal for on_sensor_ssettings_save_to_flash_clicked()
+qt.core.qmetaobject.connectslotsbyname: QMetaObject::connectSlotsByName: No matching signal for on_sensor_ssettings_load_from_flash_clicked()
+qt.core.qmetaobject.connectslotsbyname: QMetaObject::connectSlotsByName: No matching signal for on_sensor_ssettings_initialization_value_clicked()
+qt.core.qmetaobject.connectslotsbyname: QMetaObject::connectSlotsByName: No matching signal for on_load_clicked()
+qt.core.qmetaobject.connectslotsbyname: QMetaObject::connectSlotsByName: No matching signal for on_save_clicked()
+qt.core.qmetaobject.connectslotsbyname: QMetaObject::connectSlotsByName: No matching signal for on_load_clicked()
+qt.core.qmetaobject.connectslotsbyname: QMetaObject::connectSlotsByName: No matching signal for on_save_clicked()
+qt.core.qobject.connect: QObject::connect: No such signal GSPCtrlModel::vdb_write_request_array(uint8_t,uint8_t,std::vector<uint8_t>&) in /home/user/QtProg/220/Terminal_New/src/mainwindow.cpp:471
+qt.core.qmetaobject.connectslotsbyname: QMetaObject::connectSlotsByName: No matching signal for on_load_clicked()
+qt.core.qmetaobject.connectslotsbyname: QMetaObject::connectSlotsByName: No matching signal for on_save_clicked()
+qt.core.qmetaobject.connectslotsbyname: QMetaObject::connectSlotsByName: No matching signal for on_load_clicked()
+qt.core.qmetaobject.connectslotsbyname: QMetaObject::connectSlotsByName: No matching signal for on_save_clicked()
+[VLX JOYSTICK]: START
+qt.core.qmetaobject.connectslotsbyname: QMetaObject::connectSlotsByName: No matching signal for on_load_clicked()
+qt.core.qmetaobject.connectslotsbyname: QMetaObject::connectSlotsByName: No matching signal for on_save_clicked()
+[VLX::AV]: Opening input... "AV_IDmx_Thread_RtpMpegTs:5017"
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Initializing
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Initializing
+[VLX::AV]: tmp sdp file:  "/tmp/av_sdp_5017.sdp"
+Opening Ethernet receive port 52516 on "169.254.0.7"
+*** select: CHANNEL_ID_VLX_STREAM_1 (RGB)
+MainWindow: displaying frame QSize(1920, 1080) source QSize(-1, -1)
+Controller: select_channel: Select channel TV_CLR_STREAM[ 128 ]
+CmdManager: Command dropped: "legacy command 0x0000 has no implemented new-protocol mapping"
+[VLX::AV]: Input opened: "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: Number of streams: 0
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Receiving
+"ТВ(цв.)/RTP" Streams available: 0
+"ТВ(цв.)/RTP" =ERROR=: no stream avaliable
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Receiving
+"ТПВ-С/RTP" Streams available: 0
+"ТПВ-С/RTP" =ERROR=: no stream avaliable
+=ERROR=: no telemetry stream avaliable
+[VLX::AV]: Error: "av_read_frame err: Immediate exit requested" "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: trying to restart.. QThread(0x6382d32cbb18, name = "AV_IDmx_Thread_RtpMpegTs:5017")
+[VLX::AV]: Input closed: "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: restarting... QThread(0x6382d2599dc0)
+[VLX::AV]: Stopping... "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: Stopped: "AV_IDmx_Thread_RtpMpegTs:5017"
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Deinitiliazing
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Deinitiliazing
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+[VLX::AV]: Opening input... "AV_IDmx_Thread_RtpMpegTs:5017"
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Initializing
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Initializing
+[VLX::AV]: tmp sdp file:  "/tmp/av_sdp_5017.sdp"
+[VLX::AV]: Input opened: "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: Number of streams: 0
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Receiving
+"ТВ(цв.)/RTP" Streams available: 0
+"ТВ(цв.)/RTP" =ERROR=: no stream avaliable
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Receiving
+"ТПВ-С/RTP" Streams available: 0
+"ТПВ-С/RTP" =ERROR=: no stream avaliable
+=ERROR=: no telemetry stream avaliable
+[VLX::AV]: Error: "av_read_frame err: Immediate exit requested" "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: trying to restart.. QThread(0x6382d32cbb18, name = "AV_IDmx_Thread_RtpMpegTs:5017")
+[VLX::AV]: restarting... QThread(0x6382d2599dc0)
+[VLX::AV]: Input closed: "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: Stopping... "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: Stopped: "AV_IDmx_Thread_RtpMpegTs:5017"
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Deinitiliazing
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Deinitiliazing
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+[VLX::AV]: Opening input... "AV_IDmx_Thread_RtpMpegTs:5017"
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Initializing
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Initializing
+[VLX::AV]: tmp sdp file:  "/tmp/av_sdp_5017.sdp"
+[VLX::AV]: Input opened: "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: Number of streams: 0
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Receiving
+"ТВ(цв.)/RTP" Streams available: 0
+"ТВ(цв.)/RTP" =ERROR=: no stream avaliable
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Receiving
+"ТПВ-С/RTP" Streams available: 0
+"ТПВ-С/RTP" =ERROR=: no stream avaliable
+=ERROR=: no telemetry stream avaliable
+[VLX::AV]: Error: "av_read_frame err: Immediate exit requested" "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: trying to restart.. QThread(0x6382d32cbb18, name = "AV_IDmx_Thread_RtpMpegTs:5017")
+[VLX::AV]: Input closed: "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: restarting... QThread(0x6382d2599dc0)
+[VLX::AV]: Stopping... "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: Stopped: "AV_IDmx_Thread_RtpMpegTs:5017"
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Deinitiliazing
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Deinitiliazing
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+[VLX::AV]: Opening input... "AV_IDmx_Thread_RtpMpegTs:5017"
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Initializing
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Initializing
+[VLX::AV]: tmp sdp file:  "/tmp/av_sdp_5017.sdp"
+[VLX::AV]: Input opened: "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: Number of streams: 0
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Receiving
+"ТВ(цв.)/RTP" Streams available: 0
+"ТВ(цв.)/RTP" =ERROR=: no stream avaliable
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Receiving
+"ТПВ-С/RTP" Streams available: 0
+"ТПВ-С/RTP" =ERROR=: no stream avaliable
+=ERROR=: no telemetry stream avaliable
+[VLX::AV]: Error: "av_read_frame err: Immediate exit requested" "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: trying to restart.. QThread(0x6382d32cbb18, name = "AV_IDmx_Thread_RtpMpegTs:5017")
+[VLX::AV]: Input closed: "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: restarting... QThread(0x6382d2599dc0)
+[VLX::AV]: Stopping... "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: Stopped: "AV_IDmx_Thread_RtpMpegTs:5017"
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Deinitiliazing
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Deinitiliazing
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+[VLX::AV]: Opening input... "AV_IDmx_Thread_RtpMpegTs:5017"
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Initializing
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Initializing
+[VLX::AV]: tmp sdp file:  "/tmp/av_sdp_5017.sdp"
+[VLX::AV]: Input opened: "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: Number of streams: 0
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Receiving
+"ТВ(цв.)/RTP" Streams available: 0
+"ТВ(цв.)/RTP" =ERROR=: no stream avaliable
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Receiving
+"ТПВ-С/RTP" Streams available: 0
+"ТПВ-С/RTP" =ERROR=: no stream avaliable
+=ERROR=: no telemetry stream avaliable
+[VLX::AV]: Error: "av_read_frame err: Immediate exit requested" "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: trying to restart.. QThread(0x6382d32cbb18, name = "AV_IDmx_Thread_RtpMpegTs:5017")
+[VLX::AV]: Input closed: "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: restarting... QThread(0x6382d2599dc0)
+[VLX::AV]: Stopping... "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: Stopped: "AV_IDmx_Thread_RtpMpegTs:5017"
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Deinitiliazing
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Deinitiliazing
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+[VLX::AV]: Opening input... "AV_IDmx_Thread_RtpMpegTs:5017"
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Initializing
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Initializing
+[VLX::AV]: tmp sdp file:  "/tmp/av_sdp_5017.sdp"
+[VLX::AV]: Input opened: "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: Number of streams: 0
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Receiving
+"ТВ(цв.)/RTP" Streams available: 0
+"ТВ(цв.)/RTP" =ERROR=: no stream avaliable
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Receiving
+"ТПВ-С/RTP" Streams available: 0
+"ТПВ-С/RTP" =ERROR=: no stream avaliable
+=ERROR=: no telemetry stream avaliable
+[VLX::AV]: Error: "av_read_frame err: Immediate exit requested" "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: trying to restart.. QThread(0x6382d32cbb18, name = "AV_IDmx_Thread_RtpMpegTs:5017")
+[VLX::AV]: Input closed: "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: restarting... QThread(0x6382d2599dc0)
+[VLX::AV]: Stopping... "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: Stopped: "AV_IDmx_Thread_RtpMpegTs:5017"
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Deinitiliazing
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Deinitiliazing
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+[VLX::AV]: Opening input... "AV_IDmx_Thread_RtpMpegTs:5017"
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Initializing
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Initializing
+[VLX::AV]: tmp sdp file:  "/tmp/av_sdp_5017.sdp"
+[VLX::AV]: Input opened: "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: Number of streams: 0
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Receiving
+"ТВ(цв.)/RTP" Streams available: 0
+"ТВ(цв.)/RTP" =ERROR=: no stream avaliable
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Receiving
+"ТПВ-С/RTP" Streams available: 0
+"ТПВ-С/RTP" =ERROR=: no stream avaliable
+=ERROR=: no telemetry stream avaliable
+[VLX::AV]: Error: "av_read_frame err: Immediate exit requested" "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: trying to restart.. QThread(0x6382d32cbb18, name = "AV_IDmx_Thread_RtpMpegTs:5017")
+[VLX::AV]: restarting... QThread(0x6382d2599dc0)
+[VLX::AV]: Stopping... "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: Input closed: "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: Stopped: "AV_IDmx_Thread_RtpMpegTs:5017"
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Deinitiliazing
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Deinitiliazing
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+[VLX::AV]: Opening input... "AV_IDmx_Thread_RtpMpegTs:5017"
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Initializing
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Initializing
+[VLX::AV]: tmp sdp file:  "/tmp/av_sdp_5017.sdp"
+[VLX::AV]: Input opened: "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: Number of streams: 0
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Receiving
+"ТВ(цв.)/RTP" Streams available: 0
+"ТВ(цв.)/RTP" =ERROR=: no stream avaliable
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Receiving
+"ТПВ-С/RTP" Streams available: 0
+"ТПВ-С/RTP" =ERROR=: no stream avaliable
+=ERROR=: no telemetry stream avaliable
+[VLX::AV]: Error: "av_read_frame err: Immediate exit requested" "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: trying to restart.. QThread(0x6382d32cbb18, name = "AV_IDmx_Thread_RtpMpegTs:5017")
+[VLX::AV]: restarting... QThread(0x6382d2599dc0)
+[VLX::AV]: Stopping... "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: Input closed: "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: Stopped: "AV_IDmx_Thread_RtpMpegTs:5017"
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Deinitiliazing
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Deinitiliazing
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+[VLX::AV]: Opening input... "AV_IDmx_Thread_RtpMpegTs:5017"
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Initializing
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Initializing
+[VLX::AV]: tmp sdp file:  "/tmp/av_sdp_5017.sdp"
+[VLX::AV]: Input opened: "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: Number of streams: 0
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Receiving
+"ТВ(цв.)/RTP" Streams available: 0
+"ТВ(цв.)/RTP" =ERROR=: no stream avaliable
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Receiving
+"ТПВ-С/RTP" Streams available: 0
+"ТПВ-С/RTP" =ERROR=: no stream avaliable
+=ERROR=: no telemetry stream avaliable
+[VLX::AV]: Error: "av_read_frame err: Immediate exit requested" "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: trying to restart.. QThread(0x6382d32cbb18, name = "AV_IDmx_Thread_RtpMpegTs:5017")
+[VLX::AV]: restarting... QThread(0x6382d2599dc0)
+[VLX::AV]: Stopping... "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: Input closed: "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: Stopped: "AV_IDmx_Thread_RtpMpegTs:5017"
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Deinitiliazing
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Deinitiliazing
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+[VLX::AV]: Opening input... "AV_IDmx_Thread_RtpMpegTs:5017"
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Initializing
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Initializing
+[VLX::AV]: tmp sdp file:  "/tmp/av_sdp_5017.sdp"
+[VLX::AV]: Input opened: "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: Number of streams: 0
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Receiving
+"ТВ(цв.)/RTP" Streams available: 0
+"ТВ(цв.)/RTP" =ERROR=: no stream avaliable
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Receiving
+"ТПВ-С/RTP" Streams available: 0
+"ТПВ-С/RTP" =ERROR=: no stream avaliable
+=ERROR=: no telemetry stream avaliable
+[VLX::AV]: Error: "av_read_frame err: Immediate exit requested" "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: trying to restart.. QThread(0x6382d32cbb18, name = "AV_IDmx_Thread_RtpMpegTs:5017")
+[VLX::AV]: Input closed: "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: restarting... QThread(0x6382d2599dc0)
+[VLX::AV]: Stopping... "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: Stopped: "AV_IDmx_Thread_RtpMpegTs:5017"
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Deinitiliazing
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Deinitiliazing
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+[VLX::AV]: Opening input... "AV_IDmx_Thread_RtpMpegTs:5017"
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Initializing
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Initializing
+[VLX::AV]: tmp sdp file:  "/tmp/av_sdp_5017.sdp"
+[VLX::AV]: Input opened: "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: Number of streams: 0
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Receiving
+"ТВ(цв.)/RTP" Streams available: 0
+"ТВ(цв.)/RTP" =ERROR=: no stream avaliable
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Receiving
+"ТПВ-С/RTP" Streams available: 0
+"ТПВ-С/RTP" =ERROR=: no stream avaliable
+=ERROR=: no telemetry stream avaliable
+[VLX::AV]: Error: "av_read_frame err: Immediate exit requested" "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: trying to restart.. QThread(0x6382d32cbb18, name = "AV_IDmx_Thread_RtpMpegTs:5017")
+[VLX::AV]: restarting... QThread(0x6382d2599dc0)
+[VLX::AV]: Stopping... "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: Input closed: "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: Stopped: "AV_IDmx_Thread_RtpMpegTs:5017"
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Deinitiliazing
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Deinitiliazing
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+[VLX::AV]: Opening input... "AV_IDmx_Thread_RtpMpegTs:5017"
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Initializing
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Initializing
+[VLX::AV]: tmp sdp file:  "/tmp/av_sdp_5017.sdp"
