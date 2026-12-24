@@ -4,6 +4,7 @@
 #include <gst/video/video.h>
 #include <QDebug>
 #include <QDateTime>
+#include <QUdpSocket>
 #include <QProcess>
 #include <QTimer>
 #include <QCoreApplication>
@@ -933,9 +934,26 @@ void GST_Wrapper::proc_Switch_Channel(quint32 channel, quint8 en)
     if (ch < 0) return;
 
     if (en) {
+        sendMpegVideoChannel(ch == TV_CH ? 4 : 3);
         enableChan(ch);
     } else {
         disableChan(ch);
+    }
+}
+
+void GST_Wrapper::sendMpegVideoChannel(const quint16 channel)
+{
+    if (m_mpegTsParams.clientIP.isEmpty() || m_mpegTsParams.portUDP <= 0)
+        return;
+
+    QUdpSocket socket;
+    const QByteArray command =
+        QByteArrayLiteral("GOEN_RAW_CHANNEL=") + QByteArray::number(channel);
+    if (socket.writeDatagram(command, QHostAddress(m_mpegTsParams.clientIP),
+                             static_cast<quint16>(m_mpegTsParams.portUDP))
+        != command.size()) {
+        qWarning() << "[MPEG-TS] Cannot send video channel command:"
+                   << socket.errorString();
     }
 }
 
@@ -1554,6 +1572,7 @@ void GST_Wrapper::gst_Start_MPEG_TS_Pipeline()
     // В videotestsrc-fallback (m_tvUseTestSrc) сигнал не идёт: реальной камеры нет.
     if (m_tvEnInPipeline && !m_tvUseTestSrc)
         emit sig_RealTvCameraUp();
+    sendMpegVideoChannel(4);
 }
 
 void GST_Wrapper::gst_StartTVPipeline()

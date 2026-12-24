@@ -5,6 +5,8 @@
 #include <QDebug>
 #include <QVariant>
 
+#include <cstring>
+
 namespace {
 
 constexpr qsizetype RTP_HEADER_MIN_SIZE = 12;
@@ -100,6 +102,18 @@ quint64 UdpPacketRouter::forwardedOtherPackets() const
 
 bool UdpPacketRouter::routeDatagram(const QByteArray &datagram)
 {
+    constexpr auto channelCommandPrefix = "GOEN_RAW_CHANNEL=";
+    if (m_receiver && datagram.startsWith(channelCommandPrefix)) {
+        bool ok = false;
+        const quint16 channel = datagram.mid(
+                                    static_cast<qsizetype>(strlen(channelCommandPrefix)))
+                                    .trimmed().toUShort(&ok);
+        if (ok && (channel == 0 || channel == 3 || channel == 4)) {
+            m_receiver->setRawChannel(channel);
+            return true;
+        }
+    }
+
     const bool video = isVideoPacket(datagram);
     if (video && m_receiver) {
         m_receiver->pushRtpDatagram(datagram);

@@ -95,6 +95,12 @@ RtpMpegTsReceiver::RtpMpegTsReceiver(RawVideoSender &sender,
 {
 }
 
+void RtpMpegTsReceiver::setRawChannel(const quint16 rawChannel)
+{
+    m_rawChannel.store(rawChannel, std::memory_order_relaxed);
+    qInfo() << "Selected MPEG raw channel:" << rawChannel;
+}
+
 RtpMpegTsReceiver::~RtpMpegTsReceiver()
 {
     {
@@ -336,8 +342,6 @@ bool RtpMpegTsReceiver::initializeDecoders()
         auto decoder = std::make_unique<Decoder>();
         decoder->streamIndex = static_cast<int>(index);
         decoder->channelId = channelIdForStream(stream, videoOrdinal++);
-        if (m_rawChannel != 0 && decoder->channelId != m_rawChannel)
-            continue;
         decoder->codecContext = avcodec_alloc_context3(codec);
         if (!decoder->codecContext) {
             qWarning() << "Cannot allocate decoder for video stream PID" << stream->id;
@@ -711,7 +715,8 @@ bool RtpMpegTsReceiver::convertWithRga(Decoder &decoder, const AVFrame *frame)
 
 void RtpMpegTsReceiver::sendFrame(Decoder &decoder, const AVFrame *frame)
 {
-    if (m_rawChannel != 0 && decoder.channelId != m_rawChannel)
+    if (m_rawChannel.load(std::memory_order_relaxed) != 0
+        && decoder.channelId != m_rawChannel.load(std::memory_order_relaxed))
         return;
 
     const int outputWidth = decoder.channelId == 4 ? TV_RAW_WIDTH : IR_RAW_WIDTH;
