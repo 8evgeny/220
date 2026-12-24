@@ -127,7 +127,6 @@ private:
     std::atomic<bool> m_IsActive_MPEG_TS{false};
     std::atomic<bool> m_IsActiveTV{false};
     std::atomic<bool> m_IsActiveIR{false};
-    std::atomic<int> m_mpegVideoChannel{0}; // 0: TV (PID 256), 1: IR/TPV (PID 257)
     std::atomic_bool m_tvTrackerSegmentSeen{false};
     std::atomic_bool m_irTrackerSegmentSeen{false};
 
@@ -286,7 +285,6 @@ private:
     // Диагностика: считает буферы на выходе mpegtsmux (src-pad), чтобы различать
     // «mux молчит» vs «probe на fakesink не срабатывает».
     static GstPadProbeReturn muxOutProbe(GstPad*, GstPadProbeInfo*, gpointer);
-    static GstPadProbeReturn mpegVideoSelectProbe(GstPad*, GstPadProbeInfo*, gpointer);
     static GstPadProbeReturn trackerSegmentGuardProbe(GstPad*, GstPadProbeInfo*, gpointer);
     // Считает входящие буферы на sink-pad'ах mpegtsmux (user_data = std::atomic<long long>*).
     static GstPadProbeReturn muxSinkCountProbe(GstPad*, GstPadProbeInfo*, gpointer);

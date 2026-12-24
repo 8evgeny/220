@@ -933,25 +933,10 @@ void GST_Wrapper::proc_Switch_Channel(quint32 channel, quint8 en)
     if (ch < 0) return;
 
     if (en) {
-        m_mpegVideoChannel.store(ch, std::memory_order_relaxed);
         enableChan(ch);
     } else {
         disableChan(ch);
     }
-}
-
-GstPadProbeReturn GST_Wrapper::mpegVideoSelectProbe(GstPad *pad,
-                                                     GstPadProbeInfo *info,
-                                                     gpointer userData)
-{
-    if (!(info->type & GST_PAD_PROBE_TYPE_BUFFER))
-        return GST_PAD_PROBE_OK;
-
-    auto *self = static_cast<GST_Wrapper *>(userData);
-    const gchar *name = GST_PAD_NAME(pad);
-    const int padChannel = g_strcmp0(name, "sink_257") == 0 ? IR_CH : TV_CH;
-    const int selected = self->m_mpegVideoChannel.load(std::memory_order_relaxed);
-    return padChannel == selected ? GST_PAD_PROBE_OK : GST_PAD_PROBE_DROP;
 }
 
 GstPadProbeReturn GST_Wrapper::trackerSegmentGuardProbe(GstPad *,
@@ -2097,17 +2082,6 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
         if (err) g_error_free(err);
         if (pipeline) gst_object_unref(pipeline);
         return nullptr;
-    }
-
-    if (GstElement *mux = gst_bin_get_by_name(GST_BIN(pipeline), "mux")) {
-        for (const char *padName : {"sink_256", "sink_257"}) {
-            if (GstPad *pad = gst_element_get_static_pad(mux, padName)) {
-                gst_pad_add_probe(pad, GST_PAD_PROBE_TYPE_BUFFER,
-                                  &GST_Wrapper::mpegVideoSelectProbe, this, nullptr);
-                gst_object_unref(pad);
-            }
-        }
-        gst_object_unref(mux);
     }
 
     const struct {
