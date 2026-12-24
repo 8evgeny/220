@@ -1675,10 +1675,11 @@ void GST_Wrapper::releaseMpegTsBuffers()
         }
     }
 
-    // 3) Полный останов encode: FLUSH ВСЕХ падов → EOS → NULL → wait → unref.
-    //    Один forceStopPipeline без FLUSH оставлял dmabuf в очередях/энкодере.
+    // 3) Полный останов encode: EOS → NULL → wait → unref.
+    //    Не посылаем FLUSH на каждый pad дерева: для v4l2src/аппаратного
+    //    энкодера это оставляет источник в сброшенном состоянии, после чего
+    //    пересозданный pipeline перестаёт выдавать TS.
     if (m_mpegTsPipeline) {
-        flushAllElementPads(m_mpegTsPipeline);
         forceStopPipeline(m_mpegTsPipeline, 3000);
         gst_object_unref(m_mpegTsPipeline);
         m_mpegTsPipeline = nullptr;
