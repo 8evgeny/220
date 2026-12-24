@@ -3,6 +3,7 @@
 #endif
 
 #include "udpserver.h"
+#include <cstring>
 #include <iostream>
 
 #define BUF_SIZE    (8192)
@@ -20,7 +21,13 @@ bool UDPServer::opn(const SocketAddress & address)
     set_non_blocking(true);
     set_timeout(1, 0);
     set_buffer_size(16 * 1024 * 1024);
+    {
+        std::lock_guard lock(_packetMutex);
+        _packetStop = false;
+        _packetQueue.clear();
+    }
     _execute.store(true, std::memory_order_release);
+    _handlerThread = std::thread(&UDPServer::handlerLoop, this);
     _thd = std::thread(&UDPServer::run, this);
     return true;
 }
@@ -33,7 +40,56 @@ void UDPServer::cls()
         {
             _thd.join();
         }
+        {
+            std::lock_guard lock(_packetMutex);
+            _packetStop = true;
+        }
+        _packetCondition.notify_one();
+        if (_handlerThread.joinable())
+            _handlerThread.join();
         UDPSocket::cls();
+    }
+}
+
+void UDPServer::enqueuePacket(const SocketAddress &source, const void *data,
+                              const int length)
+{
+    if (!data || length <= 0)
+        return;
+
+    ReceivedPacket packet;
+    packet.source = source;
+    packet.data.resize(static_cast<size_t>(length));
+    memcpy(packet.data.data(), data, static_cast<size_t>(length));
+    {
+        std::lock_guard lock(_packetMutex);
+        constexpr size_t PACKET_QUEUE_LIMIT = 8192;
+        if (_packetQueue.size() >= PACKET_QUEUE_LIMIT)
+            return;
+        _packetQueue.push_back(std::move(packet));
+    }
+    _packetCondition.notify_one();
+}
+
+void UDPServer::handlerLoop()
+{
+    while (true) {
+        ReceivedPacket packet;
+        {
+            std::unique_lock lock(_packetMutex);
+            _packetCondition.wait(lock, [this] {
+                return _packetStop || !_packetQueue.empty();
+            });
+            if (_packetQueue.empty()) {
+                if (_packetStop)
+                    return;
+                continue;
+            }
+            packet = std::move(_packetQueue.front());
+            _packetQueue.pop_front();
+        }
+        handle(packet.source, packet.data.data(),
+               static_cast<int>(packet.data.size()));
     }
 }
 void UDPServer::run()
@@ -61,7 +117,7 @@ void UDPServer::run()
         if (!useBatchReceive) {
             const int length = rcvfrom(fallbackSource, fallbackBuffer, BUF_SIZE);
             if (length > 0) {
-                handle(fallbackSource, fallbackBuffer, length);
+                enqueuePacket(fallbackSource, fallbackBuffer, length);
                 continue;
             }
             std::this_thread::sleep_for(std::chrono::microseconds(100));
@@ -75,8 +131,8 @@ void UDPServer::run()
                 SocketAddress source;
                 source.set_nip(sources[index].sin_addr.s_addr);
                 source.set_nport(sources[index].sin_port);
-                handle(source, buffers[index].data(),
-                       static_cast<int>(messages[index].msg_len));
+                enqueuePacket(source, buffers[index].data(),
+                              static_cast<int>(messages[index].msg_len));
                 messages[index].msg_hdr.msg_namelen = sizeof(sources[index]);
             }
             continue;
@@ -97,7 +153,7 @@ void UDPServer::run()
         do {
             buf_length  = rcvfrom(src_address, buf, BUF_SIZE);
             if(buf_length > 0) {
-                handle(src_address, buf, buf_length);
+                enqueuePacket(src_address, buf, buf_length);
             }
         } while(buf_length > 0);
         std::this_thread::sleep_for(std::chrono::microseconds(100));
