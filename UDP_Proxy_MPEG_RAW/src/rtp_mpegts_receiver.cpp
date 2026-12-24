@@ -224,6 +224,10 @@ void RtpMpegTsReceiver::pushRtpDatagram(const QByteArray &datagram)
     }
 
     const quint16 sequence = (static_cast<quint16>(bytes[2]) << 8) | bytes[3];
+    const quint32 timestamp = (static_cast<quint32>(bytes[4]) << 24)
+                              | (static_cast<quint32>(bytes[5]) << 16)
+                              | (static_cast<quint32>(bytes[6]) << 8)
+                              | bytes[7];
     {
         std::lock_guard lock(m_inputMutex);
         auto appendPayload = [this](QByteArray payload) {
@@ -248,6 +252,13 @@ void RtpMpegTsReceiver::pushRtpDatagram(const QByteArray &datagram)
             }
         };
         QByteArray payload(datagram.constData() + headerSize, payloadSize);
+
+        if (m_haveRtpTimestamp && timestamp < m_lastRtpTimestamp
+            && (m_lastRtpTimestamp - timestamp) > 90000) {
+            m_reopenRequested.store(true, std::memory_order_release);
+        }
+        m_haveRtpTimestamp = true;
+        m_lastRtpTimestamp = timestamp;
 
         if (!m_haveRtpSequence) {
             m_haveRtpSequence = true;
@@ -328,8 +339,11 @@ bool RtpMpegTsReceiver::openInput()
 bool RtpMpegTsReceiver::reopenInput()
 {
     m_decoders.clear();
-    if (m_formatContext)
+    if (m_formatContext) {
+        // avformat_close_input() must not own/free the custom AVIOContext.
+        m_formatContext->pb = nullptr;
         avformat_close_input(&m_formatContext);
+    }
     if (m_ioContext)
         avio_context_free(&m_ioContext);
     m_ioContext = nullptr;
@@ -341,6 +355,7 @@ bool RtpMpegTsReceiver::reopenInput()
         m_inputQueuedBytes = 0;
         m_rtpReorderQueue.clear();
         m_haveRtpSequence = false;
+        m_haveRtpTimestamp = false;
     }
     m_lastVideoPid.store(-1, std::memory_order_release);
     {

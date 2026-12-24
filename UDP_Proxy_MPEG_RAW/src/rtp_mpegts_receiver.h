@@ -67,6 +67,8 @@ private:
     std::vector<std::unique_ptr<Decoder>> m_decoders;
     bool m_haveRtpSequence = false;
     quint16 m_nextRtpSequence = 0;
+    bool m_haveRtpTimestamp = false;
+    quint32 m_lastRtpTimestamp = 0;
     std::map<quint16, QByteArray> m_rtpReorderQueue;
     std::atomic_bool m_inputDiscontinuity{false};
     std::atomic_bool m_reopenRequested{false};
