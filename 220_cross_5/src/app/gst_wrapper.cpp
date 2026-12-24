@@ -927,10 +927,22 @@ void GST_Wrapper::disableChan(int ch)
 
 void GST_Wrapper::proc_Switch_Channel(quint32 channel, quint8 en)
 {
-    const bool isTv = channel == CH_TRACKER_TV || channel == 0x00;
-    const bool isIr = channel == CH_TRACKER_IR || channel == 0x03;
+    // Legacy controllers use 0/3, while the external protocol uses the
+    // canonical 0x80/0x81 identifiers. Accept the documented 1/2 aliases
+    // as well; all forms must select the same encoder branch.
+    const bool isTv = channel == 0x00 || channel == 0x01
+                   || channel == CH_TRACKER_TV;
+    const bool isIr = channel == 0x02 || channel == 0x03
+                   || channel == 0x20 || channel == CH_TRACKER_IR;
     const int ch = isTv ? TV_CH : isIr ? IR_CH : -1;
-    if (ch < 0) return;
+    if (ch < 0) {
+        qWarning() << "[MPEG-TS] Ignoring unknown channel command:"
+                   << channel << "enable:" << en;
+        return;
+    }
+
+    qInfo() << "[MPEG-TS] Channel command: id=" << channel
+            << "enable=" << en << "selected=" << (ch == TV_CH ? "TV" : "TPV");
 
     if (en) {
 #ifdef NEW_PROTOCOL_ENABLED
@@ -954,8 +966,13 @@ void GST_Wrapper::proc_Switch_Channel(quint32 channel, quint8 en)
 #else
         const int previousChannel =
             m_mpegVideoChannel.exchange(ch, std::memory_order_relaxed);
-        if (previousChannel != ch && m_IsActive_MPEG_TS)
+        if (previousChannel != ch && (m_IsActive_MPEG_TS || m_mpegTsPipeline)) {
+            qInfo() << "[MPEG-TS] Legacy channel switch:"
+                    << (previousChannel == TV_CH ? "TV" : "TPV")
+                    << "->" << (ch == TV_CH ? "TV" : "TPV")
+                    << "(rebuilding selected branch)";
             restartMpegTsPipeline();
+        }
 #endif
 #ifndef NEW_PROTOCOL_ENABLED
         enableChan(ch);
@@ -1720,7 +1737,7 @@ void GST_Wrapper::releaseMpegTsBuffers()
 
 void GST_Wrapper::restartMpegTsPipeline()
 {
-    if (!m_IsActive_MPEG_TS) return;
+    if (!m_IsActive_MPEG_TS && !m_mpegTsPipeline) return;
 
     // BUG-R2-2 diag: видно, кто инициировал пересоздание encode и в каком
     // состоянии был watchdog до остановки (должен снова стартовать в run_GST_StreamMPEG_TS).
