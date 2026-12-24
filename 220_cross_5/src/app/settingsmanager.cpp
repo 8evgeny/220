@@ -711,7 +711,7 @@ void SettingsManager::loadSettings()
     // ================================================================
     // MPEG-TS SRT (включая FEC — только для SRT)
     // ================================================================
-    settings_store.mpeg_ts_use_srt           = settings.value("MPEG-TS.SRT.Use_SRT", true).toBool();
+    settings_store.mpeg_ts_use_srt           = settings.value("MPEG-TS.SRT.Use_SRT", false).toBool();
     // Latency выровнена с клиентом ISTOK CorsairTerminal (FFmpeg SRT listener latency=200000).
     // Расхождение latency caller/listener вызывает constant tlpktdrop и «зависание» потока.
     settings_store.mpeg_ts_srt_latency_ms    = settings.value("MPEG-TS.SRT.Latency_MS", 200).toInt();
