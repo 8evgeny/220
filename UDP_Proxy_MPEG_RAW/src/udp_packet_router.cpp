@@ -104,6 +104,9 @@ bool UdpPacketRouter::routeDatagram(const QByteArray &datagram)
     if (video && m_receiver) {
         m_receiver->pushRtpDatagram(datagram);
         ++m_forwardedVideoPackets;
+        if (m_forwardedVideoPackets == 1 || (m_forwardedVideoPackets % 1000) == 0) {
+            qInfo() << "Received RTP/MPEG-TS video packets:" << m_forwardedVideoPackets;
+        }
         return true;
     }
 

@@ -2087,6 +2087,9 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
                tvEn ? "Y" : "N", m_tvUseTestSrc ? "(test)" : "",
                irEn ? "Y" : "N", m_irUseTestSrc ? "(test)" : "",
                telEn ? "Y" : "N");
+    if (!useSrt)
+        g_printerr("MPEG-TS destination: %s:%d (RTP payload type 33)\n",
+                   clientIP.toLocal8Bit().constData(), portUDP);
     g_printerr("============================================================\n\n");
 
     // ─── Create pipeline ───────────────────────────────────────────
