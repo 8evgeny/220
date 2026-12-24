@@ -2165,6 +2165,7 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
     }
 
     // Tracker + probes
+#ifndef NEW_PROTOCOL_ENABLED
     if (!m_trackerThread) {
         m_trackerThread = new TrackerThread(&m_frameSlot, this);
         m_trackerThread->start();
@@ -2191,6 +2192,7 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
     TrackerCmd tcmd; tcmd.type = TrackerCmd::REINIT; tcmd.iniPath = m_iniPath;
     m_trackerThread->submitCmd(tcmd);
     enableChan(tvEn ? TV_CH : IR_CH);
+#endif
 
     // Camera watchdog probes (on encoder queues BEFORE mux — always see frames)
     m_tvLastFrameMs.store(QDateTime::currentMSecsSinceEpoch());
@@ -2392,16 +2394,20 @@ GstElement *GST_Wrapper::run_GST_TVStream(QString videoDevice, QString clientIP,
     if (!gst_element_link(queue2, trk_sink)) { gst_object_unref(ts); gst_object_unref(pipeline); return nullptr; }
     gst_object_unref(ts);
 
+#ifndef NEW_PROTOCOL_ENABLED
     GstPad *sp = gst_element_get_static_pad(trk_sink, "sink");
     if (sp) { gst_pad_add_probe(sp, GST_PAD_PROBE_TYPE_BUFFER, &trackerFrameProbe, this, nullptr); gst_object_unref(sp); }
+#endif
 
     GstPad *qp = gst_element_get_static_pad(queue, "src");
     if (qp) { gst_pad_add_probe(qp, GST_PAD_PROBE_TYPE_BUFFER, &tvFrameProbe, this, nullptr); gst_object_unref(qp); }
 
+#ifndef NEW_PROTOCOL_ENABLED
     if (!m_trackerThread) { m_trackerThread = new TrackerThread(&m_frameSlot, this); m_trackerThread->start(); }
     m_iniPath = (QCoreApplication::applicationDirPath() + "/tracking.ini").toStdString();
     TrackerCmd tc; tc.type = TrackerCmd::REINIT; tc.iniPath = m_iniPath; m_trackerThread->submitCmd(tc);
     m_activeTrackerChannel = TV_CH; m_trackerThread->setActiveChannel(TV_CH);
+#endif
 
     return pipeline;
 }
@@ -2472,8 +2478,10 @@ GstElement *GST_Wrapper::run_GST_IRStreamISP(QString videoDevice, QString client
     if (!gst_element_link_many(queue2,trk_convert,trk_caps,trk_sink,nullptr)) { gst_object_unref(ts); gst_object_unref(pipeline); return nullptr; }
     gst_object_unref(ts);
 
+#ifndef NEW_PROTOCOL_ENABLED
     GstPad *sp = gst_element_get_static_pad(trk_sink,"sink");
     if (sp) { gst_pad_add_probe(sp, (GstPadProbeType)(GST_PAD_PROBE_TYPE_BUFFER | GST_PAD_PROBE_TYPE_BUFFER_LIST),&trackerFrameProbe,this,nullptr); gst_object_unref(sp); }
+#endif
 
     GstPad *qp = gst_element_get_static_pad(queue,"src");
     if (qp) { gst_pad_add_probe(qp, (GstPadProbeType)(GST_PAD_PROBE_TYPE_BUFFER | GST_PAD_PROBE_TYPE_BUFFER_LIST),&irFrameProbe,this,nullptr); gst_object_unref(qp); }
