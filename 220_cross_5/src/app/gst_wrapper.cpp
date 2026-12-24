@@ -954,6 +954,31 @@ GstPadProbeReturn GST_Wrapper::mpegVideoSelectProbe(GstPad *pad,
     return padChannel == selected ? GST_PAD_PROBE_OK : GST_PAD_PROBE_DROP;
 }
 
+GstPadProbeReturn GST_Wrapper::trackerSegmentGuardProbe(GstPad *,
+                                                         GstPadProbeInfo *info,
+                                                         gpointer userData)
+{
+    auto *segmentSeen = static_cast<std::atomic_bool *>(userData);
+    const GstPadProbeType type = GST_PAD_PROBE_INFO_TYPE(info);
+
+    if (type & GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM) {
+        GstEvent *event = GST_PAD_PROBE_INFO_EVENT(info);
+        if (event && GST_EVENT_TYPE(event) == GST_EVENT_SEGMENT) {
+            const GstSegment *segment = nullptr;
+            gst_event_parse_segment(event, &segment);
+            if (segment && segment->format == GST_FORMAT_TIME)
+                segmentSeen->store(true, std::memory_order_relaxed);
+        }
+        return GST_PAD_PROBE_OK;
+    }
+
+    if ((type & GST_PAD_PROBE_TYPE_BUFFER)
+        && !segmentSeen->load(std::memory_order_relaxed)) {
+        return GST_PAD_PROBE_DROP;
+    }
+    return GST_PAD_PROBE_OK;
+}
+
 void GST_Wrapper::proc_getOutObject()
 {
     if (!m_trackerThread) return;
@@ -1867,6 +1892,8 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
 
     m_tvEnInPipeline = tvEn;
     m_irEnInPipeline = irEn;
+    m_tvTrackerSegmentSeen.store(false, std::memory_order_relaxed);
+    m_irTrackerSegmentSeen.store(false, std::memory_order_relaxed);
 
     if (!tvEn && !irEn && !telEn) { g_printerr("[MPEG-TS] Nothing enabled\n"); return nullptr; }
 
@@ -1966,7 +1993,7 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
                                   ) + tvEncoderInput +
                                   QString(
                                   // Tracker branch → fakesink (частота — trackerRate)
-                                  " tv_tee. ! queue leaky=2 max-size-buffers=1 max-size-bytes=0 max-size-time=0 !");
+                                  " tv_tee. ! queue name=tv_trk_queue leaky=2 max-size-buffers=1 max-size-bytes=0 max-size-time=0 !");
         appendPipe(tvSource + tvHead + trackerRate + QString(
                                   " videoconvert ! video/x-raw,format=RGB,width=%1,height=%2 !"
                                   " videoflip name=tv_flip_track method=%3 !"
@@ -2009,7 +2036,7 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
                                   " queue name=ir_enc_queue leaky=2 max-size-buffers=4 max-size-bytes=0 max-size-time=0 !"  // ← LEAKY! protects tee
                                   " mux.sink_257"
                                   // Tracker branch → fakesink (частота — trackerRate)
-                                  " ir_tee. ! queue leaky=2 max-size-buffers=1 max-size-bytes=0 max-size-time=0 !")
+                                  " ir_tee. ! queue name=ir_trk_queue leaky=2 max-size-buffers=1 max-size-bytes=0 max-size-time=0 !")
                                   .arg(cfg.ir_cam_target_fps)
                                   .arg(irFlip ? "rotate-180" : "none")
                                   .arg(encPlugin)
@@ -2081,6 +2108,29 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
             }
         }
         gst_object_unref(mux);
+    }
+
+    const struct {
+        const char *element;
+        std::atomic_bool *segmentSeen;
+    } trackerQueues[] = {
+        { "tv_trk_queue", &m_tvTrackerSegmentSeen },
+        { "ir_trk_queue", &m_irTrackerSegmentSeen },
+    };
+    for (const auto &trackerQueue : trackerQueues) {
+        if (GstElement *queue = gst_bin_get_by_name(GST_BIN(pipeline), trackerQueue.element)) {
+            if (GstPad *pad = gst_element_get_static_pad(queue, "src")) {
+                gst_pad_add_probe(
+                    pad,
+                    static_cast<GstPadProbeType>(GST_PAD_PROBE_TYPE_BUFFER
+                                                 | GST_PAD_PROBE_TYPE_EVENT_DOWNSTREAM),
+                    &GST_Wrapper::trackerSegmentGuardProbe,
+                    trackerQueue.segmentSeen,
+                    nullptr);
+                gst_object_unref(pad);
+            }
+            gst_object_unref(queue);
+        }
     }
 
     // Encoder settings. Набор свойств зависит от выбранного плагина:
