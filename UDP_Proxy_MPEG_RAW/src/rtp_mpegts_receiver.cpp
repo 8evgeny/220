@@ -63,6 +63,13 @@ struct RtpMpegTsReceiver::Decoder
     bool rgaUnavailable = false;
     SwsContext *swsContext = nullptr;
     quint64 decodedFrames = 0;
+    quint64 decodeWaitUs = 0;
+    quint64 transferUs = 0;
+    quint64 rgaUs = 0;
+    quint64 lumaCopyUs = 0;
+    quint64 swsUs = 0;
+    quint64 queuedFrames = 0;
+    quint64 replacedFrames = 0;
 
     ~Decoder()
     {
@@ -475,7 +482,11 @@ void RtpMpegTsReceiver::decodePacket(Decoder &decoder, const AVPacket *packet)
 void RtpMpegTsReceiver::drainDecoder(Decoder &decoder)
 {
     while (true) {
+        const auto receiveStarted = std::chrono::steady_clock::now();
         const int result = avcodec_receive_frame(decoder.codecContext, decoder.frame);
+        decoder.decodeWaitUs += static_cast<quint64>(
+            std::chrono::duration_cast<std::chrono::microseconds>(
+                std::chrono::steady_clock::now() - receiveStarted).count());
         if (result == AVERROR(EAGAIN) || result == AVERROR_EOF)
             return;
         if (result < 0) {
@@ -486,8 +497,17 @@ void RtpMpegTsReceiver::drainDecoder(Decoder &decoder)
         sendFrame(decoder, decoder.frame);
         ++decoder.decodedFrames;
         if ((decoder.decodedFrames % 25) == 0) {
-            qInfo() << "Decoded video frames:" << decoder.decodedFrames
-                    << "channel" << decoder.channelId;
+            const quint64 measuredFrames = decoder.decodedFrames;
+            qInfo() << "Timing channel" << decoder.channelId
+                    << "frames" << measuredFrames
+                    << "decode_receive_avg_us" << decoder.decodeWaitUs / measuredFrames
+                    << "transfer_avg_us"
+                    << (decoder.transferUs / measuredFrames)
+                    << "rga_avg_us" << (decoder.rgaUs / measuredFrames)
+                    << "luma_copy_avg_us" << (decoder.lumaCopyUs / measuredFrames)
+                    << "sws_avg_us" << (decoder.swsUs / measuredFrames)
+                    << "queued" << decoder.queuedFrames
+                    << "replaced" << decoder.replacedFrames;
         }
         av_frame_unref(decoder.frame);
     }
@@ -661,8 +681,12 @@ void RtpMpegTsReceiver::sendFrame(Decoder &decoder, const AVFrame *frame)
     if (frame->format == AV_PIX_FMT_DRM_PRIME) {
         if (frame->width == outputWidth && frame->height == outputHeight) {
             av_frame_unref(decoder.transferFrame);
+            const auto transferStarted = std::chrono::steady_clock::now();
             const int transferResult = av_hwframe_transfer_data(
                 decoder.transferFrame, frame, 0);
+            decoder.transferUs += static_cast<quint64>(
+                std::chrono::duration_cast<std::chrono::microseconds>(
+                    std::chrono::steady_clock::now() - transferStarted).count());
             if (transferResult < 0) {
                 qWarning().noquote()
                     << "Cannot transfer MPP frame to system memory:"
@@ -671,23 +695,34 @@ void RtpMpegTsReceiver::sendFrame(Decoder &decoder, const AVFrame *frame)
             }
             sourceFrame = decoder.transferFrame;
             copiedNv12Luma = sourceFrame->format == AV_PIX_FMT_NV12;
-        } else if (convertWithRga(decoder, frame)) {
-            sourceFrame = decoder.rgaFrame;
-            convertedByRga = true;
         } else {
-            av_frame_unref(decoder.transferFrame);
-            const int transferResult = av_hwframe_transfer_data(
-                decoder.transferFrame, frame, 0);
-            if (transferResult < 0) {
-                qWarning().noquote()
-                    << "Cannot transfer MPP frame to system memory:"
-                    << avErrorString(transferResult);
-                return;
+            const auto rgaStarted = std::chrono::steady_clock::now();
+            const bool converted = convertWithRga(decoder, frame);
+            decoder.rgaUs += static_cast<quint64>(
+                std::chrono::duration_cast<std::chrono::microseconds>(
+                    std::chrono::steady_clock::now() - rgaStarted).count());
+            if (converted) {
+                sourceFrame = decoder.rgaFrame;
+                convertedByRga = true;
+            } else {
+                av_frame_unref(decoder.transferFrame);
+                const auto transferStarted = std::chrono::steady_clock::now();
+                const int transferResult = av_hwframe_transfer_data(
+                    decoder.transferFrame, frame, 0);
+                decoder.transferUs += static_cast<quint64>(
+                    std::chrono::duration_cast<std::chrono::microseconds>(
+                        std::chrono::steady_clock::now() - transferStarted).count());
+                if (transferResult < 0) {
+                    qWarning().noquote()
+                        << "Cannot transfer MPP frame to system memory:"
+                        << avErrorString(transferResult);
+                    return;
+                }
+                sourceFrame = decoder.transferFrame;
+                copiedNv12Luma = sourceFrame->format == AV_PIX_FMT_NV12
+                                 && sourceFrame->width == outputWidth
+                                 && sourceFrame->height == outputHeight;
             }
-            sourceFrame = decoder.transferFrame;
-            copiedNv12Luma = sourceFrame->format == AV_PIX_FMT_NV12
-                             && sourceFrame->width == outputWidth
-                             && sourceFrame->height == outputHeight;
         }
     }
 
@@ -701,11 +736,15 @@ void RtpMpegTsReceiver::sendFrame(Decoder &decoder, const AVFrame *frame)
     QByteArray grayFrame(static_cast<qsizetype>(outputWidth) * outputHeight,
                          Qt::Uninitialized);
     if (convertedByRga || copiedNv12Luma) {
+        const auto copyStarted = std::chrono::steady_clock::now();
         for (int row = 0; row < outputHeight; ++row) {
             memcpy(grayFrame.data() + row * outputWidth,
                    sourceFrame->data[0] + row * sourceFrame->linesize[0],
                    outputWidth);
         }
+        decoder.lumaCopyUs += static_cast<quint64>(
+            std::chrono::duration_cast<std::chrono::microseconds>(
+                std::chrono::steady_clock::now() - copyStarted).count());
     } else {
         decoder.swsContext = sws_getCachedContext(
             decoder.swsContext,
@@ -722,10 +761,14 @@ void RtpMpegTsReceiver::sendFrame(Decoder &decoder, const AVFrame *frame)
             reinterpret_cast<uint8_t *>(grayFrame.data()), nullptr, nullptr, nullptr
         };
         int destinationLinesize[4] = {outputWidth, 0, 0, 0};
+        const auto swsStarted = std::chrono::steady_clock::now();
         const int rows = sws_scale(decoder.swsContext,
                                    sourceFrame->data, sourceFrame->linesize,
                                    0, sourceFrame->height,
                                    destination, destinationLinesize);
+        decoder.swsUs += static_cast<quint64>(
+            std::chrono::duration_cast<std::chrono::microseconds>(
+                std::chrono::steady_clock::now() - swsStarted).count());
         if (rows != outputHeight) {
             qWarning() << "Incomplete grayscale frame conversion:" << rows
                        << "/" << outputHeight;
@@ -737,17 +780,22 @@ void RtpMpegTsReceiver::sendFrame(Decoder &decoder, const AVFrame *frame)
         std::lock_guard lock(m_outputMutex);
         if (m_outputStop)
             return;
+        if (m_outputReady)
+            ++decoder.replacedFrames;
         m_pendingFrame = std::move(grayFrame);
         m_pendingWidth = outputWidth;
         m_pendingHeight = outputHeight;
         m_pendingChannel = decoder.channelId;
         m_outputReady = true;
+        ++decoder.queuedFrames;
     }
     m_outputCondition.notify_one();
 }
 
 void RtpMpegTsReceiver::outputLoop()
 {
+    quint64 sentFrames = 0;
+    quint64 sendUs = 0;
     while (true) {
         QByteArray frame;
         int width = 0;
@@ -768,7 +816,17 @@ void RtpMpegTsReceiver::outputLoop()
             m_outputReady = false;
         }
 
-        if (!m_sender.sendGrayFrame(channel, width, height, frame)) {
+        const auto sendStarted = std::chrono::steady_clock::now();
+        const bool sent = m_sender.sendGrayFrame(channel, width, height, frame);
+        sendUs += static_cast<quint64>(
+            std::chrono::duration_cast<std::chrono::microseconds>(
+                std::chrono::steady_clock::now() - sendStarted).count());
+        ++sentFrames;
+        if ((sentFrames % 25) == 0) {
+            qInfo() << "Timing RAW output frames" << sentFrames
+                    << "send_frame_avg_us" << sendUs / sentFrames;
+        }
+        if (!sent) {
             qWarning() << "Cannot send converted RAW frame for channel" << channel;
         }
     }
