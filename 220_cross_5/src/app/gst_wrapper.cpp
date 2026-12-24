@@ -1993,7 +1993,7 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
                                   " %4 name=tv_enc ! %5 !"
                                   " %6 !"
                                   " queue name=tv_enc_queue leaky=2 max-size-buffers=4 max-size-bytes=0 max-size-time=0 !"
-                                  " valve name=tv_mpeg_valve drop=%7 !"
+                                  " valve name=tv_mpeg_valve drop=%7 drop-mode=transform-to-gap !"
                                   " mux.sink_256");
         tvEncoderInput = tvEncoderInput
                              .arg(encRawFmt)
@@ -2051,7 +2051,7 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
                                   " %3 name=ir_enc ! %4 !"
                                   " %5 !"
                                   " queue name=ir_enc_queue leaky=2 max-size-buffers=4 max-size-bytes=0 max-size-time=0 !"  // ← LEAKY! protects tee
-                                  " valve name=ir_mpeg_valve drop=%7 !"
+                                  " valve name=ir_mpeg_valve drop=%7 drop-mode=transform-to-gap !"
                                   " mux.sink_257"
                                   // Tracker branch → fakesink (частота — trackerRate)
                                   " ir_tee. ! queue name=ir_trk_queue leaky=2 max-size-buffers=1 max-size-bytes=0 max-size-time=0 !")
