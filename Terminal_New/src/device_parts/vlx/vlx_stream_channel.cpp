@@ -248,6 +248,17 @@ void VlxStreamChannel::selected()
     m_fc = 0;
     m_i->selected = true;
     auto s = m_i->stream.toStrongRef();
+    if (s == nullptr) {
+        if (auto idmx = m_i->idmx.toStrongRef();
+            idmx != nullptr
+            && idmx->state() == Vlx::Av::InputDemuxer::State::Receiving) {
+            const int pid = name() == CHANNEL_NAME_VLX_STREAM_1
+                                ? VlxSettings::i().vstream1Pid()
+                                : VlxSettings::i().vstream2Pid();
+            m_i->stream = idmx->getStreamByPid(pid);
+            s = m_i->stream.toStrongRef();
+        }
+    }
     if (s != nullptr)
         s->setEnabled(true);
 }

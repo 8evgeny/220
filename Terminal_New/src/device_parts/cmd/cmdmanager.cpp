@@ -99,7 +99,16 @@ void CmdManager::select_channel(const uint32_t & id)
     Cmd cmd(CH_ENABLE, 0);
     cmd.append_data(uint8_t(id));
     cmd.append_data(uint8_t(1));
+#ifdef NEW_PROTOCOL_ENABLED
+    std::array<uint8_t, 512> commandData{};
+    const uint32_t packetLength = cmd.to_buffer(commandData.data());
+    if (packetLength < 8 || packetLength > commandData.size()
+        || !ethController->send_cmd(commandData.data(), static_cast<int>(packetLength))) {
+        qWarning(logCmdManager()) << "Failed to send legacy channel-select command";
+    }
+#else
     request(cmd);
+#endif
 }
 void CmdManager::agc_switch(const uint32_t & channel_id, const bool & onoff)
 {

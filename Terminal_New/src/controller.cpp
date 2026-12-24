@@ -380,10 +380,7 @@ void Controller::select_channel(const uint32_t & channel_id)
             }
             //**********************************
             _channel->selected();
-            if (_channel->id() != CHANNEL_ID_VLX_STREAM_1
-                && _channel->id() != CHANNEL_ID_VLX_STREAM_2) {
-                _cmdManager->select_channel(_channel->id());
-            }
+            _cmdManager->select_channel(_channel->id());
 
             emit channelChanged(channelId());
         }
