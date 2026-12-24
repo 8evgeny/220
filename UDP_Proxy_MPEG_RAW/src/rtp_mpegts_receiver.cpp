@@ -515,8 +515,9 @@ bool RtpMpegTsReceiver::receivePackets()
         if (m_reopenRequested.exchange(false, std::memory_order_acq_rel)
             && !reopenInput()) {
             qWarning() << "MPEG-TS input reopen failed after channel change";
-            receivedSuccessfully = false;
-            break;
+            m_reopenRequested.store(true, std::memory_order_release);
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+            continue;
         }
 
         const int result = av_read_frame(m_formatContext, packet);
@@ -524,8 +525,9 @@ bool RtpMpegTsReceiver::receivePackets()
             if (m_stopRequested && m_stopRequested->load(std::memory_order_relaxed))
                 break;
             qWarning().noquote() << "RTP/MPEG-TS read failed:" << avErrorString(result);
-            receivedSuccessfully = false;
-            break;
+            m_reopenRequested.store(true, std::memory_order_release);
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+            continue;
         }
 
         const AVStream *stream =

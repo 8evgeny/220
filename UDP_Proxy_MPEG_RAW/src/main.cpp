@@ -51,14 +51,9 @@ int main(int argc, char *argv[])
     std::unique_ptr<RtpMpegTsReceiver> receiver;
     int receiverResult = 0;
     std::thread receiverThread;
-    if (config.convertVideoToRaw) {
+    if (config.convertVideoToRaw)
         receiver = std::make_unique<RtpMpegTsReceiver>(
             sender, &stopRequested, config.rawChannel);
-        receiverThread = std::thread([&receiver, &receiverResult] {
-            receiverResult = receiver->run();
-            stopRequested.store(true, std::memory_order_relaxed);
-        });
-    }
 
     UdpPacketRouter router(config.inputPort, config.outputAddress, config.outputPort,
                            receiver.get(), stopRequested);
@@ -67,6 +62,12 @@ int main(int argc, char *argv[])
         if (receiverThread.joinable())
             receiverThread.join();
         return 1;
+    }
+    if (receiver) {
+        receiverThread = std::thread([&receiver, &receiverResult] {
+            receiverResult = receiver->run();
+            stopRequested.store(true, std::memory_order_relaxed);
+        });
     }
     router.run();
     stopRequested.store(true, std::memory_order_relaxed);
