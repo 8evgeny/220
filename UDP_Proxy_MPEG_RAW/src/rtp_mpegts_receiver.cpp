@@ -209,6 +209,20 @@ void RtpMpegTsReceiver::pushRtpDatagram(const QByteArray &datagram)
         return;
     }
 
+    for (qsizetype offset = 0; offset < payloadSize; offset += 188) {
+        const auto *ts = reinterpret_cast<const uint8_t *>(
+            datagram.constData() + headerSize + offset);
+        const int pid = ((ts[1] & 0x1F) << 8) | ts[2];
+        if (pid == 256 || pid == 257) {
+            const int previousPid =
+                m_lastVideoPid.exchange(pid, std::memory_order_acq_rel);
+            if (previousPid >= 0 && previousPid != pid) {
+                qInfo() << "MPEG video PID changed:" << previousPid << "->" << pid;
+                m_reopenRequested.store(true, std::memory_order_release);
+            }
+        }
+    }
+
     const quint16 sequence = (static_cast<quint16>(bytes[2]) << 8) | bytes[3];
     {
         std::lock_guard lock(m_inputMutex);
@@ -328,6 +342,7 @@ bool RtpMpegTsReceiver::reopenInput()
         m_rtpReorderQueue.clear();
         m_haveRtpSequence = false;
     }
+    m_lastVideoPid.store(-1, std::memory_order_release);
     {
         std::lock_guard lock(m_outputMutex);
         m_outputReady = false;
