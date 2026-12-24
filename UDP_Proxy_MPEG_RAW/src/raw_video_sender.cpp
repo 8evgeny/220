@@ -107,6 +107,10 @@ bool RawVideoSender::sendDatagram(const QByteArray &datagram)
 bool RawVideoSender::sendGrayFrame(const quint16 channelId, const int width, const int height,
                                    const QByteArray &grayFrame)
 {
+    ++m_timedFrames;
+    const quint64 frameNumber = m_timedFrames;
+    quint64 sendmmsgUs = 0;
+    quint64 burstSleepUs = 0;
     const qint64 frameSize = static_cast<qint64>(width) * height;
     if (width <= 0 || height <= 0 || width > 65535 || height > 65535
         || frameSize != grayFrame.size() || frameSize % VIDEO_FRAGMENT_SIZE != 0) {
@@ -165,8 +169,12 @@ bool RawVideoSender::sendGrayFrame(const quint16 channelId, const int width, con
             messages[static_cast<size_t>(index)].msg_hdr.msg_iovlen = 1;
         }
 
+        const auto sendStarted = std::chrono::steady_clock::now();
         int sent = static_cast<int>(
             ::sendmmsg(socketDescriptor, messages.data(), burstCount, 0));
+        sendmmsgUs += static_cast<quint64>(
+            std::chrono::duration_cast<std::chrono::microseconds>(
+                std::chrono::steady_clock::now() - sendStarted).count());
         if (sent < 0)
             sent = 0;
         for (int index = sent; index < burstCount; ++index) {
@@ -190,9 +198,20 @@ bool RawVideoSender::sendGrayFrame(const quint16 channelId, const int width, con
 #endif
         if (m_burstDelayUs != 0 && fragment % VIDEO_BURST_SIZE == 0
             && fragment < fragmentCount) {
+            const auto sleepStarted = std::chrono::steady_clock::now();
             std::this_thread::sleep_for(std::chrono::microseconds(m_burstDelayUs));
+            burstSleepUs += static_cast<quint64>(
+                std::chrono::duration_cast<std::chrono::microseconds>(
+                    std::chrono::steady_clock::now() - sleepStarted).count());
         }
     }
 
+    m_sendmmsgUs += sendmmsgUs;
+    m_burstSleepUs += burstSleepUs;
+    if ((frameNumber % 25) == 0) {
+        qInfo() << "Timing RAW sender frames" << frameNumber
+                << "sendmmsg_avg_us" << m_sendmmsgUs / frameNumber
+                << "burst_sleep_avg_us" << m_burstSleepUs / frameNumber;
+    }
     return true;
 }

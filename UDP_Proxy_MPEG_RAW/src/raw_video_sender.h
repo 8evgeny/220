@@ -4,6 +4,7 @@
 #include <QByteArray>
 #include <QHostAddress>
 #include <QtGlobal>
+#include <cstdint>
 
 class RawVideoSender
 {
@@ -20,6 +21,9 @@ private:
     quint16 m_port;
     quint32 m_burstDelayUs;
     quint16 m_frameNumber = 0;
+    quint64 m_timedFrames = 0;
+    quint64 m_sendmmsgUs = 0;
+    quint64 m_burstSleepUs = 0;
 };
 
 #endif // RAW_VIDEO_SENDER_H

@@ -232,6 +232,7 @@ void GoenServer::handle(const SocketAddress &, const void * data, const int & da
         id = readLe16(bytes + 10);
         fragments = static_cast<int>(frameSize / UDP_VID_DATA_LEN);
         fragment = -1;
+        m_rawFrameStarted = std::chrono::steady_clock::now();
 
         frame_flag = true;
 
@@ -254,6 +255,7 @@ void GoenServer::handle(const SocketAddress &, const void * data, const int & da
         if (fragmentNumber != fragment + 1)
         {
             frame_flag = false;
+            ++m_rawDroppedFrames;
             return;
         }
         fragment = fragmentNumber;
@@ -279,11 +281,21 @@ void GoenServer::handle(const SocketAddress &, const void * data, const int & da
             frame = tmp;
             frame_ready = true;
             frame_mutex.unlock();
-            if ((frame_num % 25) == 0) {
+            ++m_rawFramesAssembled;
+            m_rawAssemblyUs += static_cast<uint64_t>(
+                std::chrono::duration_cast<std::chrono::microseconds>(
+                    std::chrono::steady_clock::now() - m_rawFrameStarted).count());
+            m_rawFragments += static_cast<uint64_t>(fragments);
+            if ((m_rawFramesAssembled % 25) == 0) {
                 qCInfo(logGoenServer) << "RAW frames assembled:"
                                       << frame_w << "x" << frame_h
                                       << "channel" << frame_id
-                                      << "number" << frame_num;
+                                      << "number" << frame_num
+                                      << "count" << m_rawFramesAssembled
+                                      << "assembly_avg_us"
+                                      << (m_rawAssemblyUs / m_rawFramesAssembled)
+                                      << "fragments" << m_rawFragments
+                                      << "dropped" << m_rawDroppedFrames;
             }
             frame_flag = false;
         }

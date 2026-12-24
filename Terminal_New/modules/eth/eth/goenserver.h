@@ -7,6 +7,8 @@
 #include <thread>
 #include <vector>
 #include <atomic>
+#include <chrono>
+#include <cstdint>
 
 class UDPClient;
 
@@ -59,6 +61,11 @@ private:
     std::thread m_mirrorThread;
     std::atomic_bool m_mirrorEnabled{false};
     bool m_mirrorStop = false;
+    std::chrono::steady_clock::time_point m_rawFrameStarted;
+    uint64_t m_rawFramesAssembled = 0;
+    uint64_t m_rawAssemblyUs = 0;
+    uint64_t m_rawFragments = 0;
+    uint64_t m_rawDroppedFrames = 0;
 };
 
 #endif // GOENSERVER_H
