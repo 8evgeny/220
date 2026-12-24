@@ -1313,8 +1313,11 @@ bool GST_Wrapper::serviceIspCtrl(const char* s_action)
     // sudo/service и не задерживаем worker-поток на завершении процесса.
     if (isStop) {
         const IspUnitState pre = readIspUnitState();
-        if (pre.ok && pre.sub == QLatin1String("dead") && ispProcessesRunning() == 1) {
-            g_printerr("[ISP] stop: already dead, no ISP processes — nothing to wait\n");
+        const bool stoppedState = pre.sub == QLatin1String("dead")
+                                  || pre.sub == QLatin1String("failed");
+        if (pre.ok && stoppedState && ispProcessesRunning() == 1) {
+            g_printerr("[ISP] stop: already %s, no ISP processes — nothing to wait\n",
+                       pre.sub.toLatin1().constData());
             return true;
         }
     }
@@ -1345,11 +1348,14 @@ bool GST_Wrapper::serviceIspCtrl(const char* s_action)
 
         for (int waited = 0; waited <= STOP_TIMEOUT_MS; waited += POLL_MS) {
             const IspUnitState st = readIspUnitState();
-            const bool dead = st.ok && st.sub == QLatin1String("dead");
-            const int procs = dead ? ispProcessesRunning() : -1;
-            if (dead && procs == 1) {
-                g_printerr("[ISP] stop OK: SubState=dead, no ISP processes "
+            const bool stopped = st.ok
+                                 && (st.sub == QLatin1String("dead")
+                                     || st.sub == QLatin1String("failed"));
+            const int procs = stopped ? ispProcessesRunning() : -1;
+            if (stopped && procs == 1) {
+                g_printerr("[ISP] stop OK: SubState=%s, no ISP processes "
                            "(node %s %s — informational only)\n",
+                           st.sub.toLatin1().constData(),
                            dev.constData(),
                            access(dev.constData(), R_OK | W_OK) == 0 ? "present" : "absent");
                 return true;
