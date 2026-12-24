@@ -1,25 +1,37 @@
-13:11:24: Starting /home/khadas/QtProg/220/UDP_Proxy_MPEG_RAW/build/UDP_Proxy...
-Listening for UDP packets on port 52516 and forwarding output to QHostAddress("169.254.0.7") : 52516
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
+[hevc @ 0x7f98006850] PPS id out of range: 0
+[hevc @ 0x7f98006850] Error parsing NAL unit #0.
 Receiving RTP/MPEG-TS on the configured UDP input
 Using Rockchip MPP HEVC decoder for video stream PID 256
 Video stream PID 256 codec hevc_rkmpp -> raw channel 4
 Using Rockchip MPP HEVC decoder for video stream PID 257
-Timing channel 4 frames 25 decode_receive_avg_us 154 transfer_avg_us 3109 rga_avg_us 0 luma_copy_avg_us 389 sws_avg_us 0 queued 25 replaced 18
-Timing RAW sender frames 25 sendmmsg_avg_us 2288 burst_sleep_avg_us 32402
-Timing RAW output frames 25 send_frame_avg_us 35394
-Timing channel 4 frames 50 decode_receive_avg_us 92 transfer_avg_us 6501 rga_avg_us 0 luma_copy_avg_us 556 sws_avg_us 0 queued 50 replaced 18
-Timing RAW sender frames 50 sendmmsg_avg_us 3704 burst_sleep_avg_us 33162
-Timing RAW output frames 50 send_frame_avg_us 37612
-Timing channel 4 frames 75 decode_receive_avg_us 72 transfer_avg_us 8215 rga_avg_us 0 luma_copy_avg_us 629 sws_avg_us 0 queued 75 replaced 18
-Timing RAW sender frames 75 sendmmsg_avg_us 4603 burst_sleep_avg_us 33138
-Timing RAW output frames 75 send_frame_avg_us 38548
-Timing channel 4 frames 100 decode_receive_avg_us 61 transfer_avg_us 8347 rga_avg_us 0 luma_copy_avg_us 652 sws_avg_us 0 queued 100 replaced 18
-Timing RAW sender frames 100 sendmmsg_avg_us 5037 burst_sleep_avg_us 33097
-Timing RAW output frames 100 send_frame_avg_us 38938
-Timing channel 4 frames 125 decode_receive_avg_us 54 transfer_avg_us 7718 rga_avg_us 0 luma_copy_avg_us 647 sws_avg_us 0 queued 125 replaced 18
+Timing channel 4 frames 25 decode_receive_avg_us 144 transfer_avg_us 4637 rga_avg_us 0 luma_copy_avg_us 578 sws_avg_us 0 fps 24.7602 queued 25 replaced 11
+Timing RAW sender frames 25 sendmmsg_avg_us 2432 burst_sleep_avg_us 32384
+Timing RAW output frames 25 send_frame_avg_us 35581 fps 12.355
+Timing channel 4 frames 50 decode_receive_avg_us 83 transfer_avg_us 4795 rga_avg_us 0 luma_copy_avg_us 603 sws_avg_us 0 fps 15.6549 queued 50 replaced 11
+Timing RAW sender frames 50 sendmmsg_avg_us 2153 burst_sleep_avg_us 32311
+Timing RAW output frames 50 send_frame_avg_us 35194 fps 12.3919
+Timing channel 4 frames 75 decode_receive_avg_us 63 transfer_avg_us 4853 rga_avg_us 0 luma_copy_avg_us 612 sws_avg_us 0 fps 14.4241 queued 75 replaced 11
+Timing RAW sender frames 75 sendmmsg_avg_us 4006 burst_sleep_avg_us 32625
+Timing RAW output frames 75 send_frame_avg_us 37416 fps 12.0889
+Timing channel 4 frames 100 decode_receive_avg_us 52 transfer_avg_us 4862 rga_avg_us 0 luma_copy_avg_us 614 sws_avg_us 0 fps 13.5918 queued 100 replaced 11
+Timing RAW sender frames 100 sendmmsg_avg_us 5947 burst_sleep_avg_us 32898
+Timing RAW output frames 100 send_frame_avg_us 39684 fps 12.1163
+Timing channel 4 frames 125 decode_receive_avg_us 46 transfer_avg_us 4867 rga_avg_us 0 luma_copy_avg_us 615 sws_avg_us 0 fps 13.3686 queued 125 replaced 11
+Timing RAW sender frames 125 sendmmsg_avg_us 7100 burst_sleep_avg_us 33068
+Timing RAW output frames 125 send_frame_avg_us 41038 fps 12.0468
+Timing channel 4 frames 150 decode_receive_avg_us 41 transfer_avg_us 4874 rga_avg_us 0 luma_copy_avg_us 617 sws_avg_us 0 fps 13.0012 queued 150 replaced 11
+Timing RAW sender frames 150 sendmmsg_avg_us 7126 burst_sleep_avg_us 33067
+Timing RAW output frames 150 send_frame_avg_us 41053 fps 12.1169
+Timing channel 4 frames 175 decode_receive_avg_us 38 transfer_avg_us 4876 rga_avg_us 0 luma_copy_avg_us 617 sws_avg_us 0 fps 12.9459 queued 175 replaced 11
+Timing RAW sender frames 175 sendmmsg_avg_us 7048 burst_sleep_avg_us 33050
+Timing RAW output frames 175 send_frame_avg_us 40952 fps 12.054
+[mpegts @ 0x7f98000b70] Packet corrupt (stream = 0, dts = NOPTS).
+Timing channel 4 frames 200 decode_receive_avg_us 37 transfer_avg_us 5040 rga_avg_us 0 luma_copy_avg_us 622 sws_avg_us 0 fps 12.7565 queued 200 replaced 11
+[mpegts @ 0x7f98000b70] Packet corrupt (stream = 0, dts = NOPTS).
+Timing RAW sender frames 200 sendmmsg_avg_us 6829 burst_sleep_avg_us 33047
+Timing RAW output frames 200 send_frame_avg_us 40725 fps 12.0891
+Timing channel 4 frames 225 decode_receive_avg_us 36 transfer_avg_us 5793 rga_avg_us 0 luma_copy_avg_us 640 sws_avg_us 0 fps 12.6935 queued 225 replaced 11
+Timing RAW sender frames 225 sendmmsg_avg_us 6463 burst_sleep_avg_us 32988
+Timing RAW output frames 225 send_frame_avg_us 40287 fps 12.0491
+Timing channel 4 frames 250 decode_receive_avg_us 35 transfer_avg_us 5802 rga_avg_us 0 luma_copy_avg_us 641 sws_avg_us 0 fps 12.5617 queued 250 replaced 11
+Timing RAW sender frames 250 sendmmsg_avg_us 6677 burst_sleep_avg_us 33022
