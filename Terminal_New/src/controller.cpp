@@ -1117,8 +1117,8 @@ void Controller::sl_updateFrame()
         m_frm_size = _painter->frameSize();
         _img_ready = true;
         _img_mutex.unlock();
-//        qInfo(logController(), "sl_updateFrame: image ready %i x %i",
-//              m_rdy_img->width(), m_rdy_img->height());
+        qInfo(logController(), "sl_updateFrame: image ready %i x %i",
+              m_rdy_img->width(), m_rdy_img->height());
         emit image_ready();
     }
 }
@@ -1572,8 +1572,8 @@ void Controller::rcv_frame()
     {
         AbstractChannel *frameChannel = _channel;
         if (rawFrame) {
-//            qInfo(logController(), "rcv_frame: RAW frame %i x %i, channel %i",
-//                  img_w, img_h, img_id);
+            qInfo(logController(), "rcv_frame: RAW frame %i x %i, channel %i",
+                  img_w, img_h, img_id);
             frameChannel = channel(static_cast<uint32_t>(img_id));
             if (!frameChannel) {
                 qWarning(logController(), "rcv_frame: Unknown RAW channel ID[%i]", img_id);

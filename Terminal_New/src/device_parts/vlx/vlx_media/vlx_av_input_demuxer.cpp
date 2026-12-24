@@ -214,7 +214,7 @@ public:
 
     void init()
     {
-        // _log << "Opening input..." << QThread::currentThread()->objectName();
+        _log << "Opening input..." << QThread::currentThread()->objectName();
 
         set(State::Initializing);
 
@@ -230,7 +230,7 @@ public:
 
             if (now_sec != sec) {
                 sec = now_sec;
-                // _log << "Opening input..." << QString("%1/%2").arg(sec).arg(tmo_sec) << QThread::currentThread()->objectName();
+                _log << "Opening input..." << QString("%1/%2").arg(sec).arg(tmo_sec) << QThread::currentThread()->objectName();
             }
 
             if (et.elapsed() > (tmo_sec * 1000)) {
@@ -240,10 +240,10 @@ public:
             }
         }
 
-        // _log << "Input opened:" << QThread::currentThread()->objectName();
+        _log << "Input opened:" << QThread::currentThread()->objectName();
 
         auto sn = m_formatCtx->nb_streams;
-        // _log << "Number of streams:" << sn;
+        _log << "Number of streams:" << sn;
         QMutexLocker _l(&m_mtx);
         for (decltype(sn) i = 0; i < sn; i++) {
             auto st = m_formatCtx->streams[i];
@@ -256,7 +256,7 @@ public:
             } else {
                 typeStr = "?";
             }
-            // _log << "idx:" << st->index << "PID:" << st->id << "type:" << typeStr;
+            _log << "idx:" << st->index << "PID:" << st->id << "type:" << typeStr;
         }
         _l.unlock();
         set(State::Receiving);
@@ -272,14 +272,14 @@ public:
             d->deinit();
         m_dataMgr.clear();
 
-        // _log << "Stopping..." << m_thread.objectName();
+        _log << "Stopping..." << m_thread.objectName();
         if (m_thread.isRunning()) {
             m_thread.requestInterruption();
             m_thread.quit();
             if (!m_thread.wait(4000))
                 m_thread.terminate();
         }
-        // _log << "Stopped:" << m_thread.objectName();
+        _log << "Stopped:" << m_thread.objectName();
 
         deinit();
     }
@@ -300,7 +300,7 @@ public:
             }
             avformat_close_input(&m_formatCtx);
             m_formatCtx = nullptr;
-            // _log << "Input closed:" << m_thread.objectName();
+            _log << "Input closed:" << m_thread.objectName();
         }
         if (!skipStateChanging)
             set(State::NotInitialized);
@@ -313,21 +313,17 @@ public:
             pkt = av_packet_alloc();
             m_ic.restart(500);
             if (auto ret = av_read_frame(m_formatCtx, pkt); ret < 0) {
-                const bool timedOut = ret == AVERROR_EXIT && m_ic.timeout;
-
-                if (timedOut && m_ic.timeout_cntr < 16) {
-                    av_packet_free(&pkt);
-                    pkt = nullptr;
-                    continue;
-                }
+                setError("av_read_frame err: " + avErrStr(ret));
 
                 if (ret == AVERROR_EXIT || ret == AVERROR(EIO)) {
-                    setError("av_read_frame err: " + avErrStr(ret));
-                    // _log << "trying to restart.." << QThread::currentThread();
+                    _log << "trying to restart.." << QThread::currentThread();
                     m_thread.requestInterruption();
                     QMetaObject::invokeMethod(m_idmx, [this]{restartAll();});
-                } else {
-                    setError("av_read_frame err: " + avErrStr(ret));
+                }
+
+                if (m_ic.timeout_cntr == 16) { // примерно 8 сек
+                    _log << "trying to restart.." << QThread::currentThread();
+                    QMetaObject::invokeMethod(m_idmx, [this]{restartAll();});
                 }
 
                 break;
@@ -361,7 +357,7 @@ public:
 
     void restartAll()
     {
-        // _log << "restarting..." << QThread::currentThread();
+        _log << "restarting..." << QThread::currentThread();
         stopThread();
         startThread();
     }
@@ -507,7 +503,7 @@ protected:
         f.write(sdp_content.toLatin1());
         f.close();
 
-        // _log << "tmp sdp file: " << f.fileName();
+        _log << "tmp sdp file: " << f.fileName();
 
         AVDictionary* opts = nullptr;
         QScopeGuard g([&opts]{av_dict_free(&opts);});
@@ -583,7 +579,7 @@ protected:
         f.write(sdp_content.toLatin1());
         f.close();
 
-        // _log << "tmp sdp file: " << f.fileName();
+        _log << "tmp sdp file: " << f.fileName();
 
         AVDictionary* opts = nullptr;
         QScopeGuard g([&opts]{av_dict_free(&opts);});
@@ -617,7 +613,7 @@ protected:
         // 1. Формируем SRT URL вместо создания SDP-файла.
 
         QString srtUrl = QString("srt://0.0.0.0:%1?mode=listener&latency=200000&tlpktdrop=1").arg(port());
-        // _log << "SRT URL: " << srtUrl;
+        _log << "SRT URL: " << srtUrl;
 
         // 2. Настраиваем опции.
         AVDictionary* opts = nullptr;

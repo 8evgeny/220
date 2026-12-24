@@ -199,7 +199,7 @@ void VlxStreamChannel::onInputDemuxerStateChanged()
 
     auto idmx = m_i->idmx.toStrongRef();
 
-//    qDebug() << show_name()<< "Input demuxer state changed:" << idmx->state();
+    qDebug() << show_name()<< "Input demuxer state changed:" << idmx->state();
 
     if (idmx->state() == Vlx::Av::InputDemuxer::State::Receiving) {
         qDebug() << show_name() << "Streams available:" << idmx->streamsAvailable();
