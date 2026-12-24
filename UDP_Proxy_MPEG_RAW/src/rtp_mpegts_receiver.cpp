@@ -253,8 +253,17 @@ void RtpMpegTsReceiver::pushRtpDatagram(const QByteArray &datagram)
         };
         QByteArray payload(datagram.constData() + headerSize, payloadSize);
 
-        if (m_haveRtpTimestamp && timestamp < m_lastRtpTimestamp
-            && (m_lastRtpTimestamp - timestamp) > 90000) {
+        const bool timestampReset =
+            m_haveRtpTimestamp && timestamp < m_lastRtpTimestamp
+            && (m_lastRtpTimestamp - timestamp) > 90000;
+        if (timestampReset) {
+            // The sender restarts RTP sequence numbering when the MPEG
+            // pipeline is recreated after a channel switch. Forget the old
+            // reorder window before applying sequence checks, otherwise every
+            // packet of the new stream is classified as late/duplicate.
+            m_rtpReorderQueue.clear();
+            m_haveRtpSequence = false;
+            m_inputDiscontinuity.store(true, std::memory_order_release);
             m_reopenRequested.store(true, std::memory_order_release);
         }
         m_haveRtpTimestamp = true;
