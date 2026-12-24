@@ -1,406 +1,67 @@
-16:45:15: Starting /home/khadas/QtProg/220/UDP_Proxy_MPEG_RAW/build/UDP_Proxy...
+11:04:22: Starting /home/khadas/QtProg/220/UDP_Proxy_MPEG_RAW/build/UDP_Proxy...
 Listening for UDP packets on port 52516 and forwarding output to QHostAddress("169.254.0.7") : 52516
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
-[mpegts @ 0x7f7c000b70] PES packet size mismatch
-[mpegts @ 0x7f7c000b70] Packet corrupt (stream = 0, dts = 324000000).
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
-[mpegts @ 0x7f7c000b70] PES packet size mismatch
-[mpegts @ 0x7f7c000b70] Packet corrupt (stream = 1, dts = 324023999).
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] PPS id out of range: 0
-[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
+[hevc @ 0x7f94006850] PPS id out of range: 0
+[hevc @ 0x7f94006850] PPS id out of range: 0
+[hevc @ 0x7f94006850] Error parsing NAL unit #0.
+[hevc @ 0x7f94006850] PPS id out of range: 0
+[hevc @ 0x7f94006850] PPS id out of range: 0
+[hevc @ 0x7f94006850] Error parsing NAL unit #0.
+[hevc @ 0x7f94006850] PPS id out of range: 0
+[hevc @ 0x7f94006850] PPS id out of range: 0
+[hevc @ 0x7f94006850] Error parsing NAL unit #0.
+[hevc @ 0x7f94005db0] PPS id out of range: 0
+[hevc @ 0x7f94005db0] PPS id out of range: 0
+[hevc @ 0x7f94005db0] Error parsing NAL unit #0.
+[hevc @ 0x7f94006850] PPS id out of range: 0
+[hevc @ 0x7f94006850] PPS id out of range: 0
+[hevc @ 0x7f94006850] Error parsing NAL unit #0.
 Receiving RTP/MPEG-TS on the configured UDP input
 Using Rockchip MPP HEVC decoder for video stream PID 256
 Video stream PID 256 codec hevc_rkmpp -> raw channel 4
 Using Rockchip MPP HEVC decoder for video stream PID 257
-Hardware RGA conversion enabled: 1280 x 1024 -> 1280 x 1024 GRAY8
-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-rga_api version 1.10.1_[10]
- RgaBlit(1507) RGA_BLIT fail: Input/output error
- RgaBlit(1508) RGA_BLIT fail: Input/output error
-handl-fd-vir-phy-hnd-format[0, 17, (nil), (nil), 0, 2560]
-rect[0, 0, 1280, 1024, 1280, 1024, 2560, 0]
-f-blend-size-rotation-col-log-mmu[2560, 0, 0, 0, 0, 0, 1]
-handl-fd-vir-phy-hnd-format[0, 31, (nil), (nil), 0, 5376]
-rect[0, 0, 1280, 1024, 1280, 1600, 5376, 0]
-f-blend-size-rotation-col-log-mmu[5376, 0, 0, 0, 0, 0, 1]
- RgaBlit(1507) RGA_BLIT fail: Input/output error
- RgaBlit(1508) RGA_BLIT fail: Input/output error
-handl-fd-vir-phy-hnd-format[0, 23, (nil), (nil), 0, 2560]
-rect[0, 0, 1280, 1024, 1280, 1024, 2560, 0]
-f-blend-size-rotation-col-log-mmu[2560, 0, 0, 0, 0, 0, 1]
-handl-fd-vir-phy-hnd-format[0, 31, (nil), (nil), 0, 5376]
-rect[0, 0, 1280, 1024, 1280, 1600, 5376, 0]
-f-blend-size-rotation-col-log-mmu[5376, 0, 0, 0, 0, 0, 1]
- RgaBlit(1507) RGA_BLIT fail: Input/output error
- RgaBlit(1508) RGA_BLIT fail: Input/output error
-handl-fd-vir-phy-hnd-format[0, 26, (nil), (nil), 0, 2560]
-rect[0, 0, 1280, 1024, 1280, 1024, 2560, 0]
-f-blend-size-rotation-col-log-mmu[2560, 0, 0, 0, 0, 0, 1]
-handl-fd-vir-phy-hnd-format[0, 31, (nil), (nil), 0, 5376]
-rect[0, 0, 1280, 1024, 1280, 1600, 5376, 0]
-f-blend-size-rotation-col-log-mmu[5376, 0, 0, 0, 0, 0, 1]
- RgaBlit(1507) RGA_BLIT fail: Input/output error
- RgaBlit(1508) RGA_BLIT fail: Input/output error
-handl-fd-vir-phy-hnd-format[0, 28, (nil), (nil), 0, 2560]
-rect[0, 0, 1280, 1024, 1280, 1024, 2560, 0]
-f-blend-size-rotation-col-log-mmu[2560, 0, 0, 0, 0, 0, 1]
-handl-fd-vir-phy-hnd-format[0, 31, (nil), (nil), 0, 5376]
-rect[0, 0, 1280, 1024, 1280, 1600, 5376, 0]
-f-blend-size-rotation-col-log-mmu[5376, 0, 0, 0, 0, 0, 1]
- RgaBlit(1507) RGA_BLIT fail: Input/output error
- RgaBlit(1508) RGA_BLIT fail: Input/output error
-handl-fd-vir-phy-hnd-format[0, 17, (nil), (nil), 0, 2560]
-rect[0, 0, 1280, 1024, 1280, 1024, 2560, 0]
-f-blend-size-rotation-col-log-mmu[2560, 0, 0, 0, 0, 0, 1]
-handl-fd-vir-phy-hnd-format[0, 31, (nil), (nil), 0, 5376]
-rect[0, 0, 1280, 1024, 1280, 1600, 5376, 0]
-f-blend-size-rotation-col-log-mmu[5376, 0, 0, 0, 0, 0, 1]
- RgaBlit(1507) RGA_BLIT fail: Input/output error
- RgaBlit(1508) RGA_BLIT fail: Input/output error
-handl-fd-vir-phy-hnd-format[0, 23, (nil), (nil), 0, 2560]
-rect[0, 0, 1280, 1024, 1280, 1024, 2560, 0]
-f-blend-size-rotation-col-log-mmu[2560, 0, 0, 0, 0, 0, 1]
-handl-fd-vir-phy-hnd-format[0, 31, (nil), (nil), 0, 5376]
-rect[0, 0, 1280, 1024, 1280, 1600, 5376, 0]
-f-blend-size-rotation-col-log-mmu[5376, 0, 0, 0, 0, 0, 1]
- RgaBlit(1507) RGA_BLIT fail: Input/output error
- RgaBlit(1508) RGA_BLIT fail: Input/output error
-handl-fd-vir-phy-hnd-format[0, 26, (nil), (nil), 0, 2560]
-rect[0, 0, 1280, 1024, 1280, 1024, 2560, 0]
-f-blend-size-rotation-col-log-mmu[2560, 0, 0, 0, 0, 0, 1]
-handl-fd-vir-phy-hnd-format[0, 31, (nil), (nil), 0, 5376]
-rect[0, 0, 1280, 1024, 1280, 1600, 5376, 0]
-f-blend-size-rotation-col-log-mmu[5376, 0, 0, 0, 0, 0, 1]
- RgaBlit(1507) RGA_BLIT fail: Input/output error
- RgaBlit(1508) RGA_BLIT fail: Input/output error
-handl-fd-vir-phy-hnd-format[0, 28, (nil), (nil), 0, 2560]
-rect[0, 0, 1280, 1024, 1280, 1024, 2560, 0]
-f-blend-size-rotation-col-log-mmu[2560, 0, 0, 0, 0, 0, 1]
-handl-fd-vir-phy-hnd-format[0, 31, (nil), (nil), 0, 5376]
-rect[0, 0, 1280, 1024, 1280, 1600, 5376, 0]
-f-blend-size-rotation-col-log-mmu[5376, 0, 0, 0, 0, 0, 1]
- RgaBlit(1507) RGA_BLIT fail: Input/output error
- RgaBlit(1508) RGA_BLIT fail: Input/output error
-handl-fd-vir-phy-hnd-format[0, 17, (nil), (nil), 0, 2560]
-rect[0, 0, 1280, 1024, 1280, 1024, 2560, 0]
-f-blend-size-rotation-col-log-mmu[2560, 0, 0, 0, 0, 0, 1]
-handl-fd-vir-phy-hnd-format[0, 31, (nil), (nil), 0, 5376]
-rect[0, 0, 1280, 1024, 1280, 1600, 5376, 0]
-f-blend-size-rotation-col-log-mmu[5376, 0, 0, 0, 0, 0, 1]
- RgaBlit(1507) RGA_BLIT fail: Input/output error
- RgaBlit(1508) RGA_BLIT fail: Input/output error
-handl-fd-vir-phy-hnd-format[0, 23, (nil), (nil), 0, 2560]
-rect[0, 0, 1280, 1024, 1280, 1024, 2560, 0]
-f-blend-size-rotation-col-log-mmu[2560, 0, 0, 0, 0, 0, 1]
-handl-fd-vir-phy-hnd-format[0, 31, (nil), (nil),[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
- 0, 5376]
-rect[0, 0, 1280, 1024, 1280, 1600, 5376, 0]
-f-blend-size-rotation-col-log-mmu[5376, 0, 0, 0, 0, 0, 1]
- RgaBlit(1507) RGA_BLIT fail: Input/output error
- RgaBlit(1508) RGA_BLIT fail: Input/output error
-handl-fd-vir-phy-hnd-format[0, 26, (nil), (nil), 0, 2560]
-rect[0, 0, 1280, 1024, 1280, 1024, 2560, 0]
-f-blend-size-rotation-col-log-mmu[2560, 0, 0, 0, 0, 0, 1]
-handl-fd-vir-phy-hnd-format[0, 31, (nil), (nil), 0, 5376]
-rect[0, 0, 1280, 1024, 1280, 1600, 5376, 0]
-f-blend-size-rotation-col-log-mmu[5376, 0, 0, 0, 0, 0, 1]
- RgaBlit(1507) RGA_BLIT fail: Input/output error
- RgaBlit(1508) RGA_BLIT fail: Input/output error
-handl-fd-vir-phy-hnd-format[0, 28, (nil), (nil), 0, 2560]
-rect[0, 0, 1280, 1024, 1280, 1024, 2560, 0]
-f-blend-size-rotation-col-log-mmu[2560, 0, 0, 0, 0, 0, 1]
-handl-fd-vir-phy-hnd-format[0, 31, (nil), (nil), 0, 5376]
-rect[0, 0, 1280, 1024, 1280, 1600, 5376, 0]
-f-blend-size-rotation-col-log-mmu[5376, 0, 0, 0, 0, 0, 1]
- RgaBlit(1507) RGA_BLIT fail: Input/output error
- RgaBlit(1508) RGA_BLIT fail: Input/output error
-handl-fd-vir-phy-hnd-format[0, 17, (nil), (nil), 0, 2560]
-rect[0, 0, 1280, 1024, 1280, 1024, 2560, 0]
-f-blend-size-rotation-col-log-mmu[2560, 0, 0, 0, 0, 0, 1]
-handl-fd-vir-phy-hnd-format[0, 31, (nil), (nil), 0, 5376]
-rect[0, 0, 1280, 1024, 1280, 1600, 5376, 0]
-f-blend-size-rotation-col-log-mmu[5376, 0, 0, 0, 0, 0, 1]
- RgaBlit(1507) RGA_BLIT fail: Input/output error
- RgaBlit(1508) RGA_BLIT fail: Input/output error
-handl-fd-vir-phy-hnd-format[0, 23, (nil), (nil), 0, 2560]
-rect[0, 0, 1280, 1024, 1280, 1024, 2560, 0]
-f-blend-size-rotation-col-log-mmu[2560, 0, 0, 0, 0, 0, 1]
-handl-fd-vir-phy-hnd-format[0, 31, (nil), (nil), 0, 5376]
-rect[0, 0, 1280, 1024, 1280, 1600, 5376, 0]
-f-blend-size-rotation-col-log-mmu[5376, 0, 0, 0, 0, 0, 1]
- RgaBlit(1507) RGA_BLIT fail: Input/output error
- RgaBlit(1508) RGA_BLIT fail: Input/output error
-handl-fd-vir-phy-hnd-format[0, 26, (nil), (nil), 0, 2560]
-rect[0, 0, 1280, 1024, 1280, 1024, 2560, 0]
-f-blend-size-rotation-col-log-mmu[2560, 0, 0, 0, 0, 0, 1]
-handl-fd-vir-phy-hnd-format[0, 31, (nil), (nil), 0, 5376]
-rect[0, 0, 1280, 1024, 1280, 1600, 5376, 0]
-f-blend-size-rotation-col-log-mmu[5376, 0, 0, 0, 0, 0, 1]
- RgaBlit(1507) RGA_BLIT fail: Input/output error
- RgaBlit(1508) RGA_BLIT fail: Input/output error
-handl-fd-vir-phy-hnd-format[0, 28, (nil), (nil), 0, 2560]
-rect[0, 0, 1280, 1024, 1280, 1024, 2560, 0]
-f-blend-size-rotation-col-log-mmu[2560, 0, 0, 0, 0, 0, 1]
-handl-fd-vir-phy-hnd-format[0, 31, (nil), (nil), 0, 5376]
-rect[0, 0, 1280, 1024, 1280, 1600, 5376, 0]
-f-blend-size-rotation-col-log-mmu[5376, 0, 0, 0, 0, 0, 1]
- RgaBlit(1507) RGA_BLIT fail: Input/output error
- RgaBlit(1508) RGA_BLIT fail: Input/output error
-handl-fd-vir-phy-hnd-format[0, 17, (nil), (nil), 0, 2560]
-rect[0, 0, 1280, 1024, 1280, 1024, 2560, 0]
-f-blend-size-rotation-col-log-mmu[2560, 0, 0, 0, 0, 0, 1]
-handl-fd-vir-phy-hnd-format[0, 31, (nil), (nil), 0, 5376]
-rect[0, 0, 1280, 1024, 1280, 1600, 5376, 0]
-f-blend-size-rotation-col-log-mmu[5376, 0, 0, 0, 0, 0, 1]
- RgaBlit(1507) RGA_BLIT fail: Input/output error
- RgaBlit(1508) RGA_BLIT fail: Input/output error
-handl-fd-vir-phy-hnd-format[0, 23, (nil), (nil), 0, 2560]
-rect[0, 0, 1280, 1024, 1280, 1024, 2560, 0]
-f-blend-size-rotation-col-log-mmu[2560, 0, 0, 0, 0, 0, 1]
-handl-fd-vir-phy-hnd-format[0, 31, (nil), (nil), 0, 5376]
-rect[0, 0, 1280, 1024, 1280, 1600, 5376, 0]
-f-blend-size-rotation-col-log-mmu[5376, 0, 0, 0, 0, 0, 1]
- RgaBlit(1507) RGA_BLIT fail: Input/output error
- RgaBlit(1508) RGA_BLIT fail: Input/output error
-handl-fd-vir-phy-hnd-format[0, 26, (nil), (nil), 0, 2560]
-rect[0, 0, 1280, 1024, 1280, 1024, 2560, 0]
-f-blend-size-rotation-col-log-mmu[2560, 0, 0, 0, 0, 0, 1]
-handl-fd-vir-phy-hnd-format[0, 31, (nil), (nil), 0, 5376]
-rect[0, 0, 1280, 1024, 1280, 1600, 5376, 0]
-f-blend-size-rotation-col-log-mmu[5376, 0, 0, 0, 0, 0, 1]
- RgaBlit(1507) RGA_BLIT fail: Input/output error
- RgaBlit(1508) RGA_BLIT fail: Input/output error
-handl-fd-vir-phy-hnd-format[0, 28, (nil), (nil), 0, 2560]
-rect[0, 0, 1280, 1024, 1280, 1024, 2560, 0]
-f-blend-size-rotation-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-Decoded video frames: 25 channel 4
-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-col-log-mmu[2560, 0, 0, 0, 0, 0, 1]
-handl-fd-vir-phy-hnd-format[0, 31, (nil), (nil), 0, 5376]
-rect[0, 0, 1280, 1024, 1280, 1600, 5376, 0]
-f-blend-size-rotation-col-log-mmu[5376, 0, 0, 0, 0, 0, 1]
- RgaBlit(1507) RGA_BLIT fail: Input/output error
- RgaBlit(1508) RGA_BLIT fail: Input/output error
-handl-fd-vir-phy-hnd-format[0, 17, (nil), (nil), 0, 2560]
-rect[0, 0, 1280, 1024, 1280, 1024, 2560, 0]
-f-blend-size-rotation-col-log-mmu[2560, 0, 0, 0, 0, 0, 1]
-handl-fd-vir-phy-hnd-format[0, 31, (nil), (nil), 0, 5376]
-rect[0, 0, 1280, 1024, 1280, 1600, 5376, 0]
-f-blend-size-rotation-col-log-mmu[5376, 0, 0, 0, 0, 0, 1]
- RgaBlit(1507) RGA_BLIT fail: Input/output error
- RgaBlit(1508) RGA_BLIT fail: Input/output error
-handl-fd-vir-phy-hnd-format[0, 23, (nil), (nil), 0, 2560]
-rect[0, 0, 1280, 1024, 1280, 1024, 2560, 0]
-f-blend-size-rotation-col-log-mmu[2560, 0, 0, 0, 0, 0, 1]
-handl-fd-vir-phy-hnd-format[0, 31, (nil), (nil), 0, 5376]
-rect[0, 0, 1280, 1024, 1280, 1600, 5376, 0]
-f-blend-size-rotation-col-log-mmu[5376, 0, 0, 0, 0, 0, 1]
- RgaBlit(1507) RGA_BLIT fail: Input/output error
- RgaBlit(1508) RGA_BLIT fail: Input/output error
-handl-fd-vir-phy-hnd-format[0, 26, (nil), (nil), 0, 2560]
-rect[0, 0, 1280, 1024, 1280, 1024, 2560, 0]
-f-blend-size-rotation-col-log-mmu[2560, 0, 0, 0, 0, 0, 1]
-handl-fd-vir-phy-hnd-format[0, 31, (nil), (nil), 0, 5376]
-rect[0, 0, 1280, 1024, 1280, 1600, 5376, 0]
-f-blend-size-rotation-col-log-mmu[5376, 0, 0, 0, 0, 0, 1]
- RgaBlit(1507) RGA_BLIT fail: Input/output error
- RgaBlit(1508) RGA_BLIT fail: Input/output error
-handl-fd-vir-phy-hnd-format[0, 28, (nil), (nil), 0, 2560]
-rect[0, 0, 1280, 1024, 1280, 1024, 2560, 0]
-f-blend-size-rotation-col-log-mmu[2560, 0, 0, 0, 0, 0, 1]
-handl-fd-vir-phy-hnd-format[0, 31, (nil), (nil), 0, 5376]
-rect[0, 0, 1280, 1024, 1280, 1600, 5376, 0]
-f-blend-size-rotation-col-log-mmu[5376, 0, 0, 0, 0, 0, 1]
- RgaBlit(1507) RGA_BLIT fail: Input/output error
- RgaBlit(1508) RGA_BLIT fail: Input/output error
-handl-fd-vir-phy-hnd-format[0, 17, (nil), (nil), 0, 2560]
-rect[0, 0, 1280, 1024, 1280, 1024, 2560, 0]
-f-blend-size-rotation-col-log-mmu[2560, 0, 0, 0, 0, 0, 1]
-handl-fd-vir-phy-hnd-format[0, 31, (nil), (nil), 0, 5376]
-rect[0, 0, 1280, 1024, 1280, 1600, 5376, 0]
-f-blend-size-rotation-col-log-mmu[5376, 0, 0, 0, 0, 0, 1]
- RgaBlit(1507) RGA_BLIT fail: Input/output error
- RgaBlit(1508) RGA_BLIT fail: Input/output error
-handl-fd-vir-phy-hnd-format[0, 23, (nil), (nil), 0, 2560]
-rect[0, 0, 1280, 1024, 1280, 1024, 2560, 0]
-f-blend-size-rotation-col-log-mmu[2560, 0, 0, 0, 0, 0, 1]
-handl-fd-vir-phy-hnd-format[0, 31, (nil), (nil), 0, 5376]
-rect[0, 0, 1280, 1024, 1280, 1600, 5376, 0]
-f-blend-size-rotation-col-log-mmu[5376, 0, 0, 0, 0, 0, 1]
- RgaBlit(1507) RGA_BLIT fail: Input/output error
- RgaBlit(1508) RGA_BLIT fail: Input/output error
-handl-fd-vir-phy-hnd-format[0, 26, (nil), (nil), 0, 2560]
-rect[0, 0, 1280, 1024, 1280, 1024, 2560, 0]
-f-blend-size-rotation-col-log-mmu[2560, 0, 0, 0, 0, 0, 1]
-handl-fd-vir-phy-hnd-format[0, 31, (nil), (nil), 0, 5376]
-rect[0, 0, 1280, 1024, 1280, 1600, 5376, 0]
-f-blend-size-rotation-col-log-mmu[5376, 0, 0, 0, 0, 0, 1]
- RgaBlit(1507) RGA_BLIT fail: Input/output error
- RgaBlit(1508) RGA_BLIT fail: Input/output error
-handl-fd-vir-phy-hnd-format[0, 28, (nil), (nil), 0, 2560]
-rect[0, 0, 1280, 1024, 1280, 1024, 2560, 0]
-f-blend-size-rotation-col-log-mmu[2560, 0, 0, 0, 0, 0, 1]
-handl-fd-vir-phy-hnd-format[0, 31, (nil), (nil), 0, 5376]
-rect[0, 0, 1280, 1024, 1280, 1600, 5376, 0]
-f-blend-size-rotation-col-log-mmu[5376, 0, 0, 0, 0, 0, 1]
- RgaBlit(1507) RGA_BLIT fail: Input/output error
- RgaBlit(1508) RGA_BLIT fail: Input/output error
-handl-fd-vir-phy-hnd-format[0, 17, (nil), (nil), 0, 2560]
-rect[0, 0, 1280, 1024, 1280, 1024, 2560, 0]
-f-blend-size-rotation-col-log-mmu[2560, 0, 0, 0, 0, 0, 1]
-handl-fd-vir-phy-hnd-format[0, 31, (nil), (nil), 0, 5376]
-rect[0, 0, 1280, 1024, 1280, 1600, 5376, 0]
-f-blend-size-rotation-col-log-mmu[5376, 0, 0, 0, 0, 0, 1]
- RgaBlit(1507) RGA_BLIT fail: Input/output error
- RgaBlit(1508) RGA_BLIT fail: Input/output error
-handl-fd-vir-phy-hnd-format[0, 23, (nil)[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
-[rga_scale @ 0x7f7c054660] RGA blit failed: -5
-Cannot receive frame from scale_rkrga: Generic error in an external library
+Timing channel 4 frames 25 decode_receive_avg_us 24 transfer_avg_us 3550 rga_avg_us 0 luma_copy_avg_us 407 sws_avg_us 0 queued 25 replaced 17
+Timing RAW output frames 25 send_frame_avg_us 35910
+Timing channel 4 frames 50 decode_receive_avg_us 30 transfer_avg_us 7326 rga_avg_us 0 luma_copy_avg_us 627 sws_avg_us 0 queued 50 replaced 17
+Timing RAW output frames 50 send_frame_avg_us 39252
+Timing channel 4 frames 75 decode_receive_avg_us 24 transfer_avg_us 6149 rga_avg_us 0 luma_copy_avg_us 554 sws_avg_us 0 queued 75 replaced 17
+Timing RAW output frames 75 send_frame_avg_us 38677
+Timing channel 4 frames 100 decode_receive_avg_us 23 transfer_avg_us 6608 rga_avg_us 0 luma_copy_avg_us 559 sws_avg_us 0 queued 100 replaced 17
+Timing RAW output frames 100 send_frame_avg_us 38075
+Timing channel 4 frames 125 decode_receive_avg_us 24 transfer_avg_us 7232 rga_avg_us 0 luma_copy_avg_us 594 sws_avg_us 0 queued 125 replaced 17
+Timing RAW output frames 125 send_frame_avg_us 39893
+Timing channel 4 frames 150 decode_receive_avg_us 25 transfer_avg_us 7104 rga_avg_us 0 luma_copy_avg_us 601 sws_avg_us 0 queued 150 replaced 17
+Timing RAW output frames 150 send_frame_avg_us 40410
+Timing channel 4 frames 175 decode_receive_avg_us 25 transfer_avg_us 7309 rga_avg_us 0 luma_copy_avg_us 615 sws_avg_us 0 queued 175 replaced 17
+Timing RAW output frames 175 send_frame_avg_us 40721
+Timing channel 4 frames 200 decode_receive_avg_us 24 transfer_avg_us 7451 rga_avg_us 0 luma_copy_avg_us 627 sws_avg_us 0 queued 200 replaced 17
+Timing RAW output frames 200 send_frame_avg_us 40287
+Timing channel 4 frames 225 decode_receive_avg_us 24 transfer_avg_us 7191 rga_avg_us 0 luma_copy_avg_us 625 sws_avg_us 0 queued 225 replaced 17
+Timing RAW output frames 225 send_frame_avg_us 39672
+Timing channel 4 frames 250 decode_receive_avg_us 24 transfer_avg_us 6981 rga_avg_us 0 luma_copy_avg_us 624 sws_avg_us 0 queued 250 replaced 17
+Timing RAW output frames 250 send_frame_avg_us 39229
+Timing channel 4 frames 275 decode_receive_avg_us 23 transfer_avg_us 6812 rga_avg_us 0 luma_copy_avg_us 623 sws_avg_us 0 queued 275 replaced 17
+[mpegts @ 0x7f94000b70] Packet corrupt (stream = 0, dts = NOPTS).
+Timing RAW output frames 275 send_frame_avg_us 39134
+Timing channel 4 frames 300 decode_receive_avg_us 23 transfer_avg_us 6670 rga_avg_us 0 luma_copy_avg_us 623 sws_avg_us 0 queued 300 replaced 17
+[mpegts @ 0x7f94000b70] Packet corrupt (stream = 0, dts = NOPTS).
+[mpegts @ 0x7f94000b70] Packet corrupt (stream = 0, dts = NOPTS).
+Timing RAW output frames 300 send_frame_avg_us 38824
+Timing channel 4 frames 325 decode_receive_avg_us 23 transfer_avg_us 6548 rga_avg_us 0 luma_copy_avg_us 622 sws_avg_us 0 queued 325 replaced 17
+Timing RAW output frames 325 send_frame_avg_us 38795
+Timing channel 4 frames 350 decode_receive_avg_us 23 transfer_avg_us 6609 rga_avg_us 0 luma_copy_avg_us 626 sws_avg_us 0 queued 350 replaced 17
+Timing RAW output frames 350 send_frame_avg_us 38686
+Timing channel 4 frames 375 decode_receive_avg_us 23 transfer_avg_us 6894 rga_avg_us 0 luma_copy_avg_us 636 sws_avg_us 0 queued 375 replaced 17
+Timing RAW output frames 375 send_frame_avg_us 38419
+Timing channel 4 frames 400 decode_receive_avg_us 23 transfer_avg_us 6780 rga_avg_us 0 luma_copy_avg_us 635 sws_avg_us 0 queued 400 replaced 17
+Timing RAW output frames 400 send_frame_avg_us 38393
+Timing channel 4 frames 425 decode_receive_avg_us 23 transfer_avg_us 6689 rga_avg_us 0 luma_copy_avg_us 634 sws_avg_us 0 queued 425 replaced 17
+Timing RAW output frames 425 send_frame_avg_us 38469
+Timing channel 4 frames 450 decode_receive_avg_us 23 transfer_avg_us 6672 rga_avg_us 0 luma_copy_avg_us 636 sws_avg_us 0 queued 450 replaced 17
+Timing RAW output frames 450 send_frame_avg_us 38380
+Timing channel 4 frames 475 decode_receive_avg_us 24 transfer_avg_us 6844 rga_avg_us 0 luma_copy_avg_us 645 sws_avg_us 0 queued 475 replaced 17
+Timing RAW output frames 475 send_frame_avg_us 38554
+Timing channel 4 frames 500 decode_receive_avg_us 24 transfer_avg_us 6763 rga_avg_us 0 luma_copy_avg_us 643 sws_avg_us 0 queued 500 replaced 17
+Timing RAW output frames 500 send_frame_avg_us 38877
+Timing channel 4 frames 525 decode_receive_avg_us 24 transfer_avg_us 6687 rga_avg_us 0 luma_copy_avg_us 642 sws_avg_us 0 queued 525 replaced 17
+Timing RAW output frames 525 send_frame_avg_us 38919
+Timing channel 4 frames 550 decode_receive_avg_us 24 transfer_avg_us 6617 rga_avg_us 0 luma_copy_avg_us 640 sws_avg_us 0 queued 550 replaced 17
