@@ -28,7 +28,8 @@ constexpr int TV_RAW_WIDTH = 1280;
 constexpr int TV_RAW_HEIGHT = 1024;
 constexpr int IR_RAW_WIDTH = 640;
 constexpr int IR_RAW_HEIGHT = 480;
-constexpr qsizetype MAX_INPUT_QUEUE_BYTES = 1024 * 1024;
+constexpr qsizetype MAX_INPUT_QUEUE_BYTES = 4 * 1024 * 1024;
+constexpr qsizetype MAX_RTP_REORDER_PACKETS = 32;
 
 QString avErrorString(const int error)
 {
@@ -210,31 +211,57 @@ void RtpMpegTsReceiver::pushRtpDatagram(const QByteArray &datagram)
     const quint16 sequence = (static_cast<quint16>(bytes[2]) << 8) | bytes[3];
     {
         std::lock_guard lock(m_inputMutex);
-        if (m_haveRtpSequence && sequence != m_nextRtpSequence) {
-            const quint16 forwardDistance = static_cast<quint16>(sequence - m_nextRtpSequence);
-            if (forwardDistance < 0x8000u) {
-                qWarning() << "RTP packet gap:" << m_nextRtpSequence
-                           << "->" << sequence;
-            } else {
-                qWarning() << "Out-of-order RTP packet:" << sequence
-                           << "expected" << m_nextRtpSequence;
+        auto appendPayload = [this](QByteArray payload) {
+            if (m_inputQueuedBytes + payload.size() > MAX_INPUT_QUEUE_BYTES) {
+                m_inputQueue.clear();
+                m_inputOffset = 0;
+                m_inputQueuedBytes = 0;
                 m_inputDiscontinuity.store(true, std::memory_order_release);
-                m_nextRtpSequence = static_cast<quint16>(sequence + 1);
+                qWarning() << "MPEG-TS input backlog dropped to keep latency bounded";
+            }
+            m_inputQueuedBytes += payload.size();
+            m_inputQueue.emplace_back(std::move(payload));
+        };
+        auto flushReordered = [this, &appendPayload]() {
+            while (true) {
+                const auto packet = m_rtpReorderQueue.find(m_nextRtpSequence);
+                if (packet == m_rtpReorderQueue.end())
+                    break;
+                appendPayload(std::move(packet->second));
+                m_rtpReorderQueue.erase(packet);
+                m_nextRtpSequence = static_cast<quint16>(m_nextRtpSequence + 1);
+            }
+        };
+        QByteArray payload(datagram.constData() + headerSize, payloadSize);
+
+        if (!m_haveRtpSequence) {
+            m_haveRtpSequence = true;
+            m_nextRtpSequence = static_cast<quint16>(sequence + 1);
+            appendPayload(std::move(payload));
+        } else {
+            const quint16 forwardDistance =
+                static_cast<quint16>(sequence - m_nextRtpSequence);
+            if (forwardDistance == 0) {
+                appendPayload(std::move(payload));
+                m_nextRtpSequence = static_cast<quint16>(m_nextRtpSequence + 1);
+                flushReordered();
+            } else if (forwardDistance < 0x8000u) {
+                if (m_rtpReorderQueue.size() >= MAX_RTP_REORDER_PACKETS) {
+                    qWarning() << "RTP reorder window exhausted at sequence"
+                               << m_nextRtpSequence << "->" << sequence;
+                    m_rtpReorderQueue.clear();
+                    m_inputDiscontinuity.store(true, std::memory_order_release);
+                    appendPayload(std::move(payload));
+                    m_nextRtpSequence = static_cast<quint16>(sequence + 1);
+                } else {
+                    m_rtpReorderQueue.emplace(sequence, std::move(payload));
+                }
+            } else {
+                qWarning() << "Late or duplicate RTP packet:" << sequence
+                           << "expected" << m_nextRtpSequence;
                 return;
             }
-            m_inputDiscontinuity.store(true, std::memory_order_release);
         }
-        m_haveRtpSequence = true;
-        m_nextRtpSequence = static_cast<quint16>(sequence + 1);
-        if (m_inputQueuedBytes + payloadSize > MAX_INPUT_QUEUE_BYTES) {
-            m_inputQueue.clear();
-            m_inputOffset = 0;
-            m_inputQueuedBytes = 0;
-            m_inputDiscontinuity.store(true, std::memory_order_release);
-            qWarning() << "MPEG-TS input backlog dropped to keep latency bounded";
-        }
-        m_inputQueue.emplace_back(datagram.constData() + headerSize, payloadSize);
-        m_inputQueuedBytes += payloadSize;
     }
     m_inputCondition.notify_one();
 }

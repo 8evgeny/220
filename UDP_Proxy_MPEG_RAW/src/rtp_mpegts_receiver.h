@@ -8,6 +8,7 @@
 #include <deque>
 #include <mutex>
 #include <memory>
+#include <map>
 #include <thread>
 #include <vector>
 
@@ -66,6 +67,7 @@ private:
     std::vector<std::unique_ptr<Decoder>> m_decoders;
     bool m_haveRtpSequence = false;
     quint16 m_nextRtpSequence = 0;
+    std::map<quint16, QByteArray> m_rtpReorderQueue;
     std::atomic_bool m_inputDiscontinuity{false};
     std::mutex m_outputMutex;
     std::condition_variable m_outputCondition;
