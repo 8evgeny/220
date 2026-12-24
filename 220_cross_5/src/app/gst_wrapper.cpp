@@ -964,18 +964,14 @@ void GST_Wrapper::proc_Switch_Channel(quint32 channel, quint8 en)
                        ch == TV_CH ? "TV" : "TPV");
         }
 #else
-        const int previousChannel =
-            m_mpegVideoChannel.exchange(ch, std::memory_order_relaxed);
-        if (previousChannel != ch && (m_IsActive_MPEG_TS || m_mpegTsPipeline)) {
-            qInfo() << "[MPEG-TS] Legacy channel switch:"
-                    << (previousChannel == TV_CH ? "TV" : "TPV")
-                    << "->" << (ch == TV_CH ? "TV" : "TPV")
-                    << "(rebuilding selected branch)";
-            restartMpegTsPipeline();
-        }
+        // Legacy MPEG-TS carries both elementary streams continuously. The
+        // CH_ENABLE command controls tracking only; rebuilding the encoder
+        // pipeline here interrupts the stream and was not part of the
+        // working legacy implementation.
 #endif
 #ifndef NEW_PROTOCOL_ENABLED
-        enableChan(ch);
+        if (en)
+            enableChan(ch);
 #endif
     } else {
 #ifndef NEW_PROTOCOL_ENABLED
@@ -1880,16 +1876,18 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
     const QString encRawFmt = (encPlugin == "mpph265enc")
         ? QStringLiteral("NV12") : QStringLiteral("I420");
 
+#ifdef NEW_PROTOCOL_ENABLED
     const int selectedVideoChannel =
         m_mpegVideoChannel.load(std::memory_order_relaxed);
-#ifdef NEW_PROTOCOL_ENABLED
     // Keep both camera encoders alive. Channel switching only changes the
     // selector before mpegtsmux, so the RTP/MPEG transport is never torn down.
     bool tvEn  = cfg.tv_cam_en;
     bool irEn  = cfg.ir_cam_en;
 #else
-    bool tvEn  = cfg.tv_cam_en && selectedVideoChannel == TV_CH;
-    bool irEn  = cfg.ir_cam_en && selectedVideoChannel == IR_CH;
+    // Legacy transport exposes both MPEG-TS PIDs (256=TV, 257=TPV).
+    // Channel commands must not tear down or rebuild either encoder branch.
+    bool tvEn  = cfg.tv_cam_en;
+    bool irEn  = cfg.ir_cam_en;
 #endif
     const bool telEn = cfg.mpeg_ts_telemetry_en;
 
@@ -1925,6 +1923,7 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
 #endif
     if (!tvEn && !irEn) {
         g_printerr("[MPEG-TS] No cameras → videotestsrc fallback\n");
+#ifdef NEW_PROTOCOL_ENABLED
         if (selectedVideoChannel == TV_CH) {
             tvEn = true;
             m_tvUseTestSrc = true;
@@ -1932,6 +1931,12 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
             irEn = true;
             m_irUseTestSrc = true;
         }
+#else
+        tvEn = true;
+        irEn = true;
+        m_tvUseTestSrc = true;
+        m_irUseTestSrc = true;
+#endif
         // Синтетика: watchdog Main_app не должен завершать процесс по таймауту.
         m_syntheticVideo.store(true, std::memory_order_relaxed);
     } else {
