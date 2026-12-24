@@ -821,6 +821,7 @@ void Controller::gsp_stabilization_on()
     qInfo(logController(), "gsp_stabilization_on: Stabilisation On");
     _cmdManager->stabilisation_on();
     _gsp.flags.stabilization = true;
+    emit stabilizationCommanded(true);
 }
 void Controller::gsp_stabilization_off()
 {
@@ -828,6 +829,7 @@ void Controller::gsp_stabilization_off()
     qInfo(logController(), "gsp_stabilization_off: Stabilisation Off");
     _cmdManager->stabilisation_off();
     _gsp.flags.stabilization = false;
+    emit stabilizationCommanded(false);
 }
 void Controller::gsp_park()
 {

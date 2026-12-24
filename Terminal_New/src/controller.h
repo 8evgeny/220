@@ -91,6 +91,7 @@ signals:
     void host_etld_state_changed(bool);
 
     void channelChanged(uint32_t chan_id);
+    void stabilizationCommanded(bool enabled);
     void sg_trackerEn(const bool);
 
     void sg_paint();

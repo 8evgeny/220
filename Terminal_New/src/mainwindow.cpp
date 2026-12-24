@@ -252,6 +252,10 @@ void MainWindow::init_controller()
     connect(_ui->video_view, SIGNAL(mouse_pos(int,int)), this, SLOT(mouse_pos(int,int)), Qt::ConnectionType(Qt::DirectConnection | Qt::UniqueConnection));
     connect(_controller, SIGNAL(response(Telemetry)), this, SLOT(response(Telemetry)), Qt::ConnectionType(Qt::DirectConnection | Qt::UniqueConnection));
     connect(_controller, &Controller::channelChanged, this, &MainWindow::onChannelChanged);
+    connect(_controller, &Controller::stabilizationCommanded, this,
+            [this](const bool enabled) {
+                _ui->stabilization->setStyleSheet(enabled ? "color: green;" : "color: white;");
+            });
     _controller->start();
 }
 void MainWindow::init_tvCtrl()
