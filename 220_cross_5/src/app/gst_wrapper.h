@@ -127,6 +127,7 @@ private:
     std::atomic<bool> m_IsActive_MPEG_TS{false};
     std::atomic<bool> m_IsActiveTV{false};
     std::atomic<bool> m_IsActiveIR{false};
+    std::atomic<int> m_mpegVideoChannel{0}; // 0: TV, 1: IR/TPV
     std::atomic_bool m_tvTrackerSegmentSeen{false};
     std::atomic_bool m_irTrackerSegmentSeen{false};
 

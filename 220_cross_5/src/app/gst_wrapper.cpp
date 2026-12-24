@@ -935,9 +935,17 @@ void GST_Wrapper::proc_Switch_Channel(quint32 channel, quint8 en)
 
     if (en) {
         sendMpegVideoChannel(ch == TV_CH ? 4 : 3);
+        const int previousChannel =
+            m_mpegVideoChannel.exchange(ch, std::memory_order_relaxed);
+        if (previousChannel != ch && m_IsActive_MPEG_TS)
+            restartMpegTsPipeline();
+#ifndef NEW_PROTOCOL_ENABLED
         enableChan(ch);
+#endif
     } else {
+#ifndef NEW_PROTOCOL_ENABLED
         disableChan(ch);
+#endif
     }
 }
 
@@ -1857,8 +1865,10 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
     const QString encRawFmt = (encPlugin == "mpph265enc")
         ? QStringLiteral("NV12") : QStringLiteral("I420");
 
-    bool tvEn  = cfg.tv_cam_en;
-    bool irEn  = cfg.ir_cam_en;
+    const int selectedVideoChannel =
+        m_mpegVideoChannel.load(std::memory_order_relaxed);
+    bool tvEn  = cfg.tv_cam_en && selectedVideoChannel == TV_CH;
+    bool irEn  = cfg.ir_cam_en && selectedVideoChannel == IR_CH;
     const bool telEn = cfg.mpeg_ts_telemetry_en;
 
     m_tvUseTestSrc = false;
@@ -1880,8 +1890,13 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
     }
     if (!tvEn && !irEn) {
         g_printerr("[MPEG-TS] No cameras → videotestsrc fallback\n");
-        tvEn = true; irEn = true;
-        m_tvUseTestSrc = true; m_irUseTestSrc = true;
+        if (selectedVideoChannel == TV_CH) {
+            tvEn = true;
+            m_tvUseTestSrc = true;
+        } else {
+            irEn = true;
+            m_irUseTestSrc = true;
+        }
         // Синтетика: watchdog Main_app не должен завершать процесс по таймауту.
         m_syntheticVideo.store(true, std::memory_order_relaxed);
     } else {
