@@ -933,6 +933,7 @@ void GST_Wrapper::proc_Switch_Channel(quint32 channel, quint8 en)
     if (ch < 0) return;
 
     if (en) {
+#ifdef NEW_PROTOCOL_ENABLED
         m_mpegVideoChannel.store(ch, std::memory_order_relaxed);
         if (m_mpegTsPipeline) {
             GstElement *selector =
@@ -950,6 +951,12 @@ void GST_Wrapper::proc_Switch_Channel(quint32 channel, quint8 en)
             g_printerr("[MPEG-TS] switched output to %s without pipeline restart\n",
                        ch == TV_CH ? "TV" : "TPV");
         }
+#else
+        const int previousChannel =
+            m_mpegVideoChannel.exchange(ch, std::memory_order_relaxed);
+        if (previousChannel != ch && m_IsActive_MPEG_TS)
+            restartMpegTsPipeline();
+#endif
 #ifndef NEW_PROTOCOL_ENABLED
         enableChan(ch);
 #endif
@@ -2118,6 +2125,7 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
         appendPipe(QString(" ! rtpmp2tpay pt=33 mtu=1328 !"
                            " udpsink host=%1 port=%2 sync=false async=false")
                        .arg(clientIP).arg(portUDP));
+    }
 #else
     appendPipe(QString(
                    "mpegtsmux name=mux alignment=%1 pcr-interval=40000"
@@ -2134,7 +2142,6 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
                        .arg(clientIP).arg(portUDP));
     }
 #endif
-    }
 
     g_printerr("\n============================================================\n");
     g_printerr("MPEG-TS: %s | TV:%s%s IR:%s%s Tel:%s\n",
