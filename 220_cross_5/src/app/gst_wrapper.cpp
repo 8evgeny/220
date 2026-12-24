@@ -1719,22 +1719,12 @@ void GST_Wrapper::restartMpegTsPipeline()
     m_activeTrackerChannel = -1;
     m_chanEnabled[TV_CH] = false; m_chanEnabled[IR_CH] = false;
 
-    // Перед повторной сборкой пайплайна явный сброс всех удерживаемых буферов
-    // (кольцо, appsrc, pad-очереди encode). serviceIspCtrl("stop") здесь
-    // идемпотентен: gst_Start_MPEG_TS_Pipeline() затем сделает stop → start.
+    // Перед повторной сборкой пайплайна сбрасываем все удерживаемые буферы
+    // (кольцо, appsrc, pad-очереди encode). gst_Start_MPEG_TS_Pipeline()
+    // сам выполнит необходимый ISP stop/start перед захватом камер.
     releaseMpegTsBuffers();
-    serviceIspCtrl("stop");
-
-    QTimer::singleShot(1000, this, [this]() {
-        // Если за секунду успели остановить захват — не поднимаем пайплайн
-        // повторно (иначе watchdog останется остановленным, а /dev/video* — занят).
-        if (!m_IsActive_MPEG_TS) {
-            g_printerr("[Encode] scheduled restart cancelled (capture inactive)\n");
-            return;
-        }
-        g_printerr("[Encode] scheduled restart firing\n");
-        gst_Start_MPEG_TS_Pipeline();
-    });
+    g_printerr("[Encode] restarting MPEG-TS pipeline now\n");
+    gst_Start_MPEG_TS_Pipeline();
 }
 
 void GST_Wrapper::proc_stopCapture()
