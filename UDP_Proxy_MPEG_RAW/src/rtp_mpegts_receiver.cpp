@@ -27,7 +27,7 @@ namespace {
 constexpr int TV_RAW_WIDTH = 1280;
 constexpr int TV_RAW_HEIGHT = 1024;
 constexpr int IR_RAW_WIDTH = 640;
-constexpr int IR_RAW_HEIGHT = 480;
+constexpr int IR_RAW_HEIGHT = 512;
 constexpr qsizetype MAX_INPUT_QUEUE_BYTES = 4 * 1024 * 1024;
 constexpr qsizetype MAX_RTP_REORDER_PACKETS = 32;
 
