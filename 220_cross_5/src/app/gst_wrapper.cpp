@@ -927,8 +927,9 @@ void GST_Wrapper::disableChan(int ch)
 
 void GST_Wrapper::proc_Switch_Channel(quint32 channel, quint8 en)
 {
-    int ch = (channel == CH_TRACKER_TV) ? TV_CH :
-                 (channel == CH_TRACKER_IR) ? IR_CH : -1;
+    const bool isTv = channel == CH_TRACKER_TV || channel == 0x00;
+    const bool isIr = channel == CH_TRACKER_IR || channel == 0x03;
+    const int ch = isTv ? TV_CH : isIr ? IR_CH : -1;
     if (ch < 0) return;
 
     if (en) {

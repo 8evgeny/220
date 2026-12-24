@@ -97,7 +97,14 @@ void CmdManager::vdb_write_request_array(const uint8_t dst_board, const uint8_t 
 void CmdManager::select_channel(const uint32_t & id)
 {
     Cmd cmd(CH_ENABLE, 0);
-    cmd.append_data(uint8_t(id));
+    // CH_ENABLE is a legacy source command. Its video channels are 0 (TV)
+    // and 3 (TPV); 0x80/0x81 are terminal-local channel identifiers.
+    const uint8_t sourceChannel = id == CHANNEL_ID_VLX_STREAM_2
+                                      ? uint8_t(0x03)
+                                      : id == CHANNEL_ID_VLX_STREAM_1
+                                            ? uint8_t(0x00)
+                                            : uint8_t(id);
+    cmd.append_data(sourceChannel);
     cmd.append_data(uint8_t(1));
 #ifdef NEW_PROTOCOL_ENABLED
     std::array<uint8_t, 512> commandData{};
