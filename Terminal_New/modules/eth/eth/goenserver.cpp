@@ -315,26 +315,26 @@ void GoenServer::handle(const SocketAddress &, const void * data, const int & da
                     completedAt - m_rawFrameStarted).count());
             m_rawFragments += static_cast<uint64_t>(fragments);
             if ((m_rawFramesAssembled % 25) == 0) {
-                qCInfo(logGoenServer) << "RAW frames assembled:"
-                                      << frame_w << "x" << frame_h
-                                      << "channel" << frame_id
-                                      << "number" << frame_num
-                                      << "count" << m_rawFramesAssembled
-                                      << "assembly_avg_us"
-                                      << (m_rawAssemblyUs / m_rawFramesAssembled)
-                                      << "fps"
-                                      << (m_rawFramesAssembled > 1
-                                              ? (static_cast<double>(
-                                                     m_rawFramesAssembled - 1)
-                                                 * 1000000.0
-                                                 / std::chrono::duration_cast<
-                                                       std::chrono::microseconds>(
-                                                       m_rawLastCompleted
-                                                           - m_rawFirstCompleted)
-                                                       .count())
-                                              : 0.0)
-                                      << "fragments" << m_rawFragments
-                                      << "dropped" << m_rawDroppedFrames;
+//                qCInfo(logGoenServer) << "RAW frames assembled:"
+//                                      << frame_w << "x" << frame_h
+//                                      << "channel" << frame_id
+//                                      << "number" << frame_num
+//                                      << "count" << m_rawFramesAssembled
+//                                      << "assembly_avg_us"
+//                                      << (m_rawAssemblyUs / m_rawFramesAssembled)
+//                                      << "fps"
+//                                      << (m_rawFramesAssembled > 1
+//                                              ? (static_cast<double>(
+//                                                     m_rawFramesAssembled - 1)
+//                                                 * 1000000.0
+//                                                 / std::chrono::duration_cast<
+//                                                       std::chrono::microseconds>(
+//                                                       m_rawLastCompleted
+//                                                           - m_rawFirstCompleted)
+//                                                       .count())
+//                                              : 0.0)
+//                                      << "fragments" << m_rawFragments
+//                                      << "dropped" << m_rawDroppedFrames;
             }
             frame_flag = false;
         }
