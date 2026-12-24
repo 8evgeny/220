@@ -81,7 +81,7 @@ bool RawVideoConfig::load(const QString &path, RawVideoConfig &config, QString &
     config.rawBurstDelayUs = static_cast<quint32>(burstDelay);
 
     bool channelOk = false;
-    const int rawChannel = settings.value(QStringLiteral("Video/RawChannel"), 4)
+    const int rawChannel = settings.value(QStringLiteral("Video/RawChannel"), 0)
                                .toInt(&channelOk);
     if (!channelOk || rawChannel < 0 || rawChannel > 65535) {
         error = QStringLiteral("Invalid Video/RawChannel in config.ini");
