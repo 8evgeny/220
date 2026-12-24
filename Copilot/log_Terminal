@@ -1,4 +1,4 @@
-13:14:56: Starting /home/user/QtProg/220/Terminal_New/build/GoenTerminalV...
+13:19:54: Starting /home/user/QtProg/220/Terminal_New/build/GoenTerminalV...
 qt.core.qmetaobject.connectslotsbyname: QMetaObject::connectSlotsByName: No matching signal for on_channel_tvgray_clicked()
 qt.core.qmetaobject.connectslotsbyname: QMetaObject::connectSlotsByName: No matching signal for on_channel_swir_clicked()
 qt.core.qmetaobject.connectslotsbyname: QMetaObject::connectSlotsByName: No matching signal for on_channel_fusion_clicked()
@@ -113,7 +113,7 @@ MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
 Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
 Controller: sl_updateFrame: image ready 1920 x 1080
 MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
-GoenServer: RAW frames assembled: 1280 x 1024 channel 4 number 129 count 25 assembly_avg_us 36007 fragments 25600 dropped 0
+GoenServer: RAW frames assembled: 1280 x 1024 channel 4 number 382 count 25 assembly_avg_us 46588 fps 11.7332 fragments 25600 dropped 1
 Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
 Controller: sl_updateFrame: image ready 1920 x 1080
 MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
@@ -178,6 +178,9 @@ MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
 Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
 Controller: sl_updateFrame: image ready 1920 x 1080
 MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
 [VLX::AV]: Input opened: "AV_IDmx_Thread_RtpMpegTs:5017"
 [VLX::AV]: Number of streams: 0
 "ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Receiving
@@ -199,13 +202,17 @@ MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
 Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
 Controller: sl_updateFrame: image ready 1920 x 1080
 MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+GoenServer: RAW frames assembled: 1280 x 1024 channel 4 number 407 count 50 assembly_avg_us 46665 fps 11.7101 fragments 51200 dropped 1
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
 Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
 Controller: sl_updateFrame: image ready 1920 x 1080
 MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
 [VLX::AV]: Error: "av_read_frame err: Immediate exit requested" "AV_IDmx_Thread_RtpMpegTs:5017"
-[VLX::AV]: trying to restart.. QThread(0x59c8577fec98, name = "AV_IDmx_Thread_RtpMpegTs:5017")
+[VLX::AV]: trying to restart.. QThread(0x5d2ec258a6c8, name = "AV_IDmx_Thread_RtpMpegTs:5017")
 [VLX::AV]: Input closed: "AV_IDmx_Thread_RtpMpegTs:5017"
-[VLX::AV]: restarting... QThread(0x59c856a17dc0)
+[VLX::AV]: restarting... QThread(0x5d2ec17c1dc0)
 [VLX::AV]: Stopping... "AV_IDmx_Thread_RtpMpegTs:5017"
 [VLX::AV]: Stopped: "AV_IDmx_Thread_RtpMpegTs:5017"
 "ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Deinitiliazing
@@ -216,7 +223,6 @@ MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
 "ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
 "ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
 "ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
-GoenServer: RAW frames assembled: 1280 x 1024 channel 4 number 156 count 50 assembly_avg_us 38516 fragments 51200 dropped 2
 Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
 Controller: sl_updateFrame: image ready 1920 x 1080
 MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
@@ -290,16 +296,7 @@ MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
 Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
 Controller: sl_updateFrame: image ready 1920 x 1080
 MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
-Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
-Controller: sl_updateFrame: image ready 1920 x 1080
-MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
-Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
-Controller: sl_updateFrame: image ready 1920 x 1080
-MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
-GoenServer: RAW frames assembled: 1280 x 1024 channel 4 number 181 count 75 assembly_avg_us 41483 fragments 76800 dropped 2
-Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
-Controller: sl_updateFrame: image ready 1920 x 1080
-MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+GoenServer: RAW frames assembled: 1280 x 1024 channel 4 number 432 count 75 assembly_avg_us 46342 fps 11.921 fragments 76800 dropped 1
 Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
 Controller: sl_updateFrame: image ready 1920 x 1080
 MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
@@ -336,3 +333,393 @@ MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
 Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
 Controller: sl_updateFrame: image ready 1920 x 1080
 MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+[VLX::AV]: Input opened: "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: Number of streams: 0
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Receiving
+"ТВ(цв.)/RTP" Streams available: 0
+"ТВ(цв.)/RTP" =ERROR=: no stream avaliable
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Receiving
+"ТПВ-С/RTP" Streams available: 0
+"ТПВ-С/RTP" =ERROR=: no stream avaliable
+=ERROR=: no telemetry stream avaliable
+GoenServer: RAW frames assembled: 1280 x 1024 channel 4 number 458 count 100 assembly_avg_us 44379 fps 11.7736 fragments 102400 dropped 2
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+[VLX::AV]: Error: "av_read_frame err: Immediate exit requested" "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: trying to restart.. QThread(0x5d2ec258a6c8, name = "AV_IDmx_Thread_RtpMpegTs:5017")
+[VLX::AV]: restarting... QThread(0x5d2ec17c1dc0)
+[VLX::AV]: Stopping... "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: Input closed: "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: Stopped: "AV_IDmx_Thread_RtpMpegTs:5017"
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Deinitiliazing
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Deinitiliazing
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+[VLX::AV]: Opening input... "AV_IDmx_Thread_RtpMpegTs:5017"
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Initializing
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Initializing
+[VLX::AV]: tmp sdp file:  "/tmp/av_sdp_5017.sdp"
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+GoenServer: RAW frames assembled: 1280 x 1024 channel 4 number 483 count 125 assembly_avg_us 43427 fps 11.7902 fragments 128000 dropped 2
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+GoenServer: RAW frames assembled: 1280 x 1024 channel 4 number 508 count 150 assembly_avg_us 42309 fps 11.8643 fragments 153600 dropped 2
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+[VLX::AV]: Input opened: "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: Number of streams: 0
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Receiving
+"ТВ(цв.)/RTP" Streams available: 0
+"ТВ(цв.)/RTP" =ERROR=: no stream avaliable
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Receiving
+"ТПВ-С/RTP" Streams available: 0
+"ТПВ-С/RTP" =ERROR=: no stream avaliable
+=ERROR=: no telemetry stream avaliable
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+[VLX::AV]: Error: "av_read_frame err: Immediate exit requested" "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: trying to restart.. QThread(0x5d2ec258a6c8, name = "AV_IDmx_Thread_RtpMpegTs:5017")
+[VLX::AV]: Input closed: "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: restarting... QThread(0x5d2ec17c1dc0)
+[VLX::AV]: Stopping... "AV_IDmx_Thread_RtpMpegTs:5017"
+[VLX::AV]: Stopped: "AV_IDmx_Thread_RtpMpegTs:5017"
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Deinitiliazing
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Deinitiliazing
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::NotInitialized
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+[VLX::AV]: Opening input... "AV_IDmx_Thread_RtpMpegTs:5017"
+"ТВ(цв.)/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Initializing
+"ТПВ-С/RTP" Input demuxer state changed: Vlx::Av::InputDemuxer::State::Initializing
+[VLX::AV]: tmp sdp file:  "/tmp/av_sdp_5017.sdp"
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+GoenServer: RAW frames assembled: 1280 x 1024 channel 4 number 533 count 175 assembly_avg_us 42802 fps 11.8596 fragments 179200 dropped 2
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
+MainWindow: displaying frame QSize(1920, 1080) source QSize(1280, 1024)
+Controller: rcv_frame: RAW frame 1280 x 1024, channel 4
+Controller: sl_updateFrame: image ready 1920 x 1080
