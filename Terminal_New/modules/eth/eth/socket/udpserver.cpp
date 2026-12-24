@@ -25,7 +25,12 @@ bool UDPServer::opn(const SocketAddress & address)
     {
         std::lock_guard lock(_packetMutex);
         _packetStop = false;
-        _packetQueue.clear();
+        constexpr size_t PACKET_RING_CAPACITY = 2048;
+        _packetRing.clear();
+        _packetRing.resize(PACKET_RING_CAPACITY);
+        _packetRead = 0;
+        _packetWrite = 0;
+        _packetCount = 0;
     }
     _execute.store(true, std::memory_order_release);
     _handlerThread = std::thread(&UDPServer::handlerLoop, this);
@@ -60,13 +65,14 @@ void UDPServer::enqueuePacket(const SocketAddress &source, const void *data,
 
     {
         std::lock_guard lock(_packetMutex);
-        constexpr size_t PACKET_QUEUE_LIMIT = 8192;
-        if (_packetQueue.size() >= PACKET_QUEUE_LIMIT)
+        if (_packetCount >= _packetRing.size())
             return;
-        ReceivedPacket &packet = _packetQueue.emplace_back();
-        packet.source = source;
-        packet.length = std::min(length, static_cast<int>(packet.data.size()));
-        memcpy(packet.data.data(), data, static_cast<size_t>(packet.length));
+        ReceivedPacket &slot = _packetRing[_packetWrite];
+        slot.source = source;
+        slot.length = std::min(length, static_cast<int>(slot.data.size()));
+        memcpy(slot.data.data(), data, static_cast<size_t>(slot.length));
+        _packetWrite = (_packetWrite + 1) % _packetRing.size();
+        ++_packetCount;
     }
     _packetCondition.notify_one();
 }
@@ -74,21 +80,26 @@ void UDPServer::enqueuePacket(const SocketAddress &source, const void *data,
 void UDPServer::handlerLoop()
 {
     while (true) {
-        ReceivedPacket packet;
+        ReceivedPacket *packet = nullptr;
         {
             std::unique_lock lock(_packetMutex);
             _packetCondition.wait(lock, [this] {
-                return _packetStop || !_packetQueue.empty();
+                return _packetStop || _packetCount != 0;
             });
-            if (_packetQueue.empty()) {
+            if (_packetCount == 0) {
                 if (_packetStop)
                     return;
                 continue;
             }
-            packet = std::move(_packetQueue.front());
-            _packetQueue.pop_front();
+            packet = &_packetRing[_packetRead];
         }
-        handle(packet.source, packet.data.data(), packet.length);
+        handle(packet->source, packet->data.data(), packet->length);
+        {
+            std::lock_guard lock(_packetMutex);
+            _packetRead = (_packetRead + 1) % _packetRing.size();
+            --_packetCount;
+        }
+        _packetCondition.notify_one();
     }
 }
 void UDPServer::run()

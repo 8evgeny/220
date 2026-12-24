@@ -18,9 +18,9 @@
 #include <array>
 #include <atomic>
 #include <condition_variable>
-#include <deque>
 #include <mutex>
 #include <thread>
+#include <vector>
 
 class UDPServer: public UDPSocket
 {
@@ -47,7 +47,10 @@ private:
     std::thread _handlerThread;
     std::mutex _packetMutex;
     std::condition_variable _packetCondition;
-    std::deque<ReceivedPacket> _packetQueue;
+    std::vector<ReceivedPacket> _packetRing;
+    size_t _packetRead = 0;
+    size_t _packetWrite = 0;
+    size_t _packetCount = 0;
     bool _packetStop = false;
 };
 
