@@ -51,6 +51,7 @@ private:
     size_t _packetRead = 0;
     size_t _packetWrite = 0;
     size_t _packetCount = 0;
+    size_t _packetReserved = 0;
     bool _packetStop = false;
 };
 

@@ -31,6 +31,7 @@ bool UDPServer::opn(const SocketAddress & address)
         _packetRead = 0;
         _packetWrite = 0;
         _packetCount = 0;
+        _packetReserved = 0;
     }
     _execute.store(true, std::memory_order_release);
     _handlerThread = std::thread(&UDPServer::handlerLoop, this);
@@ -134,24 +135,56 @@ void UDPServer::run()
             continue;
         }
 
-        const int received = recvmmsg(_sock, messages.data(), BATCH_SIZE,
-                                      MSG_DONTWAIT, nullptr);
-        if (received > 0) {
-            for (int index = 0; index < received; ++index) {
-                SocketAddress source;
-                source.set_nip(sources[index].sin_addr.s_addr);
-                source.set_nport(sources[index].sin_port);
-                enqueuePacket(source, buffers[index].data(),
-                              static_cast<int>(messages[index].msg_len));
+        size_t reserved = 0;
+        {
+            std::lock_guard lock(_packetMutex);
+            const size_t freeSlots = _packetRing.size()
+                                   - _packetCount
+                                   - _packetReserved;
+            reserved = std::min<size_t>(BATCH_SIZE, freeSlots);
+            for (size_t index = 0; index < reserved; ++index) {
+                const size_t slotIndex =
+                    (_packetWrite + _packetReserved + index)
+                    % _packetRing.size();
+                vectors[index].iov_base = _packetRing[slotIndex].data.data();
+                vectors[index].iov_len = _packetRing[slotIndex].data.size();
+                messages[index].msg_hdr.msg_name = &sources[index];
                 messages[index].msg_hdr.msg_namelen = sizeof(sources[index]);
             }
+            _packetReserved += reserved;
+        }
+        if (reserved == 0) {
+            std::this_thread::sleep_for(std::chrono::microseconds(100));
             continue;
         }
 
-        if (errno != EAGAIN && errno != EWOULDBLOCK) {
-            useBatchReceive = false;
-            continue;
+        const int received = recvmmsg(_sock, messages.data(),
+                                      static_cast<unsigned int>(reserved),
+                                      MSG_DONTWAIT, nullptr);
+        if (received > 0) {
+            {
+                std::lock_guard lock(_packetMutex);
+                for (int index = 0; index < received; ++index) {
+                    const size_t slotIndex =
+                        (_packetWrite + index) % _packetRing.size();
+                    ReceivedPacket &slot = _packetRing[slotIndex];
+                    slot.source.set_nip(sources[index].sin_addr.s_addr);
+                    slot.source.set_nport(sources[index].sin_port);
+                    slot.length = static_cast<int>(messages[index].msg_len);
+                }
+                _packetWrite = (_packetWrite + received) % _packetRing.size();
+                _packetCount += static_cast<size_t>(received);
+                _packetReserved -= static_cast<size_t>(reserved);
+            }
+            _packetCondition.notify_one();
+        } else {
+            std::lock_guard lock(_packetMutex);
+            _packetReserved -= reserved;
+            if (errno != EAGAIN && errno != EWOULDBLOCK)
+                useBatchReceive = false;
         }
+        if (received > 0)
+            continue;
         std::this_thread::sleep_for(std::chrono::microseconds(100));
     }
 #else
