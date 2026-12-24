@@ -219,7 +219,8 @@ void GoenServer::handle(const SocketAddress &, const void * data, const int & da
         const uint16_t height = readLe16(bytes + 8);
         const uint64_t frameSize = static_cast<uint64_t>(width) * height;
         if (width == 0 || height == 0 || width > FRAME_BUF_W || height > FRAME_BUF_H
-            || frameSize > FRAME_BUF_LEN || frameSize % UDP_VID_DATA_LEN != 0) {
+            || frameSize > FRAME_BUF_LEN
+            || (frameSize % 1024 != 0 && frameSize % 1280 != 0)) {
             frame_flag = false;
             qCWarning(logGoenServer) << "Rejected invalid RAW frame header:"
                                      << width << "x" << height;
@@ -230,7 +231,8 @@ void GoenServer::handle(const SocketAddress &, const void * data, const int & da
         w = width;
         h = height;
         id = readLe16(bytes + 10);
-        fragments = static_cast<int>(frameSize / UDP_VID_DATA_LEN);
+        raw_fragment_size = 0;
+        fragments = 0;
         fragment = -1;
         m_rawFrameStarted = std::chrono::steady_clock::now();
 
@@ -242,13 +244,35 @@ void GoenServer::handle(const SocketAddress &, const void * data, const int & da
             enqueueMirror(data, data_length);
         // }
     }
-    else if (frame_flag && (flag == UDP_VID_FLAG) && (data_length >= UDP_VID_LEN))  // Video packet
+    else if (frame_flag && (flag == UDP_VID_FLAG)
+             && (data_length >= UDP_VID_SRV_LEN + 1024))  // Video packet
     {
         /** Только MWIR канал */
         // if(id == 0x03u) {
             /* Переотправка пакетов видеокадра */
             enqueueMirror(data, data_length);
         // }
+
+        const int packetDataLength = data_length - UDP_VID_SRV_LEN;
+        if (packetDataLength != 1024 && packetDataLength != 1280) {
+            frame_flag = false;
+            ++m_rawDroppedFrames;
+            return;
+        }
+        if (raw_fragment_size == 0) {
+            raw_fragment_size = packetDataLength;
+            const uint64_t frameSize = static_cast<uint64_t>(w) * h;
+            if (frameSize % raw_fragment_size != 0) {
+                frame_flag = false;
+                ++m_rawDroppedFrames;
+                return;
+            }
+            fragments = static_cast<int>(frameSize / raw_fragment_size);
+        } else if (raw_fragment_size != packetDataLength) {
+            frame_flag = false;
+            ++m_rawDroppedFrames;
+            return;
+        }
 
         const uint16_t fragmentNumber = readLe16(bytes + 4);
         // Check frame is continous (next_frame_fragment = prev_frame_fragment + 1)
@@ -266,8 +290,8 @@ void GoenServer::handle(const SocketAddress &, const void * data, const int & da
             return;
         }
         // Copy received fragment to frame container
-        const int offset = fragment * UDP_VID_DATA_LEN;
-        memcpy(frame + offset, bytes + UDP_VID_SRV_LEN, UDP_VID_DATA_LEN);
+        const int offset = fragment * raw_fragment_size;
+        memcpy(frame + offset, bytes + UDP_VID_SRV_LEN, raw_fragment_size);
         // If received frame is ready then send it to process
         if(fragment == (fragments - 1))
         {

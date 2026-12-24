@@ -49,6 +49,7 @@ private:
     int frame_h;
     int frame_id;
     int frame_num;
+    int raw_fragment_size = 0;
     bool frame_ready;
     std::mutex frame_mutex;
 
