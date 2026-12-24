@@ -209,6 +209,7 @@ void RtpMpegTsReceiver::pushRtpDatagram(const QByteArray &datagram)
         return;
     }
 
+    bool videoPidChanged = false;
     for (qsizetype offset = 0; offset < payloadSize; offset += 188) {
         const auto *ts = reinterpret_cast<const uint8_t *>(
             datagram.constData() + headerSize + offset);
@@ -218,6 +219,7 @@ void RtpMpegTsReceiver::pushRtpDatagram(const QByteArray &datagram)
                 m_lastVideoPid.exchange(pid, std::memory_order_acq_rel);
             if (previousPid >= 0 && previousPid != pid) {
                 qInfo() << "MPEG video PID changed:" << previousPid << "->" << pid;
+                videoPidChanged = true;
                 m_reopenRequested.store(true, std::memory_order_release);
             }
         }
@@ -256,7 +258,7 @@ void RtpMpegTsReceiver::pushRtpDatagram(const QByteArray &datagram)
         const bool timestampReset =
             m_haveRtpTimestamp && timestamp < m_lastRtpTimestamp
             && (m_lastRtpTimestamp - timestamp) > 90000;
-        if (timestampReset) {
+        if (videoPidChanged || timestampReset) {
             // The sender restarts RTP sequence numbering when the MPEG
             // pipeline is recreated after a channel switch. Forget the old
             // reorder window before applying sequence checks, otherwise every
