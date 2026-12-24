@@ -31,7 +31,7 @@ constexpr qsizetype SERVICE_HEADER_SIZE = 12;
 constexpr qsizetype VIDEO_HEADER_SIZE = 6;
 // The terminal forwards every RAW fragment synchronously. Without pacing its
 // receive buffer overflows and the terminal discards the incomplete frame.
-constexpr int VIDEO_BURST_SIZE = 8;
+constexpr int VIDEO_BURST_SIZE = 16;
 
 void appendLe16(QByteArray &packet, const quint16 value)
 {
