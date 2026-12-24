@@ -98,6 +98,7 @@ RtpMpegTsReceiver::RtpMpegTsReceiver(RawVideoSender &sender,
 void RtpMpegTsReceiver::setRawChannel(const quint16 rawChannel)
 {
     m_rawChannel.store(rawChannel, std::memory_order_relaxed);
+    m_reopenRequested.store(true, std::memory_order_release);
     qInfo() << "Selected MPEG raw channel:" << rawChannel;
 }
 
@@ -316,6 +317,31 @@ bool RtpMpegTsReceiver::openInput()
     return true;
 }
 
+bool RtpMpegTsReceiver::reopenInput()
+{
+    m_decoders.clear();
+    if (m_formatContext)
+        avformat_close_input(&m_formatContext);
+    if (m_ioContext)
+        avio_context_free(&m_ioContext);
+    m_ioContext = nullptr;
+
+    {
+        std::lock_guard lock(m_inputMutex);
+        m_inputQueue.clear();
+        m_inputOffset = 0;
+        m_inputQueuedBytes = 0;
+        m_rtpReorderQueue.clear();
+        m_haveRtpSequence = false;
+    }
+    {
+        std::lock_guard lock(m_outputMutex);
+        m_outputReady = false;
+    }
+
+    return openInput() && initializeDecoders();
+}
+
 bool RtpMpegTsReceiver::initializeDecoders()
 {
     int videoOrdinal = 0;
@@ -461,6 +487,13 @@ bool RtpMpegTsReceiver::receivePackets()
 
     bool receivedSuccessfully = true;
     while (!m_stopRequested || !m_stopRequested->load(std::memory_order_relaxed)) {
+        if (m_reopenRequested.exchange(false, std::memory_order_acq_rel)
+            && !reopenInput()) {
+            qWarning() << "MPEG-TS input reopen failed after channel change";
+            receivedSuccessfully = false;
+            break;
+        }
+
         const int result = av_read_frame(m_formatContext, packet);
         if (result < 0) {
             if (m_stopRequested && m_stopRequested->load(std::memory_order_relaxed))

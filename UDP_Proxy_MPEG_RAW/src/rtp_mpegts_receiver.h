@@ -41,6 +41,7 @@ private:
     static AVPixelFormat chooseHardwareFormat(AVCodecContext *context,
                                               const AVPixelFormat *formats);
     bool openInput();
+    bool reopenInput();
     bool initializeDecoders();
     bool receivePackets();
     void decodePacket(Decoder &decoder, const AVPacket *packet);
@@ -70,6 +71,7 @@ private:
     quint16 m_nextRtpSequence = 0;
     std::map<quint16, QByteArray> m_rtpReorderQueue;
     std::atomic_bool m_inputDiscontinuity{false};
+    std::atomic_bool m_reopenRequested{false};
     std::mutex m_outputMutex;
     std::condition_variable m_outputCondition;
     QByteArray m_pendingFrame;
