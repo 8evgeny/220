@@ -1874,7 +1874,9 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
         ? QString(" videorate ! video/x-raw,framerate=%1/1 !").arg(trackerFps)
         : QString();
 #ifdef NEW_PROTOCOL_ENABLED
-    constexpr int tvEncoderFps = 12;
+    // RAW 1280x1024 over UDP currently supports up to about 25 frames/s:
+    // higher rates exceed the tested sender/receiver pacing budget.
+    const int tvEncoderFps = qBound(1, cfg.tv_cam_target_fps, 25);
     constexpr int tvOutputWidth = 1280;
     constexpr int tvOutputHeight = 1024;
 #else
