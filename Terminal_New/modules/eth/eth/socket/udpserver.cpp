@@ -3,6 +3,7 @@
 #endif
 
 #include "udpserver.h"
+#include <algorithm>
 #include <cstring>
 #include <iostream>
 
@@ -57,16 +58,15 @@ void UDPServer::enqueuePacket(const SocketAddress &source, const void *data,
     if (!data || length <= 0)
         return;
 
-    ReceivedPacket packet;
-    packet.source = source;
-    packet.data.resize(static_cast<size_t>(length));
-    memcpy(packet.data.data(), data, static_cast<size_t>(length));
     {
         std::lock_guard lock(_packetMutex);
         constexpr size_t PACKET_QUEUE_LIMIT = 8192;
         if (_packetQueue.size() >= PACKET_QUEUE_LIMIT)
             return;
-        _packetQueue.push_back(std::move(packet));
+        ReceivedPacket &packet = _packetQueue.emplace_back();
+        packet.source = source;
+        packet.length = std::min(length, static_cast<int>(packet.data.size()));
+        memcpy(packet.data.data(), data, static_cast<size_t>(packet.length));
     }
     _packetCondition.notify_one();
 }
@@ -88,8 +88,7 @@ void UDPServer::handlerLoop()
             packet = std::move(_packetQueue.front());
             _packetQueue.pop_front();
         }
-        handle(packet.source, packet.data.data(),
-               static_cast<int>(packet.data.size()));
+        handle(packet.source, packet.data.data(), packet.length);
     }
 }
 void UDPServer::run()

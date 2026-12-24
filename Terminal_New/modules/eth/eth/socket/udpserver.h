@@ -15,12 +15,12 @@
  * */
 
 #include "udpsocket.h"
+#include <array>
 #include <atomic>
 #include <condition_variable>
 #include <deque>
 #include <mutex>
 #include <thread>
-#include <vector>
 
 class UDPServer: public UDPSocket
 {
@@ -38,7 +38,8 @@ private:
     struct ReceivedPacket
     {
         SocketAddress source;
-        std::vector<uint8_t> data;
+        std::array<uint8_t, 8192> data {};
+        int length = 0;
     };
 private:
     std::atomic<bool> _execute;
