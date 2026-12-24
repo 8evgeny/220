@@ -70,6 +70,8 @@ struct RtpMpegTsReceiver::Decoder
     quint64 swsUs = 0;
     quint64 queuedFrames = 0;
     quint64 replacedFrames = 0;
+    std::chrono::steady_clock::time_point firstDecodedAt;
+    std::chrono::steady_clock::time_point lastDecodedAt;
 
     ~Decoder()
     {
@@ -496,8 +498,15 @@ void RtpMpegTsReceiver::drainDecoder(Decoder &decoder)
 
         sendFrame(decoder, decoder.frame);
         ++decoder.decodedFrames;
+        const auto decodedAt = std::chrono::steady_clock::now();
+        if (decoder.decodedFrames == 1)
+            decoder.firstDecodedAt = decodedAt;
+        decoder.lastDecodedAt = decodedAt;
         if ((decoder.decodedFrames % 25) == 0) {
             const quint64 measuredFrames = decoder.decodedFrames;
+            const auto decodedDurationUs =
+                std::chrono::duration_cast<std::chrono::microseconds>(
+                    decoder.lastDecodedAt - decoder.firstDecodedAt).count();
             qInfo() << "Timing channel" << decoder.channelId
                     << "frames" << measuredFrames
                     << "decode_receive_avg_us" << decoder.decodeWaitUs / measuredFrames
@@ -506,6 +515,11 @@ void RtpMpegTsReceiver::drainDecoder(Decoder &decoder)
                     << "rga_avg_us" << (decoder.rgaUs / measuredFrames)
                     << "luma_copy_avg_us" << (decoder.lumaCopyUs / measuredFrames)
                     << "sws_avg_us" << (decoder.swsUs / measuredFrames)
+                    << "fps"
+                    << (measuredFrames > 1 && decodedDurationUs > 0
+                            ? (static_cast<double>(measuredFrames - 1)
+                               * 1000000.0 / decodedDurationUs)
+                            : 0.0)
                     << "queued" << decoder.queuedFrames
                     << "replaced" << decoder.replacedFrames;
         }
@@ -796,6 +810,8 @@ void RtpMpegTsReceiver::outputLoop()
 {
     quint64 sentFrames = 0;
     quint64 sendUs = 0;
+    std::chrono::steady_clock::time_point firstSentAt;
+    std::chrono::steady_clock::time_point lastSentAt;
     while (true) {
         QByteArray frame;
         int width = 0;
@@ -822,9 +838,21 @@ void RtpMpegTsReceiver::outputLoop()
             std::chrono::duration_cast<std::chrono::microseconds>(
                 std::chrono::steady_clock::now() - sendStarted).count());
         ++sentFrames;
+        const auto sentAt = std::chrono::steady_clock::now();
+        if (sentFrames == 1)
+            firstSentAt = sentAt;
+        lastSentAt = sentAt;
         if ((sentFrames % 25) == 0) {
+            const auto sentDurationUs =
+                std::chrono::duration_cast<std::chrono::microseconds>(
+                    lastSentAt - firstSentAt).count();
             qInfo() << "Timing RAW output frames" << sentFrames
-                    << "send_frame_avg_us" << sendUs / sentFrames;
+                    << "send_frame_avg_us" << sendUs / sentFrames
+                    << "fps"
+                    << (sentFrames > 1 && sentDurationUs > 0
+                            ? (static_cast<double>(sentFrames - 1)
+                               * 1000000.0 / sentDurationUs)
+                            : 0.0);
         }
         if (!sent) {
             qWarning() << "Cannot send converted RAW frame for channel" << channel;
