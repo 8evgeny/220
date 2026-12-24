@@ -47,8 +47,21 @@ bool Socket::set_timeout(const int & sec, const int & usec)
 }
 bool Socket::set_buffer_size(const int & size)
 {
-    return (setsockopt(_sock, SOL_SOCKET, SO_RCVBUF, reinterpret_cast<const char *>(&size), sizeof(size)) == 0) &&
-           (setsockopt(_sock, SOL_SOCKET, SO_SNDBUF, reinterpret_cast<const char *>(&size), sizeof(size)) == 0);
+    bool receiveBufferSet = false;
+#ifdef SO_RCVBUFFORCE
+    receiveBufferSet =
+        setsockopt(_sock, SOL_SOCKET, SO_RCVBUFFORCE,
+                   reinterpret_cast<const char *>(&size), sizeof(size)) == 0;
+#endif
+    if (!receiveBufferSet) {
+        receiveBufferSet =
+            setsockopt(_sock, SOL_SOCKET, SO_RCVBUF,
+                       reinterpret_cast<const char *>(&size), sizeof(size)) == 0;
+    }
+    const bool sendBufferSet =
+        setsockopt(_sock, SOL_SOCKET, SO_SNDBUF,
+                   reinterpret_cast<const char *>(&size), sizeof(size)) == 0;
+    return receiveBufferSet && sendBufferSet;
 }
 static bool sockets_initialized = false;
 bool Socket::init_sockets()

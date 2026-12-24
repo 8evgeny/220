@@ -7,6 +7,8 @@
 #include <thread>
 #include <vector>
 #include <atomic>
+#include <chrono>
+#include <cstdint>
 
 class UDPClient;
 
@@ -47,6 +49,7 @@ private:
     int frame_h;
     int frame_id;
     int frame_num;
+    int raw_fragment_size = 0;
     bool frame_ready;
     std::mutex frame_mutex;
 
@@ -59,6 +62,13 @@ private:
     std::thread m_mirrorThread;
     std::atomic_bool m_mirrorEnabled{false};
     bool m_mirrorStop = false;
+    std::chrono::steady_clock::time_point m_rawFrameStarted;
+    uint64_t m_rawFramesAssembled = 0;
+    uint64_t m_rawAssemblyUs = 0;
+    uint64_t m_rawFragments = 0;
+    uint64_t m_rawDroppedFrames = 0;
+    std::chrono::steady_clock::time_point m_rawFirstCompleted;
+    std::chrono::steady_clock::time_point m_rawLastCompleted;
 };
 
 #endif // GOENSERVER_H

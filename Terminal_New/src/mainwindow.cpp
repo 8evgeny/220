@@ -1065,9 +1065,12 @@ void MainWindow::on_terminal_settings_triggered()
 }
 void MainWindow::on_channel_tvrgb_clicked()
 {
-    // _controller->select_channel(CHANNEL_ID_TVRGB);
+#ifdef NEW_PROTOCOL_ENABLED
     qDebug() << "*** select: CHANNEL_ID_VLX_STREAM_1 (RGB)";
     _controller->select_channel(CHANNEL_ID_VLX_STREAM_1);
+#else
+    _controller->select_channel(CHANNEL_ID_TVRGB);
+#endif
 }
 
 void MainWindow::on_channel_rtp_clicked()
@@ -1147,8 +1150,8 @@ void MainWindow::image_ready()
     auto ch = _controller->channel();
 
     if(img) {
-        qInfo() << "MainWindow: displaying frame"
-                << img->size() << "source" << frm_size;
+//        qInfo() << "MainWindow: displaying frame"
+//                << img->size() << "source" << frm_size;
         _ui->video_view->new_image(*img, frm_size, disp_to_frm_tr);
         static auto t_start = std::chrono::steady_clock::now();
         static int cnt = 0;
