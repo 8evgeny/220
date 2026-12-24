@@ -2093,21 +2093,21 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
                    "mpegtsmux name=mux alignment=%1 pcr-interval=40000 pat-interval=40000"
                    " pmt-interval=40000")
                    .arg(muxAlignment));
-    appendPipe(QString(
-                   "mpegtsmux name=ir_mux alignment=%1 pcr-interval=40000 pat-interval=40000"
-                   " pmt-interval=40000")
-                   .arg(muxAlignment));
+    pipe += " ; ";
+    pipe += QString(
+                "mpegtsmux name=ir_mux alignment=%1 pcr-interval=40000 pat-interval=40000"
+                " pmt-interval=40000")
+                .arg(muxAlignment);
     // Each camera has its own mux. The selector switches complete MPEG-TS
     // streams before the transport-specific sink, so this works for both
     // RTP/UDP and SRT without rebuilding either camera pipeline.
-    appendPipe(QString(
-                   " mux. ! queue name=tv_mux_output_queue leaky=downstream"
-                   " max-size-buffers=3 max-size-bytes=0 max-size-time=0 !"
-                   " ts_selector.sink_0"
-                   " ir_mux. ! queue name=ir_mux_output_queue leaky=downstream"
-                   " max-size-buffers=3 max-size-bytes=0 max-size-time=0 !"
-                   " ts_selector.sink_1"
-                   " input-selector name=ts_selector !"));
+    pipe += " ; mux. ! queue name=tv_mux_output_queue leaky=downstream"
+            " max-size-buffers=3 max-size-bytes=0 max-size-time=0 !"
+            " ts_selector.sink_0";
+    pipe += " ; ir_mux. ! queue name=ir_mux_output_queue leaky=downstream"
+            " max-size-buffers=3 max-size-bytes=0 max-size-time=0 !"
+            " ts_selector.sink_1";
+    pipe += " ; input-selector name=ts_selector !";
     if (useSrt) {
         appendPipe("fakesink name=mpeg_ts_bridge_sink sync=false async=false");
     } else {
@@ -2132,6 +2132,7 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
     GstElement *pipeline = gst_parse_launch(pipe.toUtf8().constData(), &err);
     if (err || !pipeline) {
         g_printerr("Pipeline parse error: %s\n", err ? err->message : "nullptr");
+        g_printerr("Pipeline description: %s\n", pipe.toLocal8Bit().constData());
         if (err) g_error_free(err);
         if (pipeline) gst_object_unref(pipeline);
         return nullptr;
