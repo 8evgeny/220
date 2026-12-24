@@ -306,9 +306,13 @@ void GoenServer::handle(const SocketAddress &, const void * data, const int & da
             frame_ready = true;
             frame_mutex.unlock();
             ++m_rawFramesAssembled;
+            const auto completedAt = std::chrono::steady_clock::now();
+            if (m_rawFramesAssembled == 1)
+                m_rawFirstCompleted = completedAt;
+            m_rawLastCompleted = completedAt;
             m_rawAssemblyUs += static_cast<uint64_t>(
                 std::chrono::duration_cast<std::chrono::microseconds>(
-                    std::chrono::steady_clock::now() - m_rawFrameStarted).count());
+                    completedAt - m_rawFrameStarted).count());
             m_rawFragments += static_cast<uint64_t>(fragments);
             if ((m_rawFramesAssembled % 25) == 0) {
                 qCInfo(logGoenServer) << "RAW frames assembled:"
@@ -318,6 +322,17 @@ void GoenServer::handle(const SocketAddress &, const void * data, const int & da
                                       << "count" << m_rawFramesAssembled
                                       << "assembly_avg_us"
                                       << (m_rawAssemblyUs / m_rawFramesAssembled)
+                                      << "fps"
+                                      << (m_rawFramesAssembled > 1
+                                              ? (static_cast<double>(
+                                                     m_rawFramesAssembled - 1)
+                                                 * 1000000.0
+                                                 / std::chrono::duration_cast<
+                                                       std::chrono::microseconds>(
+                                                       m_rawLastCompleted
+                                                           - m_rawFirstCompleted)
+                                                       .count())
+                                              : 0.0)
                                       << "fragments" << m_rawFragments
                                       << "dropped" << m_rawDroppedFrames;
             }

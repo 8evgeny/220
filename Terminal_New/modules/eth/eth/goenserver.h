@@ -67,6 +67,8 @@ private:
     uint64_t m_rawAssemblyUs = 0;
     uint64_t m_rawFragments = 0;
     uint64_t m_rawDroppedFrames = 0;
+    std::chrono::steady_clock::time_point m_rawFirstCompleted;
+    std::chrono::steady_clock::time_point m_rawLastCompleted;
 };
 
 #endif // GOENSERVER_H
