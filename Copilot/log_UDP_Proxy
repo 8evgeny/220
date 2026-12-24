@@ -1,138 +1,25 @@
-12:57:40: Starting /home/khadas/QtProg/220/UDP_Proxy_MPEG_RAW/build/UDP_Proxy...
+13:11:24: Starting /home/khadas/QtProg/220/UDP_Proxy_MPEG_RAW/build/UDP_Proxy...
 Listening for UDP packets on port 52516 and forwarding output to QHostAddress("169.254.0.7") : 52516
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] Error parsing NAL unit #0.
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] Error parsing NAL unit #0.
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] Error parsing NAL unit #0.
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] Error parsing NAL unit #0.
-[hevc @ 0x7f88005db0] PPS id out of range: 0
-[hevc @ 0x7f88005db0] PPS id out of range: 0
-[hevc @ 0x7f88005db0] Error parsing NAL unit #0.
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] Error parsing NAL unit #0.
-[hevc @ 0x7f88005db0] PPS id out of range: 0
-[hevc @ 0x7f88005db0] PPS id out of range: 0
-[hevc @ 0x7f88005db0] Error parsing NAL unit #0.
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] Error parsing NAL unit #0.
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] Error parsing NAL unit #0.
-[hevc @ 0x7f88005db0] PPS id out of range: 0
-[hevc @ 0x7f88005db0] PPS id out of range: 0
-[hevc @ 0x7f88005db0] Error parsing NAL unit #0.
-[hevc @ 0x7f88005db0] PPS id out of range: 0
-[hevc @ 0x7f88005db0] PPS id out of range: 0
-[hevc @ 0x7f88005db0] Error parsing NAL unit #0.
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] Error parsing NAL unit #0.
-[mpegts @ 0x7f88000b70] Packet corrupt (stream = 0, dts = NOPTS).
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] Error parsing NAL unit #0.
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] Error parsing NAL unit #0.
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] Error parsing NAL unit #0.
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] Error parsing NAL unit #0.
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] Error parsing NAL unit #0.
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] Error parsing NAL unit #0.
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] Error parsing NAL unit #0.
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] Error parsing NAL unit #0.
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] Error parsing NAL unit #0.
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] Error parsing NAL unit #0.
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] Error parsing NAL unit #0.
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] Error parsing NAL unit #0.
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] Error parsing NAL unit #0.
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] Error parsing NAL unit #0.
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] Error parsing NAL unit #0.
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] Error parsing NAL unit #0.
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] Error parsing NAL unit #0.
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] Error parsing NAL unit #0.
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] Error parsing NAL unit #0.
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] Error parsing NAL unit #0.
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] Error parsing NAL unit #0.
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] PPS id out of range: 0
-[hevc @ 0x7f88006850] Error parsing NAL unit #0.
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] PPS id out of range: 0
+[hevc @ 0x7f7c006850] Error parsing NAL unit #0.
 Receiving RTP/MPEG-TS on the configured UDP input
 Using Rockchip MPP HEVC decoder for video stream PID 256
 Video stream PID 256 codec hevc_rkmpp -> raw channel 4
 Using Rockchip MPP HEVC decoder for video stream PID 257
-Timing channel 4 frames 25 decode_receive_avg_us 162 transfer_avg_us 5295 rga_avg_us 0 luma_copy_avg_us 533 sws_avg_us 0 queued 25 replaced 15
-[mpegts @ 0x7f88000b70] Packet corrupt (stream = 0, dts = NOPTS).
-Timing RAW sender frames 25 sendmmsg_avg_us 2176 burst_sleep_avg_us 32277
-Timing RAW output frames 25 send_frame_avg_us 35145
-Timing channel 4 frames 50 decode_receive_avg_us 94 transfer_avg_us 5757 rga_avg_us 0 luma_copy_avg_us 582 sws_avg_us 0 queued 50 replaced 15
-Timing RAW sender frames 50 sendmmsg_avg_us 2655 burst_sleep_avg_us 32372
-Timing RAW output frames 50 send_frame_avg_us 35728
-Timing channel 4 frames 75 decode_receive_avg_us 73 transfer_avg_us 7491 rga_avg_us 0 luma_copy_avg_us 648 sws_avg_us 0 queued 75 replaced 15
-Timing RAW sender frames 75 sendmmsg_avg_us 2843 burst_sleep_avg_us 32392
-Timing RAW output frames 75 send_frame_avg_us 35926
-Timing channel 4 frames 100 decode_receive_avg_us 61 transfer_avg_us 6898 rga_avg_us 0 luma_copy_avg_us 641 sws_avg_us 0 queued 100 replaced 15
-Timing RAW sender frames 100 sendmmsg_avg_us 4439 burst_sleep_avg_us 32698
-Timing RAW output frames 100 send_frame_avg_us 37893
-Timing channel 4 frames 125 decode_receive_avg_us 54 transfer_avg_us 6528 rga_avg_us 0 luma_copy_avg_us 634 sws_avg_us 0 queued 125 replaced 15
-Timing RAW sender frames 125 sendmmsg_avg_us 4021 burst_sleep_avg_us 32627
-Timing RAW output frames 125 send_frame_avg_us 37373
-Timing channel 4 frames 150 decode_receive_avg_us 49 transfer_avg_us 6281 rga_avg_us 0 luma_copy_avg_us 630 sws_avg_us 0 queued 150 replaced 15
-Timing RAW sender frames 150 sendmmsg_avg_us 4435 burst_sleep_avg_us 32705
-Timing RAW output frames 150 send_frame_avg_us 37879
-Timing channel 4 frames 175 decode_receive_avg_us 45 transfer_avg_us 6282 rga_avg_us 0 luma_copy_avg_us 633 sws_avg_us 0 queued 175 replaced 15
-Timing RAW sender frames 175 sendmmsg_avg_us 5237 burst_sleep_avg_us 32861
-Timing RAW output frames 175 send_frame_avg_us 38869
-Timing channel 4 frames 200 decode_receive_avg_us 42 transfer_avg_us 6124 rga_avg_us 0 luma_copy_avg_us 629 sws_avg_us 0 queued 200 replaced 15
-Timing RAW sender frames 200 sendmmsg_avg_us 5547 burst_sleep_avg_us 32914
-Timing RAW output frames 200 send_frame_avg_us 39238
-Timing channel 4 frames 225 decode_receive_avg_us 40 transfer_avg_us 6006 rga_avg_us 0 luma_copy_avg_us 627 sws_avg_us 0 queued 225 replaced 15
-Timing RAW sender frames 225 sendmmsg_avg_us 5458 burst_sleep_avg_us 32889
-Timing RAW output frames 225 send_frame_avg_us 39122
-Timing channel 4 frames 250 decode_receive_avg_us 39 transfer_avg_us 5937 rga_avg_us 0 luma_copy_avg_us 628 sws_avg_us 0 queued 250 replaced 15
+Timing channel 4 frames 25 decode_receive_avg_us 154 transfer_avg_us 3109 rga_avg_us 0 luma_copy_avg_us 389 sws_avg_us 0 queued 25 replaced 18
+Timing RAW sender frames 25 sendmmsg_avg_us 2288 burst_sleep_avg_us 32402
+Timing RAW output frames 25 send_frame_avg_us 35394
+Timing channel 4 frames 50 decode_receive_avg_us 92 transfer_avg_us 6501 rga_avg_us 0 luma_copy_avg_us 556 sws_avg_us 0 queued 50 replaced 18
+Timing RAW sender frames 50 sendmmsg_avg_us 3704 burst_sleep_avg_us 33162
+Timing RAW output frames 50 send_frame_avg_us 37612
+Timing channel 4 frames 75 decode_receive_avg_us 72 transfer_avg_us 8215 rga_avg_us 0 luma_copy_avg_us 629 sws_avg_us 0 queued 75 replaced 18
+Timing RAW sender frames 75 sendmmsg_avg_us 4603 burst_sleep_avg_us 33138
+Timing RAW output frames 75 send_frame_avg_us 38548
+Timing channel 4 frames 100 decode_receive_avg_us 61 transfer_avg_us 8347 rga_avg_us 0 luma_copy_avg_us 652 sws_avg_us 0 queued 100 replaced 18
+Timing RAW sender frames 100 sendmmsg_avg_us 5037 burst_sleep_avg_us 33097
+Timing RAW output frames 100 send_frame_avg_us 38938
+Timing channel 4 frames 125 decode_receive_avg_us 54 transfer_avg_us 7718 rga_avg_us 0 luma_copy_avg_us 647 sws_avg_us 0 queued 125 replaced 18
