@@ -1065,9 +1065,12 @@ void MainWindow::on_terminal_settings_triggered()
 }
 void MainWindow::on_channel_tvrgb_clicked()
 {
-    // _controller->select_channel(CHANNEL_ID_TVRGB);
+#ifdef NEW_PROTOCOL_ENABLED
     qDebug() << "*** select: CHANNEL_ID_VLX_STREAM_1 (RGB)";
     _controller->select_channel(CHANNEL_ID_VLX_STREAM_1);
+#else
+    _controller->select_channel(CHANNEL_ID_TVRGB);
+#endif
 }
 
 void MainWindow::on_channel_rtp_clicked()
