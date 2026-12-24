@@ -806,15 +806,13 @@ void Controller::gsp_el_arr_fine()
 void Controller::gsp_stabilization_switch()
 {
 //    if(!m_GSPControlEnable) return;
-    if(_gsp.flags.stabilization)
-    {
-        qInfo(logController(), "gsp_stabilization_switch: Stabilisation Off");
-        _cmdManager->stabilisation_off();
-    }
-    else
-    {
+    const bool enable = !_gsp.flags.stabilization;
+    if (enable) {
         qInfo(logController(), "gsp_stabilization_switch: Stabilisation On");
-        _cmdManager->stabilisation_on();
+        gsp_stabilization_on();
+    } else {
+        qInfo(logController(), "gsp_stabilization_switch: Stabilisation Off");
+        gsp_stabilization_off();
     }
 }
 void Controller::gsp_stabilization_on()
@@ -822,12 +820,14 @@ void Controller::gsp_stabilization_on()
 //    if(!m_GSPControlEnable) return;
     qInfo(logController(), "gsp_stabilization_on: Stabilisation On");
     _cmdManager->stabilisation_on();
+    _gsp.flags.stabilization = true;
 }
 void Controller::gsp_stabilization_off()
 {
 //    if(!m_GSPControlEnable) return;
     qInfo(logController(), "gsp_stabilization_off: Stabilisation Off");
     _cmdManager->stabilisation_off();
+    _gsp.flags.stabilization = false;
 }
 void Controller::gsp_park()
 {
