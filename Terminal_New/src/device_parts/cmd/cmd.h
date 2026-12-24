@@ -40,6 +40,8 @@ enum COMNEW : uint8_t
     ARR_SET           = 0x20,  //PCCOM_PLATFORM
     STAB_EN           = 0x21,
     SET_POS           = 0x23,
+    THERMOSTAT_ON     = 0xB0,
+    THERMOSTAT_OFF    = 0xB1,
     SET_SPEED         = 0x24,
     CMD_GSP_CONTROLER = 0x25,
     CONTROL_MODE      = 0x26,

@@ -227,6 +227,12 @@ bool NewUdpCommandEncoder::encode(const Cmd &command, QByteArray &datagram, QStr
         }
         descriptor = data[0] ? 40 : 41;
         break;
+    case THERMOSTAT_ON:
+        descriptor = 20;
+        break;
+    case THERMOSTAT_OFF:
+        descriptor = 21;
+        break;
     case SET_POS:
         if (!requireSize(data, 1, error))
             return false;

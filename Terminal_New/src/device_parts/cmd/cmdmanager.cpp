@@ -266,6 +266,14 @@ void CmdManager::iris_stop(const uint32_t & channel_id)
 }
 void CmdManager::thermostat_on(const uint32_t & channel_id)
 {
+#ifdef NEW_PROTOCOL_ENABLED
+    if (channel_id == CHANNEL_ID_MWIR || channel_id == CHANNEL_ID_VLX_STREAM_2) {
+        Cmd cmd(THERMOSTAT_ON);
+        request(cmd);
+        return;
+    }
+#endif
+
     const bool state{true};
     switch (channel_id) {
     case CHANNEL_ID_TVRGB:
@@ -280,6 +288,14 @@ void CmdManager::thermostat_on(const uint32_t & channel_id)
 }
 void CmdManager::thermostat_off(const uint32_t & channel_id)
 {
+#ifdef NEW_PROTOCOL_ENABLED
+    if (channel_id == CHANNEL_ID_MWIR || channel_id == CHANNEL_ID_VLX_STREAM_2) {
+        Cmd cmd(THERMOSTAT_OFF);
+        request(cmd);
+        return;
+    }
+#endif
+
     const bool state{false};
     switch (channel_id) {
     case CHANNEL_ID_TVRGB:
