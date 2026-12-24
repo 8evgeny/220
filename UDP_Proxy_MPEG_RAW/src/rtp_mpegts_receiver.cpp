@@ -52,6 +52,7 @@ quint16 channelIdForStream(const AVStream *stream, const int ordinal)
 struct RtpMpegTsReceiver::Decoder
 {
     int streamIndex = -1;
+    int streamId = -1;
     quint16 channelId = 0;
     AVCodecContext *codecContext = nullptr;
     AVBufferRef *hwDeviceContext = nullptr;
@@ -90,16 +91,9 @@ RtpMpegTsReceiver::RtpMpegTsReceiver(RawVideoSender &sender,
                                      std::atomic_bool *stopRequested,
                                      const quint16 rawChannel)
     : m_sender(sender),
-      m_stopRequested(stopRequested),
-      m_rawChannel(rawChannel)
+      m_stopRequested(stopRequested)
 {
-}
-
-void RtpMpegTsReceiver::setRawChannel(const quint16 rawChannel)
-{
-    m_rawChannel.store(rawChannel, std::memory_order_relaxed);
-    m_reopenRequested.store(true, std::memory_order_release);
-    qInfo() << "Selected MPEG raw channel:" << rawChannel;
+    Q_UNUSED(rawChannel);
 }
 
 RtpMpegTsReceiver::~RtpMpegTsReceiver()
@@ -367,6 +361,7 @@ bool RtpMpegTsReceiver::initializeDecoders()
 
         auto decoder = std::make_unique<Decoder>();
         decoder->streamIndex = static_cast<int>(index);
+        decoder->streamId = stream->id;
         decoder->channelId = channelIdForStream(stream, videoOrdinal++);
         decoder->codecContext = avcodec_alloc_context3(codec);
         if (!decoder->codecContext) {
@@ -503,11 +498,21 @@ bool RtpMpegTsReceiver::receivePackets()
             break;
         }
 
+        const AVStream *stream =
+            packet->stream_index >= 0
+                    && packet->stream_index < static_cast<int>(m_formatContext->nb_streams)
+                ? m_formatContext->streams[packet->stream_index]
+                : nullptr;
         const auto decoder = std::find_if(
             m_decoders.begin(), m_decoders.end(),
-            [packet](const auto &candidate) {
-                return candidate->streamIndex == packet->stream_index;
+            [packet, stream](const auto &candidate) {
+                return candidate->streamIndex == packet->stream_index
+                       && (!stream || candidate->streamId == stream->id);
             });
+        if (decoder == m_decoders.end() && stream
+            && stream->codecpar->codec_type == AVMEDIA_TYPE_VIDEO) {
+            m_reopenRequested.store(true, std::memory_order_release);
+        }
         if (m_inputDiscontinuity.exchange(false, std::memory_order_acq_rel))
             resetDecodersAfterDiscontinuity();
 
@@ -748,10 +753,6 @@ bool RtpMpegTsReceiver::convertWithRga(Decoder &decoder, const AVFrame *frame)
 
 void RtpMpegTsReceiver::sendFrame(Decoder &decoder, const AVFrame *frame)
 {
-    if (m_rawChannel.load(std::memory_order_relaxed) != 0
-        && decoder.channelId != m_rawChannel.load(std::memory_order_relaxed))
-        return;
-
     const int outputWidth = decoder.channelId == 4 ? TV_RAW_WIDTH : IR_RAW_WIDTH;
     const int outputHeight = decoder.channelId == 4 ? TV_RAW_HEIGHT : IR_RAW_HEIGHT;
     const AVFrame *sourceFrame = frame;

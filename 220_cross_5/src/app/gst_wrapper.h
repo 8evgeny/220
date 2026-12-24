@@ -287,7 +287,6 @@ private:
     // «mux молчит» vs «probe на fakesink не срабатывает».
     static GstPadProbeReturn muxOutProbe(GstPad*, GstPadProbeInfo*, gpointer);
     static GstPadProbeReturn trackerSegmentGuardProbe(GstPad*, GstPadProbeInfo*, gpointer);
-    void sendMpegVideoChannel(quint16 channel);
     // Считает входящие буферы на sink-pad'ах mpegtsmux (user_data = std::atomic<long long>*).
     static GstPadProbeReturn muxSinkCountProbe(GstPad*, GstPadProbeInfo*, gpointer);
     // Диагностика encode-пайплайна: состояние + caps/active каждого sink-pad mpegtsmux.
