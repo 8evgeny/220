@@ -376,7 +376,7 @@ GyroPlatformHandler::GyroPlatformHandler(Goen220GyroPlatformHost *const host, QO
     , m_pohod(false)
     , m_pilot(false)
     , m_park(false)
-    , m_stabilization(false)
+    , m_stabilization(true)
     , m_yawAngle(0.0f)
     , m_pitchAngle(0.0f)
     , m_yawSpeed(0.0f)
@@ -1263,6 +1263,12 @@ void GyroPlatformHandler::setStabilization( const bool enable)
     publishActivity();
 
     emit positionModeChanged( m_zero, m_pohod, m_pilot, m_park, m_stabilization);
+}
+
+void GyroPlatformHandler::publishInitialPositionMode()
+{
+    publishActivity();
+    emit positionModeChanged(m_zero, m_pohod, m_pilot, m_park, m_stabilization);
 }
 
 void GyroPlatformHandler::procSetTrackerChannel(quint8 ch_id)

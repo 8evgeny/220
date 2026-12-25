@@ -704,6 +704,7 @@ public slots:
     void holdOnTargetLoss();
     void setDrivePositionMode( const bool zero, const bool pohod, const bool pilot, const bool park);
     void setStabilization( const bool enable);
+    void publishInitialPositionMode();
     void setControlSpeed( const float z, const float x);
     // Внешняя команда → ГСП-скорость: FOV активного канала + дрейф ВНУТРИ
     // команды (отдельный keep-alive дрейфа во время движения подавлен).

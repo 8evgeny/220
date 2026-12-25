@@ -695,6 +695,8 @@ int gspResponseTimeoutMs(const S &s)
         connect(&net_conn->cmd_parser, &CMD_Parser::sig_setStabilization,
                 m_pGyroPlatformHandler, &GyroPlatformHandler::setStabilization,
                 Qt::QueuedConnection);
+        QMetaObject::invokeMethod(m_pGyroPlatformHandler, "publishInitialPositionMode",
+                                  Qt::QueuedConnection);
         connect(this, &Main_app::sig_GSP_CloseConnection,
                 this, &Main_app::proc_deinitGyroPlatform, Qt::QueuedConnection);
         connect(&net_conn->cmd_parser, &CMD_Parser::sig_turnOffMotors,
