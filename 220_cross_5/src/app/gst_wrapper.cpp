@@ -693,10 +693,11 @@ bool GST_Wrapper::startTransportPipeline()
     // Транспорт тянет данные из pump-потока через appsrc (push-buffer), а не из
     // kernel-pipe. Это снимает backpressure с encode: если SRT стоит, блокируется
     // только pump, кольцо заполняется и producer дропает старые целые пакеты.
-    // max-bytes задаёт «подушку» внутри appsrc — до её заполнения push не тормозит pump.
+    // max-bytes задаёт небольшую подушку внутри appsrc, чтобы не накапливать
+    // сотни миллисекунд устаревшего видео при просадке транспорта.
     pipeStr = QString("appsrc name=transport_src is-live=true format=time do-timestamp=true "
                       "block=false max-bytes=%1")
-                  .arg(APPSRC_MAX_BYTES)   // 128 KiB — pump не пушит дальше, srtsink дропает без клиента
+                  .arg(APPSRC_MAX_BYTES)   // короткая подушка — pump не копит старое видео
               + " ! video/mpegts, ts-packet-size=188";
 
     // Очередь перед сетевым элементом — только для thread decoupling (queue
@@ -706,7 +707,7 @@ bool GST_Wrapper::startTransportPipeline()
     // leaky=downstream здесь ДРОПАЛ НОВЫЕ (свежие) буферы при burst'ах pump,
     // что вызывало периодические потери на приёмнике даже при хорошем линке.
     const QString leakyQ =
-        " ! queue max-size-buffers=0 max-size-bytes=262144 max-size-time=0";
+        " ! queue max-size-buffers=1 max-size-bytes=65536 max-size-time=0";
 
     if (useSrt) {
         const int srtLatencyMs  = qBound(20, cfg.mpeg_ts_srt_latency_ms, 5000);
@@ -2129,7 +2130,7 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
 
     // Mux → сеть:
     //  • SRT: mux → fakesink → pad-probe → TsRingBuffer → pump → appsrc → srtsink
-    //         (надёжно, но буферы дают ~0.5 с задержки; оставляем как есть)
+    //         (надёжно, но с короткими буферами для минимальной задержки)
     //  • RTP: mux → rtpmp2tpay → udpsink — прямая схема без кольца, минимальная задержка.
 #ifdef NEW_PROTOCOL_ENABLED
     // Both encoders stay alive; input-selector chooses one elementary stream
@@ -2139,7 +2140,7 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
                    " mpegtsmux name=mux alignment=%1 pcr-interval=40000"
                    " pat-interval=40000 pmt-interval=40000")
                    .arg(muxAlignment));
-    appendPipe(" ! queue name=mux_output_queue leaky=downstream max-size-buffers=3"
+    appendPipe(" ! queue name=mux_output_queue leaky=downstream max-size-buffers=1"
                " max-size-bytes=0 max-size-time=0");
     if (useSrt) {
         appendPipe(" ! fakesink name=mpeg_ts_bridge_sink sync=false async=false");
@@ -2158,7 +2159,7 @@ GstElement* GST_Wrapper::run_GST_StreamMPEG_TS(
     } else {
         appendPipe(QString(
                        " ! queue name=mux_output_queue leaky=downstream"
-                       " max-size-buffers=3 max-size-bytes=0 max-size-time=0 !"
+                       " max-size-buffers=1 max-size-bytes=0 max-size-time=0 !"
                        " rtpmp2tpay pt=33 mtu=1328 !"
                        " udpsink host=%1 port=%2 sync=false async=false")
                        .arg(clientIP).arg(portUDP));

@@ -155,9 +155,9 @@ private:
     std::atomic<long long>   m_muxIn257{0};          // входящие буферы на mux.sink_257 (IR h265)
     std::atomic<long long>   m_muxInKlv{0};          // входящие буферы на mux.sink_512 (telem KLV)
 
-    static constexpr std::size_t TS_RING_CAPACITY_BYTES = 256u << 10;  // ~256 KiB: ограничивает задержку (drop-oldest), покрывает крупный IDR
+    static constexpr std::size_t TS_RING_CAPACITY_BYTES = 96u << 10;   // ~96 KiB: короткий latency-буфер с drop-oldest
     static constexpr std::size_t PUMP_CHUNK             = 188 * 7;   // 1316 = payload SRT/RTP
-    static constexpr guint64     APPSRC_MAX_BYTES       = 128 * 1024;
+    static constexpr guint64     APPSRC_MAX_BYTES       = 32 * 1024;
 
     // ─── Bus polling (замена gst_bus_add_watch) ──────────────────
     QTimer *m_busPollTimer = nullptr;
