@@ -4,6 +4,7 @@
 #include "camera_ev9500m.h"
 #include <QObject>
 #include <QThread>
+#include <QTimer>
 
 class Camera_EV9500M_Worker : public QObject
 {

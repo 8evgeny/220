@@ -252,6 +252,10 @@ void Camera_EV9500M_Worker::proc_VISCA_CMD(TVCamera::Command cmd, quint32 value)
  * ======================================================================== */
 void Camera_EV9500M_Worker::timeout()
 {
+    // TVCamera больше не владеет отдельным QTimer: его старый таймер
+    // оставался в главном потоке после переноса worker в VISCA-поток.
+    m_cam.pollBusyTimeout();
+
     if (m_reconnectPending) {
         m_cam.disconnect();
         if (m_cam.connect(m_uartPortName, m_uartBaudrate) == VISCA_SUCCESS) {

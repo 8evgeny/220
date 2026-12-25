@@ -16,8 +16,6 @@ TVCamera::TVCamera(QObject *parent)
     bIsBusy(false),
     errViscaCount(0)   // FIX: инициализация счётчика ошибок
 {
-    QObject::connect(&timer, &QTimer::timeout, this, &TVCamera::timeout);
-
     baudrateHash.insert(9600, Br9600);
     baudrateHash.insert(19200, Br19200);
     baudrateHash.insert(38400, Br38400);
@@ -27,7 +25,6 @@ TVCamera::TVCamera(QObject *parent)
 TVCamera::~TVCamera()
 {
     qDebug() << Q_FUNC_INFO;
-    timer.stop();         // FIX: останавливаем таймер в деструкторе
     qDebug() << Q_FUNC_INFO << "exit success";
 }
 
@@ -126,8 +123,6 @@ int TVCamera::connect(QString portName, quint32 baudrate)
     if (!getFocusMode())
         qWarning() << Q_FUNC_INFO << "Cannot read initial focus mode";
 
-    timer.start(TV_VISCA_BUSY_POLL_INTERVAL_MS);
-
     return VISCA_SUCCESS;
 }
 
@@ -148,7 +143,6 @@ bool TVCamera::reconnect()
     }
 
     bIsConnected = true;
-    timer.start(TV_VISCA_BUSY_POLL_INTERVAL_MS);
     return true;
 }
 
@@ -156,7 +150,6 @@ bool TVCamera::reconnect()
 
 void TVCamera::disconnect()
 {
-    timer.stop();
     if (VISCA_close_serial(&interface) != VISCA_SUCCESS) {
         qWarning() << "camera_ui: unable to close serial device";
     }
@@ -690,9 +683,9 @@ bool TVCamera::ensureManualFocusMode()
 }
 
 
-void TVCamera::process()
+void TVCamera::pollBusyTimeout()
 {
-    qDebug() << "thread started";
+    timeout();
 }
 
 

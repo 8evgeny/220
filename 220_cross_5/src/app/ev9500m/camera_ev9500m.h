@@ -3,7 +3,6 @@
 
 #include <QObject>
 #include <QDebug>
-#include <QTimer>
 #include <QElapsedTimer>
 #include "visca/libvisca.h"
 
@@ -134,6 +133,7 @@ public:
 
     // CAM_WDModeInq: 0x02 = Wide-D On, 0x03 = Off, 0x06 = VE On.
     bool getWideDMode(quint8 &mode);
+    void pollBusyTimeout();
 
 protected:
     // VISCA-адресация и буфер ответа — состояние СЕССИИ, а не объекта.
@@ -152,11 +152,11 @@ protected:
     // busy запрещает только новые команды движения фокуса/зума.
     // Stop-команды должны проходить всегда, чтобы снимать busy.
     static bool isMotionCommand(Command cmd);
+    void timeout();
 
     VISCAInterface_t interface;
     VISCACamera_t camera;
     CameraStatus m_status;
-    QTimer timer;
     QElapsedTimer m_busyTimer;
 
     bool bIsConnected;
@@ -168,14 +168,6 @@ protected:
     QString m_portName;
     QHash<quint32, Baudrate> baudrateHash;
 
-signals:
-    void sendStatus();
-
-public slots:
-    void process();
-
-private slots:
-    void timeout();
 };
 
 #endif // CAMERA_EV9500M_H
