@@ -1271,6 +1271,53 @@ void GyroPlatformHandler::publishInitialPositionMode()
     emit positionModeChanged(m_zero, m_pohod, m_pilot, m_park, m_stabilization);
 }
 
+void GyroPlatformHandler::queueControlSpeed(const float z, const float x)
+{
+    bool scheduleDispatch = false;
+    {
+        QMutexLocker locker(&m_speedMailboxMutex);
+        m_pendingSpeedZ = z;
+        m_pendingSpeedX = x;
+        if (!m_speedDispatchScheduled) {
+            m_speedDispatchScheduled = true;
+            scheduleDispatch = true;
+        }
+    }
+
+    if (scheduleDispatch) {
+        QMetaObject::invokeMethod(this, &GyroPlatformHandler::dispatchQueuedControlSpeed,
+                                  Qt::QueuedConnection);
+    }
+}
+
+void GyroPlatformHandler::dispatchQueuedControlSpeed()
+{
+    for (;;) {
+        float z = 0.0f;
+        float x = 0.0f;
+        {
+            QMutexLocker locker(&m_speedMailboxMutex);
+            if (!m_speedDispatchScheduled) {
+                return;
+            }
+            z = m_pendingSpeedZ;
+            x = m_pendingSpeedX;
+            m_pendingSpeedZ = 0.0f;
+            m_pendingSpeedX = 0.0f;
+            m_speedDispatchScheduled = false;
+        }
+
+        setControlSpeed(z, x);
+
+        {
+            QMutexLocker locker(&m_speedMailboxMutex);
+            if (!m_speedDispatchScheduled) {
+                return;
+            }
+        }
+    }
+}
+
 void GyroPlatformHandler::procSetTrackerChannel(quint8 ch_id)
 {
     m_ChannelId = ch_id;

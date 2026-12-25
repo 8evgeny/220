@@ -705,6 +705,9 @@ public slots:
     void setDrivePositionMode( const bool zero, const bool pohod, const bool pilot, const bool park);
     void setStabilization( const bool enable);
     void publishInitialPositionMode();
+    // Потокобезопасная подача внешней скорости: промежуточные значения
+    // устаревающего джойстика не должны накапливаться в Qt event queue.
+    void queueControlSpeed(float z, float x);
     void setControlSpeed( const float z, const float x);
     // Внешняя команда → ГСП-скорость: FOV активного канала + дрейф ВНУТРИ
     // команды (отдельный keep-alive дрейфа во время движения подавлен).
@@ -713,6 +716,7 @@ public slots:
     void setControlPositionAbs( const float z, const float x);
 
     void turnOffMotors();
+    void dispatchQueuedControlSpeed();
 
 
     void setActiveLockTracking( bool active, bool tracking);
@@ -967,6 +971,11 @@ private:
     bool       	m_pilot;
     bool       	m_park;
     bool       	m_stabilization;
+
+    QMutex      m_speedMailboxMutex;
+    float       m_pendingSpeedZ = 0.0f;
+    float       m_pendingSpeedX = 0.0f;
+    bool        m_speedDispatchScheduled = false;
 
     float   	m_yawAngle;
     float   	m_pitchAngle;

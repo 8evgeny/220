@@ -684,8 +684,11 @@ int gspResponseTimeoutMs(const S &s)
                 m_pGyroPlatformHandler, &GyroPlatformHandler::setDrivePositionMode,
                 Qt::QueuedConnection);
         connect(&net_conn->cmd_parser, &CMD_Parser::sig_setControlSpeed,
-                m_pGyroPlatformHandler, &GyroPlatformHandler::setControlSpeed,
-                Qt::QueuedConnection);
+                m_pGyroPlatformHandler,
+                [this](const float z, const float x) {
+            m_pGyroPlatformHandler->queueControlSpeed(z, x);
+        },
+                Qt::DirectConnection);
         connect(&net_conn->cmd_parser, &CMD_Parser::sig_setControlPositionRel,
                 m_pGyroPlatformHandler, &GyroPlatformHandler::setControlPositionRel,
                 Qt::QueuedConnection);
